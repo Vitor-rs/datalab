@@ -1,18 +1,33 @@
 # Python
 __pycache__/
 *.py[cod]
-.venv/
 *.egg-info/
-.pytest_cache/
-.ruff_cache/
 .ipynb_checkpoints/
 
-# Dados gerados localmente (recrie com: make seed)
-data/raw/*.csv
-data/*.duckdb
-data/*.duckdb.wal
+# uv / ambiente
+.venv/
 
-# Credenciais - nunca versionar
-*.json.key
-service-account*.json
+# Caches de ferramentas
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Credenciais - NUNCA versionar
 .env
+.env.*
+!.env.example
+*.pem
+client_secret*.json
+credentials.json
+*service-account*.json
+*service_account*.json
+*.key.json
+application_default_credentials.json
+
+# Material de apoio local (prints, chaves, rascunhos)
+docs/
+
+# Dados locais
+data/
+*.duckdb
+*.duckdb.wal

@@ -1,37 +1,36 @@
 [project]
 name = "datalab"
 version = "0.1.0"
-description = "Laboratorio de estudos de Python e SQL para a area de dados"
+description = "Laboratorio de dados sobre o projeto datalab-io no Google Cloud"
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.13"
 dependencies = [
-    "duckdb>=1.1",
-    "pandas>=2.2",
+    # Google Cloud
+    "google-cloud-bigquery[bqstorage,pandas]>=3.44",
+    "google-cloud-storage>=3.13",
+    "google-genai>=2.22",
+    # Dados
+    "duckdb>=1.5",
+    "polars>=1.44",
+    # API
+    "fastapi[standard-no-fastapi-cloud-cli]>=0.141",
+    "uvicorn[standard]>=0.52",
+    # Config
+    "pydantic-settings>=2.15",
 ]
 
 [project.scripts]
-datalab = "datalab.cli:main"
+datalab = "datalab:main"
 
 [dependency-groups]
-dev = ["pytest>=8.0", "ruff>=0.6"]
-bq = ["google-cloud-bigquery>=3.25", "db-dtypes>=1.3"]
-nb = ["jupyterlab>=4.2"]
-
-[tool.uv]
-default-groups = ["dev"]
+dev = ["pytest>=9.1", "ruff>=0.16"]
 
 [build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
-
-[tool.hatch.build.targets.wheel]
-packages = ["src/datalab"]
+requires = ["uv_build>=0.12.3,<0.13.0"]
+build-backend = "uv_build"
 
 [tool.ruff]
 line-length = 100
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP"]
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]
