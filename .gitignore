@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Dados gerados localmente (recrie com: make seed)
+data/raw/*.csv
+data/*.duckdb
+data/*.duckdb.wal
+
+# Credenciais - nunca versionar
+*.json.key
+service-account*.json
+.env
