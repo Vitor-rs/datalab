@@ -45,3 +45,35 @@ def cliente_genai(s: Settings | None = None) -> Any:
         project=s.google_cloud_project,
         location=s.google_cloud_location,
     )
+
+
+def fluxo_oauth(scopes: list[str], s: Settings | None = None) -> Any:
+    """Monta o fluxo OAuth de usuario direto do Secret Manager, sem passar por disco.
+
+    A doc do Secret Manager pede para evitar entregar segredo a aplicacao pelo sistema
+    de arquivos. A API classica (`from_client_secrets_file`) obrigaria a um caminho;
+    `from_client_config` aceita o dict, entao o JSON do cliente vai do Secret Manager
+    para a memoria e nada e escrito. O arquivo em .secrets/ que o `secrets pull` gera
+    existe so para ferramenta de terceiro que insista em caminho.
+
+    Devolve o fluxo CONFIGURADO, nao autenticado: quem chama roda
+    `flow.run_local_server(port=0)`, que abre o navegador. Autenticar e ato do usuario,
+    nao efeito colateral de montar um objeto.
+
+        from datalab.gcp import fluxo_oauth
+
+        fluxo = fluxo_oauth(["https://www.googleapis.com/auth/drive.readonly"])
+        credenciais = fluxo.run_local_server(port=0)
+    """
+    import json
+
+    from google_auth_oauthlib.flow import InstalledAppFlow
+
+    s = s or settings()
+    bruto = s.oauth_client_secrets_json
+    if bruto is None:
+        raise RuntimeError(
+            "o JSON do cliente OAuth nao esta disponivel.\n"
+            "Rode: uv run datalab secrets pull   (ou confira `datalab config`)"
+        )
+    return InstalledAppFlow.from_client_config(json.loads(bruto.get_secret_value()), scopes)

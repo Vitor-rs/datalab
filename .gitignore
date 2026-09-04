@@ -27,6 +27,11 @@ credentials.json
 *.key.json
 application_default_credentials.json
 
+# Credencial materializada pelo `datalab secrets pull`. Pasta propria de proposito:
+# em docs/ ela ficaria misturada com print e rascunho, e uma faxina na pasta levaria
+# a credencial junto -- que foi exatamente o que aconteceu uma vez.
+.secrets/
+
 # Material de apoio local (prints, chaves, rascunhos).
 # Ignora o CONTEUDO, nao a pasta: o git nao consegue reincluir um arquivo cujo
 # diretorio pai esta excluido, entao "docs/" mais "!docs/.gitkeep" nao funcionaria.

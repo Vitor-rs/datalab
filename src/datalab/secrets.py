@@ -53,7 +53,7 @@ SEGREDOS: tuple[SegredoGerenciado, ...] = (
         campo="oauth_client_secrets_json",
         secret_id="datalab-oauth-client",
         descricao="Conteudo do client_secret*.json do cliente OAuth Desktop",
-        arquivo="docs/oauth_client.json",
+        arquivo=".secrets/oauth_client.json",
     ),
 )
 
@@ -112,7 +112,7 @@ def _conferir_checksum(dados: bytes, esperado: int, secret_id: str) -> None:
     """Confere o CRC32C que o Secret Manager manda junto do payload.
 
     O sample oficial em Python faz esta checagem. Aqui ela pesa mais que o normal:
-    `secrets pull` grava o valor lido em disco (.env e docs/oauth_client.json), entao
+    `secrets pull` grava o valor lido em disco (.env e .secrets/), entao
     um byte trocado viraria arquivo persistente e passaria a ser a verdade local.
     Corrupcao nao e "sem Secret Manager agora" — por isso levanta, nao devolve None.
     """

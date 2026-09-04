@@ -67,6 +67,22 @@ uv run datalab config          # o que está valendo agora, e de onde veio cada 
 | `datalab-api-key` | chave das APIs de ferramentas |
 | `datalab-oauth-client` | JSON do cliente OAuth Desktop |
 
+Para OAuth de usuário (Drive, Sheets), `fluxo_oauth()` monta o fluxo direto do Secret
+Manager, **sem o JSON tocar o disco** — é o que a doc recomenda ao dizer para evitar
+entregar segredo à aplicação pelo sistema de arquivos:
+
+```python
+from datalab.gcp import fluxo_oauth
+
+fluxo = fluxo_oauth(["https://www.googleapis.com/auth/drive.readonly"])
+credenciais = fluxo.run_local_server(port=0)  # abre o navegador
+```
+
+O `.secrets/oauth_client.json` que o `pull` grava é só a saída para ferramenta de
+terceiro que exija caminho de arquivo. Ele fica em pasta própria, e não em `docs/`,
+porque credencial de runtime não deve dividir pasta com print e rascunho — uma faxina
+no `docs/` levaria a credencial junto.
+
 Precedência: **ambiente > Secret Manager > `.env` > default**. O Secret Manager fica
 acima do `.env` de propósito — na ordem inversa, um `.env` velho esquecido numa máquina
 venceria em silêncio a chave que você acabou de rotacionar na nuvem. Variáveis de
@@ -191,7 +207,8 @@ raiz — que precisa entrar na lista, porque o único `.venv` está nela.
 
 ## Em outro computador
 
-O que **não** vem pelo git (e por isso precisa ser refeito): `.env`, `docs/` e `.venv/`.
+O que **não** vem pelo git (e por isso precisa ser refeito): `.env`, `.secrets/`, `docs/`
+e `.venv/`.
 Todo o resto — inclusive o `uv.lock` — viaja no repositório.
 
 ### 1. Pré-requisitos
@@ -236,7 +253,7 @@ chamada e algumas APIs recusam a requisição.
 uv run datalab secrets pull
 ```
 
-Monta o `.env` e o `docs/oauth_client.json` a partir do Secret Manager. Nada para copiar
+Monta o `.env` e o `.secrets/oauth_client.json` a partir do Secret Manager. Nada para copiar
 à mão, nada para transportar: o ADC do passo 3 já autoriza a leitura.
 
 Só na primeira máquina, quando ainda não há nada na nuvem, o caminho é o inverso —
