@@ -116,11 +116,13 @@ application-default login`) — sem OAuth, sem chave de API, sem token que expir
   8 ferramentas: `list_projects`, `create_project`, `list_services`, `get_service`,
   `get_service_log`, `deploy_local_folder`, `deploy_file_contents`, `deploy_container_image`.
 
-O `execute_sql` do toolbox **escreve por padrão**: o `writeMode` do prebuilt é `allowed`,
-e a credencial é o seu ADC. Por isso o `.mcp.json` fixa `BIGQUERY_WRITE_MODE=blocked`,
-que deixa só `SELECT`, mais `BIGQUERY_MAXIMUM_BYTES_BILLED` como trava de custo. Para
-liberar escrita temporária de sessão, troque para `protected`; para escrita real, prefira
-subir um segundo servidor MCP com `allowed` e ligá-lo só na hora.
+O `execute_sql` do toolbox **escreve**: `BIGQUERY_WRITE_MODE=allowed` no `.mcp.json` —
+que é também o default do prebuilt — deixa DML e DDL passarem com a sua credencial ADC.
+É escolha consciente, para não travar exploração. O `BIGQUERY_MAXIMUM_BYTES_BILLED` fica
+como trava de custo.
+
+Se um dia quiser apertar: `protected` confina a escrita ao dataset temporário da sessão
+(ainda dá `CREATE TEMP TABLE`), e `blocked` deixa só `SELECT`.
 
 ## Consultando o BigQuery
 
