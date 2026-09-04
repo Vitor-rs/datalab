@@ -38,7 +38,7 @@ build-backend = "uv_build"
 # runtime, uv will exit with an error." Sem isto, um uv antigo numa outra maquina
 # reescreve o uv.lock em silencio e o lock versionado deixa de significar algo.
 # https://docs.astral.sh/uv/reference/settings/#required-version
-required-version = ">=0.9.17"
+required-version = ">=0.12.3"
 
 # Nao ha [tool.uv.workspace] aqui de proposito. Workspace serve para "multiple
 # interconnected packages within a single repository"; aqui ha um pacote so.

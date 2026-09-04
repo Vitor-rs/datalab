@@ -1,10 +1,12 @@
 {
-  // O interpretador nao e caminho absoluto de proposito: assim vale no Windows e no
-  // Linux, e ninguem herda o /Users/fulano/.venv de outra pessoa.
-  // Atencao: este setting so vale ate voce escolher um interpretador na paleta --
-  // "Changes to this setting made after an interpreter has been selected for a
-  // workspace will not be applied". python.venvPath NAO serve aqui (escopo machine).
-  "python.defaultInterpreterPath": "${workspaceFolder}/.venv",
+  // NAO declare python.defaultInterpreterPath aqui. A doc da extensao chama esse
+  // setting de "Path to default Python" -- ele quer o INTERPRETADOR, nao a pasta do
+  // ambiente. Apontar para .venv (diretorio) faz a extensao do Ruff tentar executar
+  // um diretorio, falhar com ENOENT e cair no ruff de OUTRO projeto que estiver
+  // aberto -- lintando este repo com uma versao que nao e a do pyproject. Aconteceu.
+  // A extensao Python acha o .venv da raiz sozinha, e o proprio setting so vale ate
+  // voce escolher um interpretador na paleta. Deixar de fora e o comportamento certo
+  // e o unico que funciona igual no Windows e no Linux.
   "python.terminal.activateEnvironment": true,
 
   // Desligado de proposito. O default e ${workspaceFolder}/.env, e a extensao injeta

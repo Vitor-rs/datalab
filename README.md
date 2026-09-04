@@ -188,10 +188,15 @@ os que afetam o editor inteiro são descartados em silêncio. Então a configura
 mora em `.vscode/` (vale abrindo a pasta ou o arquivo de workspace) e o `.code-workspace`
 guarda só o que é de exibição.
 
-O que vem pronto: interpretador apontando para `.venv` por caminho relativo (nada de
-`/Users/fulano/`), Ruff como formatador com organize-imports no save, pytest ligado, e
+O que vem pronto: Ruff como formatador com organize-imports no save, pytest ligado, e
 perfis de depuração para a CLI (`datalab: config`, ou escolhendo argumentos) e para o
 pytest. Extensões sugeridas em `.vscode/extensions.json`.
+
+Repare no que **não** está lá: `python.defaultInterpreterPath`. Esse setting quer o
+interpretador, não a pasta do ambiente — apontá-lo para `.venv` faz a extensão do Ruff
+tentar executar um diretório, falhar com `ENOENT` e cair no `ruff` de outro projeto que
+estiver aberto no editor, lintando este repositório com uma versão que não é a do
+`pyproject`. A extensão acha o `.venv` da raiz sozinha.
 
 Uma pegadinha já resolvida: `python.envFile` aponta por padrão para o `.env` e a extensão
 injeta aquilo no processo depurado. Como o `datalab` lê o `.env` por conta própria, a
