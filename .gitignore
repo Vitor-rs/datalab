@@ -24,8 +24,11 @@ credentials.json
 *.key.json
 application_default_credentials.json
 
-# Material de apoio local (prints, chaves, rascunhos)
-docs/
+# Material de apoio local (prints, chaves, rascunhos).
+# Ignora o CONTEUDO, nao a pasta: o git nao consegue reincluir um arquivo cujo
+# diretorio pai esta excluido, entao "docs/" mais "!docs/.gitkeep" nao funcionaria.
+docs/*
+!docs/.gitkeep
 
 # Dados locais
 data/
