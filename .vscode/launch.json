@@ -1,0 +1,47 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      // "module" e nao "program": a CLI e um modulo do pacote instalado em modo
+      // editavel, entao depurar por modulo usa o mesmo caminho de import da execucao real.
+      "name": "datalab: config",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "datalab.cli",
+      "args": ["config"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": false
+    },
+    {
+      "name": "datalab: escolher argumentos",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "datalab.cli",
+      "args": "${command:pickArgs}",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": false
+    },
+    {
+      "name": "pytest: suite inteira",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": ["-q"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": false
+    },
+    {
+      // purpose debug-test liga este perfil ao botao de depurar do Test Explorer.
+      "name": "pytest: teste selecionado",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${file}",
+      "purpose": ["debug-test"],
+      "console": "integratedTerminal",
+      "justMyCode": false
+    }
+  ]
+}
