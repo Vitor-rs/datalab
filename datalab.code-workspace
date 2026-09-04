@@ -1,0 +1,22 @@
+{
+  "folders": [
+    {
+      "name": "datalab",
+      "path": "."
+    }
+  ],
+  "settings": {
+    "files.exclude": {
+      "**/__pycache__": true,
+      "**/*.egg-info": true,
+      ".pytest_cache": true,
+      ".ruff_cache": true
+    },
+    "search.exclude": {
+      ".venv": true,
+      "**/__pycache__": true
+    },
+    "files.insertFinalNewline": true,
+    "files.trimTrailingWhitespace": true
+  }
+}

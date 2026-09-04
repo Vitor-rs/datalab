@@ -17,6 +17,9 @@ dependencies = [
     "uvicorn[standard]>=0.52",
     # Config
     "pydantic-settings>=2.15",
+    "google-cloud-secret-manager>=2.30.0",
+    "google-crc32c>=1.8.0",
+    "python-dotenv>=1.2.3",
 ]
 
 [project.scripts]
@@ -29,8 +32,25 @@ dev = ["pytest>=9.1", "ruff>=0.16"]
 requires = ["uv_build>=0.12.3,<0.13.0"]
 build-backend = "uv_build"
 
+[tool.uv]
+# Trava a versao do uv: "If the version of uv does not meet the requirement at
+# runtime, uv will exit with an error." Sem isto, um uv antigo numa outra maquina
+# reescreve o uv.lock em silencio e o lock versionado deixa de significar algo.
+# https://docs.astral.sh/uv/reference/settings/#required-version
+required-version = ">=0.9.17"
+
+# Nao ha [tool.uv.workspace] aqui de proposito. Workspace serve para "multiple
+# interconnected packages within a single repository"; aqui ha um pacote so.
+# https://docs.astral.sh/uv/concepts/projects/workspaces/#when-not-to-use-workspaces
+#
+# Nao ha [tool.uv.build-backend] aqui de proposito: os defaults do uv_build ja
+# resolvem este layout (module-root = "src", module-name derivado do nome do pacote).
+
 [tool.ruff]
 line-length = 100
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

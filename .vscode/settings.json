@@ -1,0 +1,37 @@
+{
+  // O interpretador nao e caminho absoluto de proposito: assim vale no Windows e no
+  // Linux, e ninguem herda o /Users/fulano/.venv de outra pessoa.
+  // Atencao: este setting so vale ate voce escolher um interpretador na paleta --
+  // "Changes to this setting made after an interpreter has been selected for a
+  // workspace will not be applied". python.venvPath NAO serve aqui (escopo machine).
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv",
+  "python.terminal.activateEnvironment": true,
+
+  // Desligado de proposito. O default e ${workspaceFolder}/.env, e a extensao injeta
+  // essas variaveis no processo depurado -- mas o datalab ja le o .env sozinho, pelo
+  // pydantic-settings. Com a injecao ligada, tudo chegaria como variavel de ambiente e
+  // o `datalab config` mostraria "ambiente" na coluna de origem para todo campo,
+  // escondendo justamente o que aquele comando existe para revelar.
+  "python.envFile": "",
+
+  "python.testing.pytestEnabled": true,
+  "python.testing.unittestEnabled": false,
+  // Vazio de proposito: testpaths ja esta em [tool.pytest.ini_options] no pyproject.
+  // Repetir "tests" aqui criaria duas fontes de verdade para divergir depois.
+  "python.testing.pytestArgs": [],
+
+  "python.analysis.typeCheckingMode": "basic",
+  "ruff.importStrategy": "fromEnvironment",
+
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      "source.fixAll.ruff": "explicit",
+      "source.organizeImports.ruff": "explicit"
+    }
+  },
+  "[toml]": {
+    "editor.defaultFormatter": "tamasfe.even-better-toml"
+  }
+}

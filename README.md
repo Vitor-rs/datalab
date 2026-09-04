@@ -16,16 +16,23 @@ gcloud config configurations activate datalab
 gcloud auth application-default login
 ```
 
-Copie `.env.example` para `.env` e preencha as chaves.
+Depois, os segredos:
+
+```bash
+uv run datalab secrets pull
+uv run datalab check
+```
+
+O `pull` monta o `.env` a partir do Secret Manager; o `check` confere se tudo responde.
 
 ## O que vem instalado
 
 | Área | Pacotes |
 |---|---|
-| Google Cloud | `google-cloud-bigquery[bqstorage,pandas]`, `google-cloud-storage`, `google-genai` |
+| Google Cloud | `google-cloud-bigquery[bqstorage,pandas]`, `google-cloud-storage`, `google-genai`, `google-cloud-secret-manager` |
 | Dados | `duckdb`, `polars` (+ `pandas`/`pyarrow` via BigQuery) |
 | API | `fastapi`, `uvicorn` |
-| Config | `pydantic-settings` |
+| Config | `pydantic-settings`, `python-dotenv` |
 | Dev | `pytest`, `ruff` |
 
 ## Projeto no GCP
@@ -34,10 +41,67 @@ Copie `.env.example` para `.env` e preencha as chaves.
 |---|---|
 | Project ID | `datalab-io` |
 | Project number | `605860173974` |
-| Região | `southamerica-east1` |
+| Região (dados) | `southamerica-east1` |
+| Location (Vertex/Gemini) | `global` — ver abaixo |
 | Service account | `datalab-service-acc@datalab-io.iam.gserviceaccount.com` |
 | Cliente OAuth | `datalab-client` |
-| Chaves de API | `datalab-api`, `datalab-gemini-api`, `datalab-agent_platform-api` |
+| Chaves de API | `datalab-api`, `datalab-gemini-api`, `datalab-agent_platform-api` — redundantes, ver [Chaves de API](#chaves-de-api) |
+
+## Segredos
+
+O Secret Manager do `datalab-io` é a fonte da verdade; o `.env` local é só o espelho
+offline. Como o ADC já funciona em qualquer máquina onde você rodou
+`gcloud auth application-default login`, **não existe segredo-raiz para transportar** —
+a leitura se autentica sozinha. É o que torna o Secret Manager melhor que os secrets do
+GitHub para este caso: secrets do Actions são *write-only*, você grava e nunca mais lê.
+
+```bash
+uv run datalab secrets push    # .env -> Secret Manager
+uv run datalab secrets pull    # Secret Manager -> .env   (o comando da máquina nova)
+uv run datalab secrets list    # o que existe lá
+uv run datalab config          # o que está valendo agora, e de onde veio cada valor
+```
+
+| Secret | Conteúdo |
+|---|---|
+| `datalab-api-key` | chave das APIs de ferramentas |
+| `datalab-oauth-client` | JSON do cliente OAuth Desktop |
+
+Precedência: **ambiente > Secret Manager > `.env` > default**. O Secret Manager fica
+acima do `.env` de propósito — na ordem inversa, um `.env` velho esquecido numa máquina
+venceria em silêncio a chave que você acabou de rotacionar na nuvem. Variáveis de
+ambiente continuam vencendo tudo, que é o que se quer ao depurar. Para trabalhar sem
+rede: `DATALAB_SECRETS_BACKEND=env`.
+
+O `secrets pull` materializa um `.env` em disco, o que contraria a recomendação do Google
+de ler a API direto em vez de passar por arquivo. É uma troca deliberada: o `.env` é o
+que mantém o laboratório utilizável offline. Em produção, leia `datalab.config.settings()`
+— aí o valor vem da API, sem passar pelo disco.
+
+**Custo: zero**, com folga. O free tier cobre 6 versões ativas e 10.000 acessos por mês,
+agregados por conta de faturamento — este projeto usa 2 versões. Acima disso são
+US$ 0,06 por versão ativa/mês. A única armadilha é acumular versões antigas: `Enabled`
+**e** `Disabled` contam como ativas, só `Destroyed` é grátis. Ao subir uma versão nova,
+desabilite a anterior e destrua depois de alguns dias.
+
+### Chaves de API
+
+As três chaves do projeto são redundantes aqui, e a razão está escrita na doc do Google:
+se a requisição já leva um access token OAuth 2.0 do mesmo projeto, a chave passada é
+**ignorada**. O ADC entrega exatamente esse token.
+
+- **Vertex AI** (`aiplatform`) — ADC basta. Testado neste projeto, sem chave nenhuma,
+  em `southamerica-east1` e em `global`.
+- **Drive e Sheets** — chave de API só alcança dado público; dado de usuário exige OAuth.
+- **Cloud Storage** — a página de autenticação sequer lista chave de API como método.
+
+Por isso `GOOGLE_GENAI_USE_VERTEXAI=true` é o default: o caminho da Gemini Developer API
+(`generativelanguage`) exigiria chave, o do Vertex não.
+
+O `client_secret.json` do cliente Desktop é outra história e vale guardar — não por
+confidencialidade, já que a RFC 8252 §8.5 diz que segredo de app instalado não é
+confidencial, mas porque desde 2025 o Google o armazena com hash e ele só pode ser
+baixado **uma vez**. Perdeu o arquivo, rotaciona.
 
 ## Conectores MCP
 
@@ -52,19 +116,76 @@ application-default login`) — sem OAuth, sem chave de API, sem token que expir
   8 ferramentas: `list_projects`, `create_project`, `list_services`, `get_service`,
   `get_service_log`, `deploy_local_folder`, `deploy_file_contents`, `deploy_container_image`.
 
-O `execute_sql` do BigQuery **pode escrever** (DML/DDL), não só consultar.
+O `execute_sql` do toolbox **escreve por padrão**: o `writeMode` do prebuilt é `allowed`,
+e a credencial é o seu ADC. Por isso o `.mcp.json` fixa `BIGQUERY_WRITE_MODE=blocked`,
+que deixa só `SELECT`, mais `BIGQUERY_MAXIMUM_BYTES_BILLED` como trava de custo. Para
+liberar escrita temporária de sessão, troque para `protected`; para escrita real, prefira
+subir um segundo servidor MCP com `allowed` e ligá-lo só na hora.
 
 ## Consultando o BigQuery
 
 ```python
-from google.cloud import bigquery
+from datalab.gcp import cliente_bigquery
 
-cliente = bigquery.Client()  # usa o ADC, projeto datalab-io
+cliente = cliente_bigquery()  # ADC, projeto e location vindos do Settings
 cliente.query("SELECT 1 AS ok").to_dataframe()
 ```
 
+Para o Gemini, `cliente_genai()` devolve um cliente apontado ao Vertex AI — sem chave de
+API. Guarde-o numa variável: encadear `cliente_genai().models.generate_content(...)` deixa
+o cliente virar lixo antes da chamada, e o `__del__` dele fecha a conexão por baixo.
+
+### Por que a inferência sai de `southamerica-east1`
+
+Porque São Paulo não serve os modelos atuais. Medido contra o `datalab-io` em 03/09/2026:
+
+| Location | `gemini-2.5-flash` | `gemini-3.5-flash-lite` | `gemini-3.1-flash-lite` | `gemini-3.5-flash` |
+|---|---|---|---|---|
+| `southamerica-east1` | ok | 404 | 404 | 404 |
+| `global` | ok | ok | ok | ok |
+
+A região só alcança a família 2.5, que se aposenta em **20/10/2026**. Daí
+`google_cloud_location = "global"` e o default `gemini-3.5-flash-lite` no `datalab check`.
+`bigquery_location` continua `southamerica-east1`: **o dado fica no Brasil, só a inferência
+sai**. Se residência de dados de prompt for requisito para você, o caminho é a multi-região
+`us` ou `eu` — não `southamerica-east1`, que simplesmente não tem os modelos.
+
 Custo: o BigQuery cobra pelos **bytes lidos**, não pelas linhas retornadas — `LIMIT` não
 reduz a conta. Use `dry_run` antes de qualquer query grande.
+
+## Editor
+
+O repositório versiona a configuração do VS Code em `.vscode/`, mais um
+`datalab.code-workspace` fino. A divisão é de propósito: abrir a pasta já cria um
+workspace no VS Code, e num multi-root **só settings de escopo *resource* sobrevivem** —
+os que afetam o editor inteiro são descartados em silêncio. Então a configuração real
+mora em `.vscode/` (vale abrindo a pasta ou o arquivo de workspace) e o `.code-workspace`
+guarda só o que é de exibição.
+
+O que vem pronto: interpretador apontando para `.venv` por caminho relativo (nada de
+`/Users/fulano/`), Ruff como formatador com organize-imports no save, pytest ligado, e
+perfis de depuração para a CLI (`datalab: config`, ou escolhendo argumentos) e para o
+pytest. Extensões sugeridas em `.vscode/extensions.json`.
+
+Uma pegadinha já resolvida: `python.envFile` aponta por padrão para o `.env` e a extensão
+injeta aquilo no processo depurado. Como o `datalab` lê o `.env` por conta própria, a
+injeção faria todo campo chegar como variável de ambiente e o `datalab config` mostraria
+`ambiente` na coluna de origem para tudo — escondendo exatamente o que aquele comando serve
+para mostrar. Por isso o setting está vazio.
+
+### Por que não há workspace do uv
+
+Porque a doc do uv desaconselha para este tamanho. A seção *When (not) to use workspaces*
+diz que eles existem para *"multiple interconnected packages within a single repository"*;
+aqui há um pacote. E o isolamento é aparente: o workspace tem **um** `.venv` e um
+`requires-python` único para todos os membros, e a própria doc avisa que *"uv can't ensure
+that packages don't import dependencies declared by another workspace member"*.
+
+Quando existir um segundo pacote de verdade — por exemplo separar o núcleo da API FastAPI —
+o caminho é: `[tool.uv.workspace] members = ["packages/*"]` na raiz, um `pyproject.toml`
+por membro, e a dependência entre eles declarada com `[tool.uv.sources]` e
+`{ workspace = true }`. Aí o `.code-workspace` passa a listar uma pasta por membro, mais a
+raiz — que precisa entrar na lista, porque o único `.venv` está nela.
 
 ## Em outro computador
 
@@ -110,18 +231,25 @@ chamada e algumas APIs recusam a requisição.
 ### 4. Segredos
 
 ```bash
-cp .env.example .env
+uv run datalab secrets pull
 ```
 
-Preencha as chaves em **Console > APIs e serviços > Credenciais**. Se for usar OAuth
-de usuário (Drive, Sheets), baixe de novo o JSON do cliente Desktop para `docs/`.
+Monta o `.env` e o `docs/oauth_client.json` a partir do Secret Manager. Nada para copiar
+à mão, nada para transportar: o ADC do passo 3 já autoriza a leitura.
+
+Só na primeira máquina, quando ainda não há nada na nuvem, o caminho é o inverso —
+`cp .env.example .env`, preencher em **Console > APIs e serviços > Credenciais**, e
+`uv run datalab secrets push`.
 
 ### 5. Conferir
 
 ```bash
 toolbox --version
-uv run python -c "from google.cloud import bigquery; print(bigquery.Client().query('SELECT 1 AS ok').to_dataframe())"
+uv run datalab check
 ```
+
+O `check` confere ADC, Secret Manager e BigQuery. Acrescente `--vertex` para incluir uma
+chamada real ao Gemini via Vertex — essa é cobrada, por isso fica fora do padrão.
 
 Rode o `toolbox --version` **antes** de abrir o Claude: a primeira execução baixa o
 binário, e o Claude derruba um servidor MCP que demore mais de 30 segundos para subir.
