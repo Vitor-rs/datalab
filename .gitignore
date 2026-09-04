@@ -6,6 +6,9 @@ __pycache__/
 
 # uv / ambiente
 .venv/
+# Trava temporaria que o uv cria durante operacoes e as vezes deixa para tras.
+# O padrao exige o hifen, entao NAO pega o uv.lock, que e versionado de proposito.
+uv-*.lock
 
 # Caches de ferramentas
 .pytest_cache/
