@@ -8,8 +8,11 @@ login`, nao existe segredo-raiz para transportar: a leitura se autentica sozinha
     uv run datalab secrets pull    # Secret Manager -> .env
     uv run datalab secrets list    # o que existe la, com as versoes
 
-Toda leitura degrada em silencio: sem rede, sem permissao ou sem a lib instalada,
-`ler()` devolve None e quem chamou cai no .env.
+Ausencia e indisponibilidade degradam em silencio: sem rede, sem a lib instalada ou
+com o segredo ainda inexistente, `ler()` devolve None e quem chamou cai no .env.
+Configuracao errada NAO degrada: permissao negada, versao do topo desabilitada e
+credencial invalida sobem. Cair calado nesses casos faria um .env velho vencer
+justamente quando a leitura da nuvem quebrou -- ver `_erros_transitorios`.
 """
 
 from __future__ import annotations

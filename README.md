@@ -62,6 +62,13 @@ uv run datalab secrets list    # o que existe lá
 uv run datalab config          # o que está valendo agora, e de onde veio cada valor
 ```
 
+O `pull` lê tudo antes de escrever qualquer coisa: se algum segredo não vier, ele aborta
+sem tocar no `.env`. Isso não é zelo excessivo — `ler()` devolve `None` tanto para "não
+existe" quanto para "sem rede", então escrever durante a leitura fazia um `pull` offline
+gravar um `.env` vazio por cima do bom. Quando a ausência for legítima (antes do primeiro
+`push`), use `--parcial`. O backup também nunca é sobrescrito: vira `.env.bak`, depois
+`.env.bak.1`, e assim por diante.
+
 | Secret | Conteúdo |
 |---|---|
 | `datalab-api-key` | chave das APIs de ferramentas |
@@ -87,7 +94,8 @@ Precedência: **ambiente > Secret Manager > `.env` > default**. O Secret Manager
 acima do `.env` de propósito — na ordem inversa, um `.env` velho esquecido numa máquina
 venceria em silêncio a chave que você acabou de rotacionar na nuvem. Variáveis de
 ambiente continuam vencendo tudo, que é o que se quer ao depurar. Para trabalhar sem
-rede: `DATALAB_SECRETS_BACKEND=env`.
+rede: `DATALAB_SECRETS_BACKEND=env` — variável de **ambiente**, não linha do `.env`
+(o `config.py` lê do `os.environ`).
 
 O `secrets pull` materializa um `.env` em disco, o que contraria a recomendação do Google
 de ler a API direto em vez de passar por arquivo. É uma troca deliberada: o `.env` é o

@@ -34,6 +34,9 @@ def test_fluxo_oauth_sai_do_segredo_sem_tocar_disco(tmp_path, monkeypatch):
     diretorio vazio garante que nenhum arquivo local esta sendo lido por acidente.
     """
     monkeypatch.chdir(tmp_path)
+    # A fonte do Secret Manager varre todo campo marcado, mesmo os que o construtor ja
+    # resolveu -- sem desligar, este teste sairia buscando datalab-api-key na nuvem.
+    monkeypatch.setenv("DATALAB_SECRETS_BACKEND", "env")
     s = Settings(oauth_client_secrets_json=SecretStr(json.dumps(CLIENTE_FALSO)))
 
     fluxo = fluxo_oauth(ESCOPO, s)

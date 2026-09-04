@@ -158,10 +158,40 @@ def cmd_secrets_push(args: argparse.Namespace) -> int:
     return 0
 
 
+def _proximo_backup() -> Path:
+    """Primeiro nome livre: .env.bak, depois .env.bak.1, .2 ...
+
+    Backup nao pode sobrescrever backup. Dois pulls seguidos apagavam a copia do
+    primeiro, que pode ser a unica que restou de um segredo.
+    """
+    alvo = Path(".env.bak")
+    n = 1
+    while alvo.exists():
+        alvo = Path(f".env.bak.{n}")
+        n += 1
+    return alvo
+
+
 def cmd_secrets_pull(args: argparse.Namespace) -> int:
     s = settings()
     if ENV.exists() and not args.force:
         print(f"{ENV} ja existe. use --force (o atual vira {ENV}.bak)", file=sys.stderr)
+        return 1
+
+    # Le TUDO antes de escrever qualquer coisa. Ler e escrever no mesmo laco fazia um
+    # pull offline gravar um .env sem segredo nenhum por cima do bom, porque ler()
+    # devolve None tanto para "nao existe" quanto para "sem rede" -- e o pull seguinte
+    # ainda levava o backup junto. Agora, faltando qualquer um, nada e escrito.
+    valores = {
+        s_id: secrets.ler(s_id, s.google_cloud_project) for s_id in (x.secret_id for x in SEGREDOS)
+    }
+    ausentes = [s_id for s_id, valor in valores.items() if valor is None]
+    if ausentes and not args.parcial:
+        print(
+            f"abortado, nada foi escrito: nao consegui ler {', '.join(ausentes)}.", file=sys.stderr
+        )
+        print("pode ser ausencia legitima (antes do 1o push) ou falta de rede.", file=sys.stderr)
+        print("confirme com `datalab secrets list`, ou repita com --parcial.", file=sys.stderr)
         return 1
 
     do_env = _ler_dotenv()
@@ -183,7 +213,7 @@ def cmd_secrets_pull(args: argparse.Namespace) -> int:
     linhas += ["", "# ---- Segredos (Secret Manager) ----"]
     baixados = 0
     for seg in SEGREDOS:
-        valor = secrets.ler(seg.secret_id, s.google_cloud_project)
+        valor = valores[seg.secret_id]
         if valor is None:
             linhas.append(f"# {seg.chave_env}= (ausente no Secret Manager)")
             continue
@@ -200,8 +230,9 @@ def cmd_secrets_pull(args: argparse.Namespace) -> int:
             print(f"  + {seg.chave_env}")
 
     if ENV.exists():
-        Path(".env.bak").write_text(ENV.read_text(encoding="utf-8"), encoding="utf-8")
-        print("  ~ .env anterior salvo em .env.bak")
+        backup = _proximo_backup()
+        backup.write_text(ENV.read_text(encoding="utf-8"), encoding="utf-8")
+        print(f"  ~ .env anterior salvo em {backup}")
     ENV.write_text("\n".join(linhas) + "\n", encoding="utf-8")
     print(f"\n{ENV} escrito com {baixados} segredo(s)\n")
     return 0
@@ -274,6 +305,9 @@ def build_parser() -> argparse.ArgumentParser:
     push.set_defaults(fn=cmd_secrets_push)
     pull = sec_sub.add_parser("pull", help="Secret Manager -> .env")
     pull.add_argument("--force", action="store_true", help="sobrescreve o .env atual")
+    pull.add_argument(
+        "--parcial", action="store_true", help="escreve mesmo faltando segredo na nuvem"
+    )
     pull.set_defaults(fn=cmd_secrets_pull)
 
     chk = sub.add_parser("check", help="confere ADC, Secret Manager, BigQuery e Vertex")
@@ -286,9 +320,32 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
+def _e_recusa_do_secret_manager(exc: BaseException) -> bool:
+    """Erro que significa "o segredo existe, mas voce nao pode ler" -- nao e bug."""
+    try:
+        from google.api_core import exceptions as gexc
+    except ImportError:  # pragma: no cover
+        return False
+    return isinstance(exc, gexc.PermissionDenied | gexc.Unauthenticated | gexc.FailedPrecondition)
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    return args.fn(args)
+    try:
+        return args.fn(args)
+    except Exception as exc:
+        # secrets.ler levanta de proposito nesses casos, para um .env velho nao vencer a
+        # nuvem em silencio. Traduzir aqui, na fronteira, evita que ate o `check` -- que
+        # existe justamente para diagnosticar -- morra com traceback cru.
+        if not _e_recusa_do_secret_manager(exc):
+            raise
+        print(file=sys.stderr)
+        print(f"O Secret Manager recusou a leitura: {type(exc).__name__}.", file=sys.stderr)
+        print("Nao caio para o .env de proposito: ele venceria a nuvem calado.", file=sys.stderr)
+        print("Confira roles/secretmanager.secretAccessor e se a versao do topo", file=sys.stderr)
+        print("esta habilitada, ou use DATALAB_SECRETS_BACKEND=env para trabalhar", file=sys.stderr)
+        print("offline com o .env local.", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":
