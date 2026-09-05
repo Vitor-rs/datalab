@@ -44,6 +44,7 @@ class Tabela:
     tabela: str
     tipo: str
     consultavel: bool
+    colunas: int | None = None
     linhas: int | None = None
     bytes_: int | None = None
 
@@ -53,6 +54,7 @@ class Tabela:
             "tabela": self.tabela,
             "tipo": self.tipo,
             "consultavel": "sim" if self.consultavel else "nao",
+            "colunas": self.colunas if self.colunas is not None else "",
             "linhas": self.linhas if self.linhas is not None else "",
             "bytes": self.bytes_ if self.bytes_ is not None else "",
             "referencia": f"{self.dataset}.{self.tabela}",
@@ -93,6 +95,19 @@ def _tamanhos(cli: Any, projeto: str, dataset: str) -> dict[str, tuple[int, int]
         return {}
 
 
+def _colunas(cli: Any, projeto: str, dataset: str) -> dict[str, int]:
+    """Quantas colunas por tabela. Funciona ate em dataset que nega leitura de dados:
+    INFORMATION_SCHEMA descreve o esquema mesmo sem permissao de consultar o conteudo."""
+    try:
+        linhas = cli.query(
+            f"SELECT table_name, COUNT(*) FROM `{projeto}.{dataset}.INFORMATION_SCHEMA.COLUMNS` "
+            "GROUP BY 1"
+        ).result()
+        return {r[0]: r[1] for r in linhas}
+    except Exception:
+        return {}
+
+
 def _mapear_dataset(cli: Any, projeto: str, dataset: str) -> Dataset:
     ds = Dataset(nome=dataset)
     try:
@@ -105,6 +120,7 @@ def _mapear_dataset(cli: Any, projeto: str, dataset: str) -> Dataset:
     # Uma sonda por dataset basta: o acesso e concedido no nivel do dataset.
     ds.consultavel = _consultavel(cli, projeto, dataset, itens[0].table_id)
     tamanhos = _tamanhos(cli, projeto, dataset) if ds.consultavel else {}
+    colunas = _colunas(cli, projeto, dataset)
 
     for item in itens:
         linhas, bytes_ = tamanhos.get(item.table_id, (None, None))
@@ -114,6 +130,7 @@ def _mapear_dataset(cli: Any, projeto: str, dataset: str) -> Dataset:
                 tabela=item.table_id,
                 tipo=(item.table_type or "").lower(),
                 consultavel=ds.consultavel,
+                colunas=colunas.get(item.table_id),
                 linhas=linhas,
                 bytes_=bytes_,
             )
@@ -147,7 +164,16 @@ def mapear(
 def escrever_csv(datasets: list[Dataset], caminho: Path) -> int:
     """Uma linha por tabela. E o formato do dado: o git faz diff, o DuckDB consulta."""
     caminho.parent.mkdir(parents=True, exist_ok=True)
-    campos = ["dataset", "tabela", "tipo", "consultavel", "linhas", "bytes", "referencia"]
+    campos = [
+        "dataset",
+        "tabela",
+        "tipo",
+        "consultavel",
+        "colunas",
+        "linhas",
+        "bytes",
+        "referencia",
+    ]
     linhas = [t.como_linha() for ds in datasets for t in ds.tabelas]
     linhas.sort(key=lambda linha: (linha["dataset"], linha["tabela"]))
     with caminho.open("w", encoding="utf-8", newline="") as f:
@@ -195,11 +221,12 @@ def escrever_markdown(datasets: list[Dataset], caminho: Path, projeto: str) -> N
             marca = "" if ds.consultavel else "  🔒 *sem acesso*"
             linhas.append(f"### `{ds.nome}`{marca}")
             linhas.append("")
-            linhas.append("| tabela | linhas | tamanho |")
-            linhas.append("|---|---:|---:|")
+            linhas.append("| tabela | colunas | linhas | tamanho |")
+            linhas.append("|---|---:|---:|---:|")
             for t in sorted(ds.tabelas, key=lambda x: x.tabela):
                 n = f"{t.linhas:,}".replace(",", ".") if t.linhas is not None else "—"
                 tam = f"{t.bytes_ / 1024**2:,.1f} MB" if t.bytes_ else "—"
-                linhas.append(f"| `{t.tabela}` | {n} | {tam} |")
+                col = t.colunas if t.colunas is not None else "—"
+                linhas.append(f"| `{t.tabela}` | {col} | {n} | {tam} |")
             linhas.append("")
     caminho.write_text("\n".join(linhas) + "\n", encoding="utf-8")
