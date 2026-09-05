@@ -12,7 +12,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `af_afrobarometer_survey`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 48.428 | 2.3 MB |
 | `round1` | 21.531 | 23.6 MB |
 | `round2` | 24.301 | 60.2 MB |
@@ -29,7 +29,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `au_abs_community_profiles`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `auxiliary_info` | 57.384 | 14.6 MB |
 | `commonwealth_electoral_division` | 6.739.108 | 328.7 MB |
 | `gccsa` | 1.934.770 | 96.0 MB |
@@ -47,14 +47,14 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `au_abs_cpi`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `monthly` | 66.294 | 5.8 MB |
 | `quarterly` | 23.662 | 2.1 MB |
 
 ### `au_abs_labour_force`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `hours_worked` | 19.215 | 1.4 MB |
 | `labour_force_status` | 83.808 | 12.1 MB |
 | `status_in_employment` | 68.916 | 7.3 MB |
@@ -63,7 +63,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `au_abs_national_accounts`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `observations` | 233.873 | 8.0 MB |
 | `series` | 4.454 | 0.6 MB |
 
@@ -72,7 +72,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `au_aec_elections`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 85 | 0.0 MB |
 | `disclosure_donation` | 74.022 | 9.0 MB |
 | `disclosure_election_return` | 16.197 | 3.1 MB |
@@ -97,7 +97,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `au_alexander_politicians`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `house_member` | 1.430 | 0.1 MB |
 | `ministry` | 2.920 | 0.3 MB |
 | `party_affiliation` | 2.264 | 0.1 MB |
@@ -109,7 +109,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `au_aph_hansard`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 9 | 0.0 MB |
 | `sitting_day` | 15.386 | 1.3 MB |
 | `speech` | 4.550.540 | 4,996.2 MB |
@@ -119,7 +119,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `au_ato_abr`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dgr` | 34.981 | 1.3 MB |
 | `dicionario` | 108 | 0.0 MB |
 | `entity` | 20.438.500 | 1,950.9 MB |
@@ -128,7 +128,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `au_ato_taxation_statistics`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `company_industry` | 171.999 | 20.2 MB |
 | `dicionario` | 564 | 0.0 MB |
 | `gst_industry` | 8.720 | 0.9 MB |
@@ -141,7 +141,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `au_doe_higher_education`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `application_offer` | 171 | 0.0 MB |
 | `award_course_completion` | 157.709 | 30.0 MB |
 | `equity_reference_value` | 864 | 0.0 MB |
@@ -156,7 +156,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `au_doe_higher_education_finances`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `balance_sheet` | 30.084 | 3.0 MB |
 | `cash_flow` | 20.472 | 2.4 MB |
 | `dicionario` | 4 | 0.0 MB |
@@ -170,7 +170,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `au_geoscape_gnaf`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `address_detail` | 16.970.406 | 2,944.7 MB |
 | `dicionario` | 434 | 0.0 MB |
 | `locality` | 17.581 | 1.4 MB |
@@ -181,7 +181,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `au_nsw_bocsar_crime`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `alleged_offenders` | 6.300 | 0.8 MB |
 | `criminal_incidents` | 23.250 | 1.5 MB |
 | `criminal_incidents_daily` | 367.908 | 23.4 MB |
@@ -199,7 +199,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `au_rba_statistical_tables`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `data` | 928.314 | 35.4 MB |
 | `dicionario` | 5 | 0.0 MB |
 | `series` | 3.862 | 1.6 MB |
@@ -232,7 +232,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_anatel_banda_larga_fixa`  🔒 *sem acesso*
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `backhaul` | — | — |
 | `densidade_brasil` | — | — |
 | `densidade_municipio` | — | — |
@@ -283,7 +283,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_bcb_estban`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `agencia` | 451.214.874 | 39,419.2 MB |
 | `dicionario` | 114 | 0.0 MB |
 | `municipio` | 260.416.167 | 22,650.7 MB |
@@ -291,7 +291,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_bcb_ifdata`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `coluna` | 50.240 | 6.8 MB |
 | `dicionario` | 56 | 0.0 MB |
 | `instituicao` | 449.439 | 57.9 MB |
@@ -300,7 +300,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_bcb_sicor`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 408 | 0.0 MB |
 | `empreendimento` | 3.301 | 0.6 MB |
 | `liberacao` | 23.525.610 | 1,386.5 MB |
@@ -330,7 +330,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_bd_diretorios_au`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `commonwealth_electoral_division_2011` | 168 | 0.0 MB |
 | `commonwealth_electoral_division_2016` | 168 | 0.0 MB |
 | `commonwealth_electoral_division_2021` | 170 | 0.0 MB |
@@ -370,7 +370,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_bd_diretorios_brasil`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `area_conhecimento` | — | — |
 | `cbo_1994` | — | — |
 | `cbo_2002` | — | — |
@@ -398,7 +398,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_bd_diretorios_cl`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `comuna` | 346 | 0.0 MB |
 | `provincia` | 56 | 0.0 MB |
 | `region` | 16 | 0.0 MB |
@@ -406,7 +406,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_bd_diretorios_data_tempo`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `ano` | 0 | — |
 | `bimestre` | 0 | — |
 | `data` | 0 | — |
@@ -422,7 +422,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_bd_diretorios_de`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `constituency` | 1.197 | 0.0 MB |
 | `county` | 400 | 0.0 MB |
 | `municipality` | 10.994 | 0.4 MB |
@@ -432,7 +432,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_bd_diretorios_fr`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `categorie_juridique` | 260 | 0.0 MB |
 | `commune` | 34.920 | 1.1 MB |
 | `departement` | 101 | 0.0 MB |
@@ -449,7 +449,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_bd_diretorios_mundo`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `continente` | 7 | 0.0 MB |
 | `isco_08` | 619 | 0.0 MB |
 | `isic_4` | 766 | 0.0 MB |
@@ -460,14 +460,14 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_bd_diretorios_mx`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `estado` | 32 | 0.0 MB |
 | `municipio` | 2.478 | 0.1 MB |
 
 ### `br_bd_diretorios_us`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `cbsa_2023` | 937 | 0.1 MB |
 | `census_industry_2002` | 270 | 0.0 MB |
 | `census_industry_2007` | 270 | 0.0 MB |
@@ -501,7 +501,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_bd_metadados`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `bigquery_tables` | 1.908 | 0.2 MB |
 | `external_links` | 0 | — |
 | `information_requests` | 0 | — |
@@ -513,7 +513,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_bd_vizinhanca`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `municipio` | 0 | — |
 | `uf` | 0 | — |
 
@@ -522,7 +522,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_bndes_operacoes_contratadas`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `operacoes_administracao_publica` | 4.733 | 1.0 MB |
 | `operacoes_exportacao_bens` | 2.321 | 0.9 MB |
 | `operacoes_exportacao_servicos` | 652 | 0.3 MB |
@@ -542,7 +542,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_camara_dados_abertos`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `deputado` | 7.889 | 0.7 MB |
 | `deputado_ocupacao` | 37.407 | 2.3 MB |
 | `deputado_profissao` | 12.560 | 0.4 MB |
@@ -594,7 +594,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_cgu_beneficios_cidadao`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `auxilio_brasil` | — | — |
 | `auxilio_emergencial` | — | — |
 | `bolsa_familia_pagamento` | — | — |
@@ -605,7 +605,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_cgu_cartao_pagamento`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 43 | 0.0 MB |
 | `microdados_compras_centralizadas` | 1.282.171 | 342.2 MB |
 | `microdados_defesa_civil` | 128.559 | 51.5 MB |
@@ -614,7 +614,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_cgu_dados_abertos`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `conjunto` | 12.731 | 10.9 MB |
 | `organizacao` | 254 | 0.3 MB |
 | `recurso` | 76.786 | 45.2 MB |
@@ -622,7 +622,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_cgu_ebt`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `municipio` | 0 | — |
 | `uf` | 0 | — |
 
@@ -635,7 +635,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_cgu_fef`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `microdados` | 0 | — |
 | `municipios_sorteados` | 0 | — |
 | `sorteio` | 0 | — |
@@ -643,7 +643,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_cgu_licitacao_contrato`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `contrato_apostilamento` | 9.714 | 3.1 MB |
 | `contrato_compra` | 498.207 | 271.2 MB |
 | `contrato_item` | 1.620.478 | 447.2 MB |
@@ -674,7 +674,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_cgu_sancoes`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `acordos_leniencia` | 152 | 0.1 MB |
 | `acordos_leniencia_efeitos` | 176 | 0.2 MB |
 | `ceis` | 23.704 | 32.7 MB |
@@ -685,7 +685,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_cgu_servidores_executivo_federal`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `afastamentos` | 8.240.791 | 683.9 MB |
 | `cadastro_aposentados` | 33.411.543 | 11,444.5 MB |
 | `cadastro_pensionistas` | 38.008.627 | 13,393.6 MB |
@@ -699,7 +699,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_clp_ranking_competitividade`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `nota_geral_municipio` | 0 | — |
 | `nota_geral_uf` | 0 | — |
 
@@ -722,7 +722,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_cnpq_bolsas`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 99 | 0.0 MB |
 | `microdados` | 2.839.708 | 1,105.8 MB |
 
@@ -731,7 +731,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_cvm_administradores_carteira`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `pessoa_fisica` | 6.798 | 0.6 MB |
 | `pessoa_juridica` | 3.044 | 0.8 MB |
 | `responsavel` | 6.679 | 0.5 MB |
@@ -755,7 +755,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_fbsp_absp`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `municipio` | 0 | — |
 | `uf` | 405 | 0.1 MB |
 | `violencia_escola` | 1.917 | 0.1 MB |
@@ -765,7 +765,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_fgv_igp`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `igp_10_mes` | 359 | 0.0 MB |
 | `igp_di_ano` | 78 | 0.0 MB |
 | `igp_di_mes` | 954 | 0.1 MB |
@@ -787,7 +787,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_fnde_fundeb`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 112 | 0.0 MB |
 | `indicador_estadual` | 32.851 | 1.2 MB |
 | `indicador_municipal` | 6.954.259 | 306.4 MB |
@@ -797,7 +797,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_geobr_mapas`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `amazonia_legal` | 1 | 0.4 MB |
 | `area_minima_comparavel_2010` | 3.800 | 20.1 MB |
 | `area_risco_desastre` | 8.309 | 3.4 MB |
@@ -829,7 +829,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_ggb_relatorio_lgbtqi`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `brasil` | 0 | — |
 | `causa_obito` | 0 | — |
 | `grupo_lgbtqia` | 0 | — |
@@ -847,14 +847,14 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_ibge_cbo_2002`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `perfil_ocupacional` | 0 | — |
 | `sinonimo` | 0 | — |
 
 ### `br_ibge_censo_2022`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `alfabetizacao_grupo_idade_sexo_raca` | 779.800 | 47.4 MB |
 | `cadastro_enderecos` | 109.783.988 | 21,737.3 MB |
 | `caracteristica_domicilio_grupo_idade_raca_destino_lixo` | 4.093.950 | 292.3 MB |
@@ -875,7 +875,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_ibge_censo_demografico`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 2.954 | 0.2 MB |
 | `microdados_domicilio_1970` | 4.735.645 | 535.5 MB |
 | `microdados_domicilio_1980` | 6.483.541 | 729.3 MB |
@@ -913,7 +913,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_ibge_estadic`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `comunicacao_informatica` | 0 | — |
 | `dicionario` | 182 | 0.0 MB |
 | `educacao` | 0 | — |
@@ -926,7 +926,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_ibge_inpc`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `mes_brasil` | 567 | 0.0 MB |
 | `mes_categoria_brasil` | 35.313 | 2.4 MB |
 | `mes_categoria_municipio` | 313.794 | 22.5 MB |
@@ -935,7 +935,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_ibge_ipca`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `mes_brasil` | 559 | 0.0 MB |
 | `mes_categoria_brasil` | 35.646 | 2.5 MB |
 | `mes_categoria_municipio` | 320.814 | 23.0 MB |
@@ -944,7 +944,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_ibge_ipca15`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `mes_brasil` | 316 | 0.0 MB |
 | `mes_categoria_brasil` | 35.313 | 2.4 MB |
 | `mes_categoria_municipio` | 70.626 | 5.1 MB |
@@ -953,7 +953,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_ibge_ipp`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `mes_categoria_economica` | 0 | — |
 | `mes_grupo_industrial` | 0 | — |
 | `mes_industria_atividade` | 0 | — |
@@ -964,7 +964,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_ibge_munic`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `atual_prefeito` | 33.399 | 2.6 MB |
 | `habitacao` | 66.808 | 33.1 MB |
 | `indicadores_perfil_gestor` | 0 | — |
@@ -982,21 +982,21 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_ibge_pam`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `lavoura_permanente` | 10.734.658 | 417.7 MB |
 | `lavoura_temporaria` | 9.362.529 | 399.3 MB |
 
 ### `br_ibge_pevs`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `producao_extracao_vegetal` | 463.825 | 28.8 MB |
 | `producao_silvicultura` | 94.626 | 10.4 MB |
 
 ### `br_ibge_pib`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `brasil_antigo` | 0 | — |
 | `gini` | 520 | 0.0 MB |
 | `municipio` | 122.466 | 8.0 MB |
@@ -1008,7 +1008,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_ibge_pnad`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 142 | 0.0 MB |
 | `microdados_compatibilizados_domicilio` | 1.877.416 | 305.4 MB |
 | `microdados_compatibilizados_pessoa` | 7.710.243 | 1,240.7 MB |
@@ -1016,14 +1016,14 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_ibge_pnad_covid`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 554 | 0.0 MB |
 | `microdados` | 0 | — |
 
 ### `br_ibge_pnadc`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `ano_brasil_grupo_idade` | 0 | — |
 | `ano_brasil_raca_cor` | 0 | — |
 | `ano_municipio_grupo_idade` | 0 | — |
@@ -1042,7 +1042,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_ibge_pof`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `aluguel_estimado_2017` | 0 | — |
 | `cadastro_de_produtos_2017` | 0 | — |
 | `caderneta_coletiva_2017` | 0 | — |
@@ -1064,7 +1064,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_ibge_populacao`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `brasil` | 35 | 0.0 MB |
 | `municipio` | 191.099 | 5.3 MB |
 | `uf` | 946 | 0.0 MB |
@@ -1072,7 +1072,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_ibge_ppm`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `efetivo_rebanhos` | 1.368.144 | 55.3 MB |
 | `producao_aquicultura` | 87.724 | 4.4 MB |
 | `producao_origem_animal` | 758.962 | 45.2 MB |
@@ -1083,7 +1083,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_ieps_saude`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `brasil` | 0 | — |
 | `macrorregiao` | 0 | — |
 | `municipio` | 0 | — |
@@ -1095,7 +1095,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_imprensa_nacional_dou`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `secao_1` | 0 | — |
 | `secao_2` | 0 | — |
 | `secao_3` | 0 | — |
@@ -1105,7 +1105,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_inep_ana`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `aluno` | 0 | — |
 | `dicionario` | 224 | 0.0 MB |
 | `escola` | 0 | — |
@@ -1114,7 +1114,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_inep_avaliacao_alfabetizacao`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `alunos` | 3.867.999 | 256.1 MB |
 | `dicionario` | 27 | 0.0 MB |
 | `meta_alfabetizacao_brasil` | 3 | 0.0 MB |
@@ -1126,7 +1126,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_inep_censo_educacao_superior`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `curso` | 3.851.933 | 5,812.9 MB |
 | `dicionario` | 43 | 0.0 MB |
 | `ies` | 39.363 | 21.8 MB |
@@ -1134,7 +1134,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_inep_censo_escolar`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 375 | 0.0 MB |
 | `docente` | 0 | — |
 | `escola` | 4.058.464 | 6,316.0 MB |
@@ -1144,7 +1144,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_inep_educacao_especial`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `brasil_distorcao_idade_serie` | 45 | 0.0 MB |
 | `brasil_taxa_rendimento` | 45 | 0.0 MB |
 | `distorcao_idade_serie` | 1.215 | 0.1 MB |
@@ -1164,7 +1164,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_inep_enem`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 13.057 | 0.8 MB |
 | `microdados` | 108.132.056 | 41,959.6 MB |
 | `questionario_socioeconomico_1998` | 150.944 | 44.0 MB |
@@ -1197,7 +1197,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_inep_formacao_docente`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `brasil` | 0 | — |
 | `dicionario` | 25 | 0.0 MB |
 | `escola` | 0 | — |
@@ -1208,7 +1208,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_inep_ideb`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `brasil` | 154 | 0.0 MB |
 | `escola` | 1.300.821 | 129.4 MB |
 | `municipio` | 364.673 | 36.0 MB |
@@ -1218,7 +1218,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_inep_indicador_nivel_socioeconomico`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `brasil` | 0 | — |
 | `dicionario` | 55 | 0.0 MB |
 | `escola` | 355.588 | 34.7 MB |
@@ -1228,7 +1228,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_inep_indicadores_educacionais`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `brasil` | 360 | 0.5 MB |
 | `brasil_remuneracao_docentes` | 120 | 0.0 MB |
 | `brasil_taxa_transicao` | 120 | 0.1 MB |
@@ -1246,7 +1246,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_inep_saeb`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `aluno_ef_2ano` | 305.422 | 53.6 MB |
 | `aluno_ef_5ano` | 47.145.686 | 14,241.4 MB |
 | `aluno_ef_9ano` | 54.557.089 | 17,404.8 MB |
@@ -1262,7 +1262,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_inep_sinopse_estatistica_educacao_basica`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 88 | 0.0 MB |
 | `docente_deficiencia` | 1.292.160 | 109.0 MB |
 | `docente_escolaridade` | 7.717.710 | 615.2 MB |
@@ -1316,7 +1316,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_ipea_acesso_oportunidades`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `estatisticas_2019` | 0 | — |
 | `indicadores_2019` | 0 | — |
 
@@ -1331,7 +1331,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_mapbiomas_estatisticas`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `classe` | 0 | — |
 | `cobertura_municipio_classe` | 0 | — |
 | `cobertura_uf_classe` | 0 | — |
@@ -1355,7 +1355,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_mdr_snis`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `municipio_agua_esgoto` | 119.256 | 77.5 MB |
 | `prestador_agua_esgoto` | 125.845 | 96.3 MB |
 
@@ -1364,7 +1364,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_me_caged`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | — | — |
 | `microdados_antigos` | — | — |
 | `microdados_antigos_ajustes` | — | — |
@@ -1381,7 +1381,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_me_cno`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 19 | 0.0 MB |
 | `microdados` | 0 | — |
 | `microdados_cnae` | 0 | — |
@@ -1390,7 +1390,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_me_cnpj`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 853 | 0.0 MB |
 | `empresas` | 3.080.224.308 | 269,271.0 MB |
 | `estabelecimentos` | 3.241.945.742 | 694,221.3 MB |
@@ -1400,7 +1400,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_me_comex_stat`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 1.709 | 0.1 MB |
 | `municipio_exportacao` | 22.735.986 | 1,318.4 MB |
 | `municipio_importacao` | 35.114.231 | 2,037.4 MB |
@@ -1416,7 +1416,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_me_exportadoras_importadoras`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 0 | — |
 | `estabelecimentos` | 0 | — |
 
@@ -1429,7 +1429,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_me_rais`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 6.900 | 0.5 MB |
 | `microdados_estabelecimentos` | 245.274.703 | 27,973.2 MB |
 | `microdados_vinculos` | 2.163.605.953 | 456,338.8 MB |
@@ -1443,14 +1443,14 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_me_sic`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 647 | 0.1 MB |
 | `transferencia` | 29.354 | 7.0 MB |
 
 ### `br_me_siconfi`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `brasil_despesas_funcao` | 10.361 | 1.4 MB |
 | `brasil_despesas_orcamentarias` | 8.872 | 1.4 MB |
 | `brasil_execucao_restos_pagar` | 11.338 | 1.4 MB |
@@ -1482,7 +1482,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_mec_prouni`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 20 | 0.0 MB |
 | `microdados` | 0 | — |
 
@@ -1497,7 +1497,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_mf_divida_ativa`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `fgts` | 11.543.880 | 2,411.4 MB |
 | `nao_previdenciario` | 685.239.967 | 146,726.8 MB |
 | `previdenciario` | 131.607.772 | 25,374.4 MB |
@@ -1507,7 +1507,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_mg_belohorizonte_smfa_iptu`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 14 | 0.0 MB |
 | `iptu` | 21.463.811 | 12,514.4 MB |
 
@@ -1516,7 +1516,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_mgi_compras_publicas`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `ata_registro_preco` | 402.482 | 227.3 MB |
 | `ata_registro_preco_item` | 2.203.178 | 1,142.5 MB |
 | `catalogo_material` | 344.727 | 111.8 MB |
@@ -1542,7 +1542,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_mma_extincao`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `fauna_ameacada` | 0 | — |
 | `flora_ameacada` | 0 | — |
 
@@ -1559,7 +1559,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_mobilidados_indicadores`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `comprometimento_renda_tarifa_transp_publico` | 0 | — |
 | `divisao_modal` | 0 | — |
 | `emissao_co2_material_particulado` | 0 | — |
@@ -1590,7 +1590,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_ms_cnes`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dados_complementares` | — | — |
 | `dicionario` | — | — |
 | `equipamento` | — | — |
@@ -1615,7 +1615,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_ms_pns`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 4.948 | 0.3 MB |
 | `microdados_2013` | 222.385 | 1,243.6 MB |
 | `microdados_2019` | 293.726 | 1,678.3 MB |
@@ -1629,7 +1629,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_ms_sia`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 5.916 | 0.7 MB |
 | `producao_ambulatorial` | 6.821.838.281 | 2,226,988.7 MB |
 | `psicossocial` | 128.128.961 | 25,890.2 MB |
@@ -1637,7 +1637,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_ms_sih`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `aihs_reduzidas` | 212.809.987 | 123,633.7 MB |
 | `dicionario` | 34.416 | 3.7 MB |
 | `servicos_profissionais` | 2.584.892.802 | 784,670.9 MB |
@@ -1645,7 +1645,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_ms_sim`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 15 | 0.0 MB |
 | `microdados` | 34.277.407 | 9,120.1 MB |
 | `municipio` | 0 | — |
@@ -1656,7 +1656,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_ms_sinan`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 818 | 0.1 MB |
 | `microdados_dengue` | 33.462.203 | 7,418.1 MB |
 | `microdados_influenza_srag` | 3.724.213 | 1,166.7 MB |
@@ -1665,21 +1665,21 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_ms_sinasc`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 414 | 0.0 MB |
 | `microdados` | 89.499.344 | 18,127.5 MB |
 
 ### `br_ms_sisvan`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 55 | 0.0 MB |
 | `microdados` | 406.253.792 | 84,446.3 MB |
 
 ### `br_ms_vacinacao_covid19`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 114 | 0.0 MB |
 | `microdados` | 0 | — |
 | `microdados_estabelecimento` | 0 | — |
@@ -1707,7 +1707,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_rf_arrecadacao`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `cnae` | 2.496 | 0.3 MB |
 | `ir_ipi` | 408 | 0.0 MB |
 | `itr` | 516.429 | 18.2 MB |
@@ -1717,14 +1717,14 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_rf_cafir`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 30 | 0.0 MB |
 | `imoveis_rurais` | 290.479.292 | 34,800.6 MB |
 
 ### `br_rf_cno`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `areas` | 1.130.996.638 | 99,223.2 MB |
 | `cnaes` | 974.024.862 | 36,178.1 MB |
 | `dicionario` | 40 | 0.0 MB |
@@ -1734,7 +1734,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_rf_cnpj`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 3.371 | 0.3 MB |
 | `empresas` | 3.202.662.048 | 249,731.1 MB |
 | `estabelecimentos` | 3.312.981.777 | 678,116.4 MB |
@@ -1746,7 +1746,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_rj_isp_estatisticas_seguranca`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `armas_apreendidas_mensal` | 32.339 | 8.0 MB |
 | `armas_fogo_apreendidas_mensal` | 6.206 | 0.3 MB |
 | `evolucao_mensal_cisp` | 37.999 | 17.5 MB |
@@ -1765,7 +1765,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_rj_rio_de_janeiro_ipp_ips`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dimensoes_componentes` | 0 | — |
 | `indicadores` | 0 | — |
 
@@ -1788,7 +1788,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_seeg_emissoes`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `brasil` | 0 | — |
 | `dicionario` | 1.645 | 0.1 MB |
 | `municipio` | 165.736.450 | 13,844.8 MB |
@@ -1805,7 +1805,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_senado_dados_abertos`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `bloco` | 6 | 0.0 MB |
 | `comissao` | 219 | 0.0 MB |
 | `discurso` | 101.745 | 75.8 MB |
@@ -1828,7 +1828,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_senado_dados_abertos_administrativos`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `ata_acionamento` | 2.861 | 0.6 MB |
 | `contratacao` | 12.811 | 6.9 MB |
 | `contratacao_documento_fiscal` | 14.427 | 0.8 MB |
@@ -1875,7 +1875,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_senatran_estatisticas`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `municipio_tipo` | 33.013.260 | 1,540.1 MB |
 | `uf_tipo` | 159.327 | 6.1 MB |
 
@@ -1884,7 +1884,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_sfb_sicar`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `app` | 28.143.220 | 155,076.1 MB |
 | `area_consolidada` | 6.877.840 | 25,409.2 MB |
 | `area_imovel` | 8.484.586 | 6,098.7 MB |
@@ -1917,7 +1917,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_sp_alesp`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `assessores_lideranca` | 0 | — |
 | `assessores_parlamentares` | 0 | — |
 | `deputado` | 0 | — |
@@ -1927,7 +1927,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_sp_gov_orcamento`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `despesa` | 0 | — |
 | `receita_arrecadada` | 0 | — |
 | `receita_prevista` | 0 | — |
@@ -1935,7 +1935,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_sp_gov_ssp`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `ocorrencias_registradas` | 0 | — |
 | `produtividade_policial` | 0 | — |
 
@@ -1954,14 +1954,14 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_sp_seduc_fluxo_escolar`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `escola` | 0 | — |
 | `municipio` | 0 | — |
 
 ### `br_sp_seduc_idesp`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `diretoria` | 0 | — |
 | `escola` | 0 | — |
 | `uf` | 0 | — |
@@ -1977,7 +1977,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_stf_corte_aberta`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `decisoes` | 2.723.552 | 1,478.3 MB |
 | `dicionario` | 47 | 0.0 MB |
 
@@ -1994,7 +1994,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_trase_supply_chain`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `beef` | 1.497.805 | 388.1 MB |
 | `beef_slaughterhouses` | 7.671 | 4.0 MB |
 | `soy_beans` | 311.434 | 76.5 MB |
@@ -2007,7 +2007,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_tse_eleicoes`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `bens_candidato` | 5.107.559 | 683.9 MB |
 | `candidatos` | 3.375.603 | 941.6 MB |
 | `despesas_candidato` | 32.473.688 | 13,373.7 MB |
@@ -2035,7 +2035,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `br_tse_filiacao_partidaria`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `microdados` | 17.534.818 | 2,286.1 MB |
 | `microdados_antigos` | 24.666.625 | 2,737.2 MB |
 
@@ -2044,7 +2044,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `cl_res_empresas`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 8 | 0.0 MB |
 | `sociedad` | 1.609.374 | 225.7 MB |
 
@@ -2061,7 +2061,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `eu_fra_lgbt`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `consciencia_direitos` | 0 | — |
 | `cotidiano` | 0 | — |
 | `discriminacao` | 0 | — |
@@ -2073,7 +2073,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `fr_insee_sirene`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 163 | 0.0 MB |
 | `etablissement` | 43.896.818 | 13,199.2 MB |
 | `etablissement_historique` | 95.865.102 | 11,179.1 MB |
@@ -2085,7 +2085,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `fr_meteofrance`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 748 | 0.1 MB |
 | `mensuelle` | 5.300.726 | 1,806.8 MB |
 | `normale_climatologique` | 402.831 | 49.5 MB |
@@ -2100,7 +2100,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `gb_eric_ess`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 63.038 | 5.2 MB |
 | `round_01` | 42.359 | 59.8 MB |
 | `round_02` | 47.537 | 57.6 MB |
@@ -2119,7 +2119,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `in_tcpd_elections`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `assembly_elections` | 483.565 | 102.6 MB |
 | `dictionary` | 32 | 0.0 MB |
 | `general_elections` | 91.669 | 18.7 MB |
@@ -2129,7 +2129,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `logs`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `cloudaudit_googleapis_com_activity` | 104.903 | 446.0 MB |
 | `cloudaudit_googleapis_com_data_access` | 70.090.792 | 63,147.7 MB |
 
@@ -2154,7 +2154,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `mundo_onu_adh`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `brasil` | 0 | — |
 | `municipio` | 0 | — |
 | `uf` | 0 | — |
@@ -2164,7 +2164,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `mundo_transfermarkt_competicoes`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `brasileirao_serie_a` | 8.530 | 1.8 MB |
 | `copa_brasil` | 652 | 0.1 MB |
 
@@ -2179,7 +2179,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `mundo_transrespect_transphobia`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `causa_obito` | 0 | — |
 | `local` | 0 | — |
 | `pais` | 0 | — |
@@ -2189,7 +2189,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `mx_sesnsp_incidencia_delictiva`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `estatal_delitos` | 25.536 | 3.0 MB |
 | `estatal_delitos_2015_2025` | 413.952 | 45.9 MB |
 | `estatal_victimas` | 459.648 | 65.0 MB |
@@ -2211,7 +2211,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `test_dataset`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `test_event_pipeline` | 3 | 0.0 MB |
 | `test_event_pipeline_partitioned` | 1 | 0.0 MB |
 
@@ -2220,7 +2220,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `us_anes_time_series`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `cumulative` | 73.745 | 85.4 MB |
 | `dicionario` | 4.879 | 0.3 MB |
 
@@ -2229,7 +2229,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `us_bea`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 506 | 0.0 MB |
 | `gdp_by_industry` | 348.824 | 44.1 MB |
 | `nipa` | 2.188.055 | 242.1 MB |
@@ -2242,7 +2242,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `us_bls_atus`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `activity` | 4.880.021 | 933.7 MB |
 | `activity_summary` | 2.914.260 | 111.2 MB |
 | `case_history` | 494.087 | 56.1 MB |
@@ -2257,7 +2257,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `us_bls_cpi`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `annual` | 229.016 | 13.3 MB |
 | `dicionario` | 1.386 | 0.1 MB |
 | `monthly` | 2.644.507 | 191.6 MB |
@@ -2266,7 +2266,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `us_bls_oes`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `area` | 5.489.929 | 1,308.8 MB |
 | `dicionario` | 23 | 0.0 MB |
 | `industry` | 3.125.705 | 802.6 MB |
@@ -2274,7 +2274,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `us_bls_qcew`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 39.686 | 3.4 MB |
 | `naics_annual_county` | 79.921.674 | 19,895.9 MB |
 | `naics_annual_metro` | 15.435.229 | 3,839.8 MB |
@@ -2298,7 +2298,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `us_census_acs`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `data_profile_cbsa` | 24.155.150 | 1,140.5 MB |
 | `data_profile_congressional_district` | 14.453.592 | 728.9 MB |
 | `data_profile_county` | 67.013.154 | 3,422.9 MB |
@@ -2316,7 +2316,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `us_census_cbp`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `county` | 48.737.411 | 7,472.4 MB |
 | `dicionario` | 730 | 0.1 MB |
 | `national` | 225.569 | 90.5 MB |
@@ -2325,7 +2325,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `us_census_cps`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `basic_monthly` | 31.922.804 | 9,808.4 MB |
 | `dictionary` | 23.752 | 1.4 MB |
 | `march` | 950.065 | 1,862.3 MB |
@@ -2336,7 +2336,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `us_cfpb_hmda`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 719 | 0.1 MB |
 | `loan_application_register` | 138.176.436 | 55,859.7 MB |
 | `loan_application_register_legacy` | 187.462.446 | 27,667.7 MB |
@@ -2346,7 +2346,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `us_cms_open_payments`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `covered_recipient_profile` | 1.697.025 | 381.8 MB |
 | `dicionario` | 438 | 0.0 MB |
 | `general` | 121.734.304 | 62,743.5 MB |
@@ -2376,7 +2376,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `us_congress_legislators`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `committee` | 559 | 0.1 MB |
 | `committee_membership` | 3.879 | 0.1 MB |
 | `district_office` | 1.312 | 0.2 MB |
@@ -2391,7 +2391,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `us_dot_bts_ontime`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `airport` | 6.903 | 0.5 MB |
 | `dicionario` | 53.175 | 3.6 MB |
 | `flight` | 234.378.366 | 91,612.5 MB |
@@ -2401,7 +2401,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `us_ed_college_scorecard`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `academics` | 45.781.890 | 1,550.4 MB |
 | `aid_debt` | 8.303.776 | 355.7 MB |
 | `completion` | 135.780.606 | 7,411.7 MB |
@@ -2417,7 +2417,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `us_ed_ipeds`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `adm` | 20.571 | 7.4 MB |
 | `al` | 39.423 | 12.2 MB |
 | `c_a` | 6.581.665 | 2,317.4 MB |
@@ -2445,7 +2445,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `us_ed_nces_ccd`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 657 | 0.0 MB |
 | `district_finance` | 500.194 | 441.6 MB |
 | `school` | 3.790.415 | 1,008.2 MB |
@@ -2458,7 +2458,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `us_epa_ghgrp`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 144 | 0.0 MB |
 | `emission_sector` | 320.667 | 14.7 MB |
 | `emission_subpart` | 395.894 | 13.7 MB |
@@ -2467,7 +2467,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `us_epa_tri`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `chemical` | 17.612 | 1.6 MB |
 | `dicionario` | 60 | 0.0 MB |
 | `facility` | 880.957 | 157.6 MB |
@@ -2479,7 +2479,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `us_fdic_bankfind`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `financials` | 1.682.616 | 3,304.0 MB |
 | `financials_indicator` | 2.851.088.438 | 130,051.8 MB |
 | `indicator` | 2.326 | 0.2 MB |
@@ -2490,7 +2490,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `us_fec_campaign_finance`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `candidate` | 130.494 | 14.8 MB |
 | `candidate_committee_link` | 82.485 | 4.7 MB |
 | `committee` | 298.177 | 41.0 MB |
@@ -2505,7 +2505,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `us_fed_fred`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `observation` | 171.997 | 5.1 MB |
 | `series` | 50 | 0.0 MB |
 
@@ -2514,7 +2514,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `us_fhfa_hpi`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `annual_cbsa` | 43.766 | 2.7 MB |
 | `annual_county` | 106.252 | 5.7 MB |
 | `annual_national` | 51 | 0.0 MB |
@@ -2533,7 +2533,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `us_harvard_cbdb`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `address` | 459.905 | 25.0 MB |
 | `address_code` | 30.100 | 2.2 MB |
 | `association` | 189.700 | 16.6 MB |
@@ -2548,7 +2548,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `us_harvard_ned`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `parliamentary_elections` | 4.900 | 1.6 MB |
 | `presidential_elections` | 1.409 | 0.5 MB |
 
@@ -2557,7 +2557,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `us_hhs_nppes`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 1.024 | 0.1 MB |
 | `endpoint` | 587.622 | 85.8 MB |
 | `other_identifier` | 2.758.928 | 127.4 MB |
@@ -2571,7 +2571,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `us_irs_form990`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `compensation` | 40.970.803 | 4,425.8 MB |
 | `dicionario` | 893 | 0.1 MB |
 | `organization` | 1.957.340 | 392.4 MB |
@@ -2583,7 +2583,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `us_medsl_elections`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `county` | 94.151 | 8.9 MB |
 | `district` | 33.805 | 3.0 MB |
 | `precinct` | 68.882.583 | 9,977.7 MB |
@@ -2594,7 +2594,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `us_nature_gerda`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `county_council_county_harmonized_2021` | 832.713 | 67.6 MB |
 | `county_council_municipality` | 426.098 | 39.0 MB |
 | `county_council_municipality_harmonized_2021` | 676.359 | 60.3 MB |
@@ -2622,7 +2622,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `us_sec_edgar`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 59 | 0.0 MB |
 | `numeric_fact` | 184.959.880 | 26,591.9 MB |
 | `presentation` | 45.780.878 | 6,402.5 MB |
@@ -2634,7 +2634,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `us_stanford_dime`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `contribution` | 870.058.414 | 325,402.0 MB |
 | `contributor` | 44.206.066 | 7,576.8 MB |
 | `contributor_cycle` | 78.146.609 | 2,276.2 MB |
@@ -2646,7 +2646,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `us_state_foreign_assistance`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `budget` | 63.030 | 13.0 MB |
 | `dicionario` | 1.606 | 0.1 MB |
 | `transaction` | 3.990.705 | 1,909.9 MB |
@@ -2672,7 +2672,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `world_cricsheet`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `deliveries` | 11.401.958 | 1,662.3 MB |
 | `match_players` | 495.892 | 24.6 MB |
 | `matches` | 22.479 | 6.0 MB |
@@ -2683,7 +2683,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `world_dasanaike_sage`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 11 | 0.0 MB |
 | `election_returns` | 284.271.492 | 71,202.8 MB |
 | `germany_erststimme` | 5.996 | 0.4 MB |
@@ -2695,7 +2695,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `world_fao_production`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `country_group` | 0 | — |
 | `crop_livestock` | 0 | — |
 | `dictionary` | 0 | — |
@@ -2716,7 +2716,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `world_fifa_worldcup`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `award_winners` | 0 | — |
 | `matches` | 0 | — |
 | `players` | 0 | — |
@@ -2736,7 +2736,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `world_iea_pirls`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dictionary` | 7.654 | 0.4 MB |
 | `home_context` | 413.387 | 116.5 MB |
 | `school_context` | 14.026 | 4.5 MB |
@@ -2749,7 +2749,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `world_iea_timss`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dictionary` | 4.428 | 0.3 MB |
 | `home_context_grade_4` | 395.961 | 110.3 MB |
 | `school_context_grade_4` | 12.955 | 5.0 MB |
@@ -2775,7 +2775,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `world_oecd_piaac`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dictionary` | 32.299 | 2.0 MB |
 | `item_response_cycle_1` | 13.905.983 | 1,343.6 MB |
 | `item_response_cycle_2` | 10.927.570 | 1,261.1 MB |
@@ -2787,7 +2787,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `world_oecd_pisa`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dictionary` | 0 | — |
 | `school_summary` | 0 | — |
 | `student` | 1.745.082 | 2,152.5 MB |
@@ -2804,7 +2804,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `world_olympedia_olympics`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `athlete_bio` | 155.861 | 54.3 MB |
 | `athlete_event_result` | 316.834 | 31.9 MB |
 | `country` | 235 | 0.0 MB |
@@ -2825,7 +2825,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `world_sofascore_competicoes_futebol`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `brasileirao_serie_a` | 6.846 | 4.0 MB |
 | `uefa_champions_league` | 4.478 | 2.6 MB |
 
@@ -2850,7 +2850,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `world_un_wpp`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `demographic_indicators` | 36.024 | 15.1 MB |
 | `population_age_group_sex` | 756.504 | 31.6 MB |
 | `population_single_age_sex` | 3.614.487 | 155.1 MB |
@@ -2860,7 +2860,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `world_wb_mides`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `dicionario` | 961 | 0.1 MB |
 | `empenho` | 303.323.046 | 80,832.1 MB |
 | `licitacao` | 2.423.367 | 658.9 MB |
@@ -2874,7 +2874,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `world_wb_wdi`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `country_indicator` | 7.939 | 1.3 MB |
 | `data` | 9.015.914 | 332.1 MB |
 | `dicionario` | 1.498 | 0.1 MB |
@@ -2885,7 +2885,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `world_wb_wwbi`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `country_finance` | 0 | — |
 | `country_indicators` | 0 | — |
 
@@ -2894,7 +2894,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `world_wil_wid`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `country` | 414 | 0.0 MB |
 | `dicionario` | 120 | 0.0 MB |
 | `indicator` | 142.820.601 | 8,448.2 MB |
@@ -2905,8 +2905,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 ### `world_wwf_hydrosheds`
 
 | tabela | linhas | tamanho |
-|---|---:|---:|
+| --- | ---: | ---: |
 | `basins_atlas` | 3.786.228 | 17,193.7 MB |
 | `lakes_atlas` | 2.855.376 | 8,190.9 MB |
 | `rivers_atlas` | 8.477.883 | 20,357.2 MB |
-

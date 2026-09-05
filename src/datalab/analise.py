@@ -23,8 +23,32 @@ from typing import Any
 from datalab.config import Settings
 from datalab.gcp import cliente_bigquery
 
-DUCKDB_PADRAO = Path("data/datalab.duckdb")
 GIB = 1024**3
+
+
+def raiz_do_projeto(a_partir_de: Path | None = None) -> Path:
+    """Sobe procurando o pyproject.toml. Se nao achar, devolve o diretorio atual.
+
+    Existe porque depender do cwd e uma armadilha silenciosa: o Jupyter roda o
+    notebook a partir da pasta DELE, nao da raiz do repo. Um notebook em notebooks/
+    entao nao acharia sql/ nem data/. Da para consertar isso no VS Code com
+    jupyter.notebookFileRoot, mas so no VS Code -- no navegador e no nbconvert
+    continuava quebrando. Resolver aqui vale em todo lugar.
+    """
+    inicio = (a_partir_de or Path(__file__)).resolve()
+    for pasta in (inicio, *inicio.parents):
+        if (pasta / "pyproject.toml").is_file():
+            return pasta
+    return Path.cwd()
+
+
+def caminho_do_projeto(caminho: Path | str) -> Path:
+    """Resolve um caminho relativo contra a raiz do projeto; absoluto passa direto."""
+    p = Path(caminho)
+    return p if p.is_absolute() else raiz_do_projeto() / p
+
+
+DUCKDB_PADRAO = Path("data/datalab.duckdb")
 
 
 def custo(sql: str, s: Settings | None = None) -> int:
@@ -58,11 +82,11 @@ def q_arquivo(caminho: Path | str, s: Settings | None = None, teto_gb: float | N
     """Roda um .sql versionado e devolve polars.
 
     Consulta que valeu a pena merece virar arquivo em sql/, com nome e historico no
-    git, em vez de morrer numa celula de notebook. O caminho e relativo ao diretorio
-    atual -- dentro do VS Code isso e a raiz do repo, graças a jupyter.notebookFileRoot
-    em .vscode/settings.json.
+    git, em vez de morrer numa celula de notebook. Caminho relativo e resolvido contra
+    a RAIZ do projeto, nao contra o diretorio atual: assim o mesmo notebook funciona no
+    VS Code, no Jupyter do navegador e no nbconvert, que rodam com cwd diferentes.
     """
-    return q(Path(caminho).read_text(encoding="utf-8"), s, teto_gb)
+    return q(caminho_do_projeto(caminho).read_text(encoding="utf-8"), s, teto_gb)
 
 
 def para_pandas(sql: str, s: Settings | None = None, teto_gb: float | None = None) -> Any:
@@ -118,7 +142,7 @@ def para_duckdb(
     if not tabela.replace("_", "").isalnum():
         raise ValueError(f"nome de tabela invalido: {tabela!r}")
 
-    caminho = Path(caminho)
+    caminho = caminho_do_projeto(caminho)
     caminho.parent.mkdir(parents=True, exist_ok=True)
     resultado = _resultado(sql, s, teto_gb)
 

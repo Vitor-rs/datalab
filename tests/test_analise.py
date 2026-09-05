@@ -175,3 +175,24 @@ def test_para_duckdb_traz_em_lotes_e_nao_de_uma_vez(monkeypatch, tmp_path):
     assert linhas == 2
     assert jobs[-1].usou_stream is True, "tem que usar to_arrow_iterable"
     assert jobs[-1].usou_to_arrow is False, "nao pode materializar tudo de uma vez"
+
+
+def test_caminho_relativo_nao_depende_do_cwd(tmp_path, monkeypatch):
+    """A armadilha que so apareceu executando o notebook headless.
+
+    O Jupyter roda o notebook a partir da pasta DELE. Com caminho resolvido pelo cwd,
+    q_arquivo("sql/x.sql") de um notebook em notebooks/ quebrava com FileNotFoundError
+    -- e so o VS Code estava configurado para contornar isso.
+    """
+    monkeypatch.chdir(tmp_path)
+
+    resolvido = analise.caminho_do_projeto("sql/nomes_california.sql")
+
+    assert resolvido.is_absolute()
+    assert resolvido.exists(), "tem que achar o arquivo do repo, nao do cwd"
+    assert (analise.raiz_do_projeto() / "pyproject.toml").is_file()
+
+
+def test_caminho_absoluto_passa_intacto(tmp_path):
+    alvo = tmp_path / "outro.sql"
+    assert analise.caminho_do_projeto(alvo) == alvo
