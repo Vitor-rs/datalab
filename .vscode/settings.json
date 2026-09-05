@@ -25,6 +25,20 @@
   "python.analysis.typeCheckingMode": "basic",
   "ruff.importStrategy": "fromEnvironment",
 
+  // O default e ${fileDirname}: o notebook rodaria com o cwd na pasta dele. Isso
+  // quebraria este projeto em silencio -- o Settings le o .env relativo ao cwd, e o
+  // para_duckdb grava em data/, entao um notebook em notebooks/ nao acharia o .env e
+  // criaria notebooks/data/ em vez de usar o do repo.
+  "jupyter.notebookFileRoot": "${workspaceFolder}",
+
+  // O Ruff linta e formata .ipynb por padrao desde a 0.6; isto liga no save, igual
+  // ao que ja vale para .py.
+  "notebook.formatOnSave.enabled": true,
+  "notebook.codeActionsOnSave": {
+    "notebook.source.fixAll": "explicit",
+    "notebook.source.organizeImports": "explicit"
+  },
+
   "[python]": {
     "editor.defaultFormatter": "charliermarsh.ruff",
     "editor.formatOnSave": true,

@@ -292,6 +292,15 @@ def cmd_check(args: argparse.Namespace) -> int:
 def cmd_sql(args: argparse.Namespace) -> int:
     from datalab.analise import GIB, custo, q
 
+    if args.arquivo:
+        sql_texto = Path(args.arquivo).read_text(encoding="utf-8")
+    elif args.query:
+        sql_texto = args.query
+    else:
+        print("informe o SQL entre aspas, ou -f caminho/para/arquivo.sql", file=sys.stderr)
+        return 1
+    args.query = sql_texto
+
     if args.custo:
         lidos = custo(args.query)
         print(f"\n  {lidos:,} bytes  ({lidos / GIB:.3f} GiB)")
@@ -329,7 +338,8 @@ def build_parser() -> argparse.ArgumentParser:
     pull.set_defaults(fn=cmd_secrets_pull)
 
     sql = sub.add_parser("sql", help="roda uma query no BigQuery")
-    sql.add_argument("query", help="o SQL, entre aspas")
+    sql.add_argument("query", nargs="?", help="o SQL, entre aspas simples")
+    sql.add_argument("-f", "--arquivo", help="roda um .sql versionado, ex: sql/nomes.sql")
     sql.add_argument(
         "--custo", action="store_true", help="so estima os bytes lidos, sem rodar nem cobrar"
     )

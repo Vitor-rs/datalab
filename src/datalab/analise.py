@@ -54,6 +54,17 @@ def q(sql: str, s: Settings | None = None, teto_gb: float | None = None) -> Any:
     return pl.from_arrow(_resultado(sql, s, teto_gb).to_arrow())
 
 
+def q_arquivo(caminho: Path | str, s: Settings | None = None, teto_gb: float | None = None) -> Any:
+    """Roda um .sql versionado e devolve polars.
+
+    Consulta que valeu a pena merece virar arquivo em sql/, com nome e historico no
+    git, em vez de morrer numa celula de notebook. O caminho e relativo ao diretorio
+    atual -- dentro do VS Code isso e a raiz do repo, graças a jupyter.notebookFileRoot
+    em .vscode/settings.json.
+    """
+    return q(Path(caminho).read_text(encoding="utf-8"), s, teto_gb)
+
+
 def para_pandas(sql: str, s: Settings | None = None, teto_gb: float | None = None) -> Any:
     """Mesmo que `q`, mas devolvendo pandas -- util com bibliotecas que so falam pandas."""
     return _resultado(sql, s, teto_gb).to_dataframe()

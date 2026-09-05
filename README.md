@@ -128,6 +128,59 @@ confidencialidade, já que a RFC 8252 §8.5 diz que segredo de app instalado nã
 confidencial, mas porque desde 2025 o Google o armazena com hash e ele só pode ser
 baixado **uma vez**. Perdeu o arquivo, rotaciona.
 
+## Notebooks e consultas versionadas
+
+```
+notebooks/00_comeco.ipynb    ponto de partida
+sql/nomes_california.sql     consulta de exemplo
+sql/custo_particao.sql       a lição de custo, em uma query
+```
+
+No VS Code basta abrir o `.ipynb` — o `ipykernel` vem no `uv sync` padrão justamente
+porque o editor não roda notebook sem ele. Para o Jupyter no navegador, que é uso
+eventual, o grupo é opcional:
+
+```bash
+uv sync --group nb
+uv run --group nb jupyter lab
+```
+
+**O cwd do notebook é a raiz do repositório**, e isso está configurado de propósito.
+O default do VS Code é `${fileDirname}` — a pasta do próprio notebook — e com ele um
+arquivo em `notebooks/` não acharia o `.env` (que o `Settings` lê relativo ao cwd) e
+criaria `notebooks/data/` em vez de usar o `data/` do projeto. O
+`jupyter.notebookFileRoot` em `.vscode/settings.json` corrige isso.
+
+Consulta que valeu a pena vira arquivo em `sql/`, com nome e histórico:
+
+```bash
+uv run datalab sql -f sql/nomes_california.sql
+uv run datalab sql --custo -f sql/custo_particao.sql
+```
+
+```python
+from datalab.analise import q_arquivo
+
+q_arquivo("sql/nomes_california.sql")
+```
+
+O Ruff linta e formata `.ipynb` por padrão desde a 0.6, então os notebooks entram no
+`ruff check .` como qualquer `.py` — menos `E402` (import fora do topo), que num notebook
+é o fluxo normal e está liberado no `pyproject`.
+
+### O que a lição de custo mede
+
+`sql/custo_particao.sql` não é exemplo inventado. Medido neste projeto, na mesma tabela:
+
+| Query | Bytes lidos |
+|---|---|
+| 3 colunas + filtro de partição | 41,4 MB |
+| 3 colunas, sem o filtro | 1,57 GiB (**39x**) |
+| `SELECT *`, sem o filtro | 3,13 GiB (**77x**) |
+
+Rode com `--custo` antes e depois de apagar o `WHERE refresh_date` — a estimativa é
+gratuita e o número aparece na hora.
+
 ## Conectores MCP
 
 `.mcp.json` registra dois servidores, ambos autenticados pelo **ADC** (`gcloud auth

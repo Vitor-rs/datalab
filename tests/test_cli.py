@@ -118,3 +118,41 @@ def test_permissao_negada_vira_mensagem_e_nao_traceback(tmp_path, monkeypatch, c
     erro = capsys.readouterr().err
     assert "PermissionDenied" in erro
     assert "secretAccessor" in erro
+
+
+def test_sql_com_arquivo(tmp_path, monkeypatch, capsys):
+    """`datalab sql -f sql/x.sql` roda a consulta versionada."""
+    from datalab import analise
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("DATALAB_SECRETS_BACKEND", "env")
+    alvo = tmp_path / "consulta.sql"
+    alvo.write_text("SELECT 1\n", encoding="utf-8")
+
+    import pyarrow as pa
+
+    class _Job:
+        total_bytes_processed = 42
+
+        def result(self):
+            return self
+
+        def to_arrow(self):
+            return pa.table({"n": [1]})
+
+    class _Cliente:
+        def query(self, sql, job_config=None):
+            return _Job()
+
+    monkeypatch.setattr(analise, "cliente_bigquery", lambda *a, **k: _Cliente())
+
+    assert main(["sql", "-f", str(alvo)]) == 0
+    assert "shape" in capsys.readouterr().out
+
+
+def test_sql_sem_query_nem_arquivo_orienta(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("DATALAB_SECRETS_BACKEND", "env")
+
+    assert main(["sql"]) == 1
+    assert "-f" in capsys.readouterr().err

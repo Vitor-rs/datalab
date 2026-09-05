@@ -133,3 +133,14 @@ def test_para_duckdb_recusa_nome_de_tabela_estranho(cliente, tmp_path):
     """O nome vai para dentro de um CREATE TABLE: nao da para parametrizar."""
     with pytest.raises(ValueError, match="invalido"):
         analise.para_duckdb("SELECT 1", "nomes; DROP TABLE x", caminho=tmp_path / "x.duckdb")
+
+
+def test_q_arquivo_roda_sql_versionado(cliente, tmp_path):
+    """Consulta que vale a pena vira arquivo em sql/, com historico no git."""
+    alvo = tmp_path / "consulta.sql"
+    alvo.write_text("-- comentario\nSELECT 1\n", encoding="utf-8")
+
+    df = analise.q_arquivo(alvo)
+
+    assert df.shape == (2, 2)
+    assert cliente.execucoes == 1

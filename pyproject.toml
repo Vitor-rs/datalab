@@ -27,8 +27,11 @@ dependencies = [
 datalab = "datalab:main"
 
 [dependency-groups]
-dev = ["pytest>=9.1", "ruff>=0.16"]
-# Opcional, fora do sync padrao: uv sync --group nb
+# ipykernel entra no sync padrao porque o notebook do VS Code nao roda sem ele.
+# Vinha so de carona no jupyterlab, que e opcional -- um uv sync limpo deixava o
+# editor sem kernel.
+dev = ["pytest>=9.1", "ruff>=0.16", "ipykernel>=7.0"]
+# So para abrir o Jupyter no navegador: uv sync --group nb
 nb = ["jupyterlab>=4.2"]
 
 [build-system]
@@ -54,6 +57,11 @@ line-length = 100
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP"]
+
+# O Ruff linta e formata .ipynb por padrao desde a 0.6. Mantemos isso, menos
+# E402 (import fora do topo): num notebook, importar no meio e o fluxo normal.
+[tool.ruff.lint.per-file-ignores]
+"*.ipynb" = ["E402"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
