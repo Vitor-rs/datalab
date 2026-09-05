@@ -28,6 +28,8 @@ datalab = "datalab:main"
 
 [dependency-groups]
 dev = ["pytest>=9.1", "ruff>=0.16"]
+# Opcional, fora do sync padrao: uv sync --group nb
+nb = ["jupyterlab>=4.2"]
 
 [build-system]
 requires = ["uv_build>=0.12.3,<0.13.0"]

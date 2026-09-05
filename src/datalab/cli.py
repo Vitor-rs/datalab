@@ -4,6 +4,7 @@
     datalab secrets list        lista os segredos no Secret Manager
     datalab secrets push        .env  -> Secret Manager
     datalab secrets pull        Secret Manager -> .env  (o que voce roda numa maquina nova)
+    datalab sql "SELECT ..."     roda uma query (--custo so estima os bytes)
     datalab check               conferencia de ponta a ponta do ADC
 
 Os caminhos sao relativos ao diretorio atual, igual ao que o pydantic-settings faz
@@ -288,6 +289,23 @@ def cmd_check(args: argparse.Namespace) -> int:
     return 1 if falhas else 0
 
 
+def cmd_sql(args: argparse.Namespace) -> int:
+    from datalab.analise import GIB, custo, q
+
+    if args.custo:
+        lidos = custo(args.query)
+        print(f"\n  {lidos:,} bytes  ({lidos / GIB:.3f} GiB)")
+        print("  estimativa por dry run: a query nao rodou e nada foi cobrado.\n")
+        return 0
+    try:
+        print(q(args.query, teto_gb=args.teto_gb))
+    except ValueError as exc:
+        # Recusa do teto de bytes: e resposta esperada do comando, nao defeito.
+        print(f"\n  {exc}\n", file=sys.stderr)
+        return 1
+    return 0
+
+
 # ---------------------------------------------------------------------------- main
 
 
@@ -310,6 +328,14 @@ def build_parser() -> argparse.ArgumentParser:
     )
     pull.set_defaults(fn=cmd_secrets_pull)
 
+    sql = sub.add_parser("sql", help="roda uma query no BigQuery")
+    sql.add_argument("query", help="o SQL, entre aspas")
+    sql.add_argument(
+        "--custo", action="store_true", help="so estima os bytes lidos, sem rodar nem cobrar"
+    )
+    sql.add_argument("--teto-gb", type=float, default=None, help="recusa se ler mais que isso")
+    sql.set_defaults(fn=cmd_sql)
+
     chk = sub.add_parser("check", help="confere ADC, Secret Manager, BigQuery e Vertex")
     chk.add_argument("--vertex", action="store_true", help="inclui uma chamada ao Vertex AI")
     # gemini-2.5-flash se aposenta em 20/10/2026; este e o substituto indicado pela
@@ -330,6 +356,14 @@ def _e_recusa_do_secret_manager(exc: BaseException) -> bool:
 
 
 def main(argv: list[str] | None = None) -> int:
+    # O console do Windows abre em cp1252 e o repr do polars desenha a tabela com
+    # caracteres de caixa: sem isto, `datalab sql` morre de UnicodeEncodeError depois
+    # de ja ter pago a query. errors="replace" garante que nenhuma saida derrube o
+    # comando por causa de um caractere.
+    for fluxo in (sys.stdout, sys.stderr):
+        if hasattr(fluxo, "reconfigure"):
+            fluxo.reconfigure(encoding="utf-8", errors="replace")
+
     args = build_parser().parse_args(argv)
     try:
         return args.fn(args)

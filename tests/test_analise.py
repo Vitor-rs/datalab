@@ -1,0 +1,135 @@
+"""Testes da camada de analise.
+
+Sem rede: o cliente BigQuery e dublado. O DuckDB e local e roda de verdade.
+"""
+
+from __future__ import annotations
+
+import pyarrow as pa
+import pytest
+
+from datalab import analise, gcp
+from datalab.config import Settings
+
+TABELA = pa.table({"nome": ["Michael", "David"], "total": [422555, 364313]})
+
+
+class _Job:
+    def __init__(self, bytes_lidos: int):
+        self.total_bytes_processed = bytes_lidos
+
+    def result(self):
+        return self
+
+    def to_arrow(self):
+        return TABELA
+
+    def to_dataframe(self):
+        return TABELA.to_pandas()
+
+
+class _ClienteFalso:
+    """Guarda o que foi pedido, para o teste conferir dry run e location."""
+
+    def __init__(self, bytes_lidos: int = 1024):
+        self.bytes_lidos = bytes_lidos
+        self.dry_runs = 0
+        self.execucoes = 0
+
+    def query(self, sql, job_config=None):
+        if job_config is not None and getattr(job_config, "dry_run", False):
+            self.dry_runs += 1
+        else:
+            self.execucoes += 1
+        return _Job(self.bytes_lidos)
+
+
+@pytest.fixture
+def cliente(monkeypatch):
+    falso = _ClienteFalso()
+    monkeypatch.setattr(analise, "cliente_bigquery", lambda *a, **k: falso)
+    return falso
+
+
+def test_cliente_bigquery_nao_fixa_regiao(monkeypatch):
+    """O bug que impedia consultar qualquer dataset publico.
+
+    bigquery-public-data e basedosdados vivem na multirregiao US; um cliente preso em
+    southamerica-east1 respondia Forbidden "or perhaps it does not exist" -- que parece
+    falta de permissao. Sem location, o BigQuery infere a regiao das tabelas citadas.
+    """
+    monkeypatch.setenv("DATALAB_SECRETS_BACKEND", "env")  # Settings() nao vai a nuvem
+    capturado = {}
+
+    class _BQFalso:
+        @staticmethod
+        def Client(**kwargs):  # noqa: N802 - imita google.cloud.bigquery.Client
+            capturado.update(kwargs)
+            return object()
+
+    monkeypatch.setattr("google.cloud.bigquery.Client", _BQFalso.Client)
+    gcp.cliente_bigquery(Settings())
+
+    assert capturado["location"] is None, "location fixa quebra dataset publico"
+    assert capturado["project"] == "datalab-io"
+
+
+def test_custo_usa_dry_run_e_nao_executa(cliente):
+    lidos = analise.custo("SELECT 1")
+
+    assert lidos == 1024
+    assert cliente.dry_runs == 1
+    assert cliente.execucoes == 0, "dry run nao pode rodar a query"
+
+
+def test_q_devolve_polars(cliente):
+    import polars as pl
+
+    df = analise.q("SELECT 1")
+
+    assert isinstance(df, pl.DataFrame)
+    assert df.shape == (2, 2)
+    assert df["nome"].to_list() == ["Michael", "David"]
+
+
+def test_sem_teto_nao_gasta_dry_run(cliente):
+    """O teto e opcional: sem ele, nao paga uma chamada a mais."""
+    analise.q("SELECT 1")
+
+    assert cliente.dry_runs == 0
+    assert cliente.execucoes == 1
+
+
+def test_teto_recusa_antes_de_rodar(monkeypatch):
+    caro = _ClienteFalso(bytes_lidos=5 * analise.GIB)
+    monkeypatch.setattr(analise, "cliente_bigquery", lambda *a, **k: caro)
+
+    with pytest.raises(ValueError, match="acima do teto"):
+        analise.q("SELECT *", teto_gb=1.0)
+
+    assert caro.execucoes == 0, "recusou depois de rodar, o que ja teria custado"
+
+
+def test_teto_deixa_passar_query_barata(cliente):
+    assert analise.q("SELECT 1", teto_gb=1.0).shape == (2, 2)
+    assert cliente.execucoes == 1
+
+
+def test_para_duckdb_grava_tabela_local(cliente, tmp_path):
+    import duckdb
+
+    destino = tmp_path / "lab.duckdb"
+    linhas = analise.para_duckdb("SELECT 1", "nomes", caminho=destino)
+
+    assert linhas == 2
+    con = duckdb.connect(str(destino))
+    try:
+        assert con.execute("SELECT COUNT(*) FROM nomes").fetchone()[0] == 2
+    finally:
+        con.close()
+
+
+def test_para_duckdb_recusa_nome_de_tabela_estranho(cliente, tmp_path):
+    """O nome vai para dentro de um CREATE TABLE: nao da para parametrizar."""
+    with pytest.raises(ValueError, match="invalido"):
+        analise.para_duckdb("SELECT 1", "nomes; DROP TABLE x", caminho=tmp_path / "x.duckdb")

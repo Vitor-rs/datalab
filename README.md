@@ -34,6 +34,7 @@ O `pull` monta o `.env` a partir do Secret Manager; o `check` confere se tudo re
 | API | `fastapi`, `uvicorn` |
 | Config | `pydantic-settings`, `python-dotenv` |
 | Dev | `pytest`, `ruff` |
+| Notebook (opcional) | `jupyterlab` — `uv sync --group nb` |
 
 ## Projeto no GCP
 
@@ -151,11 +152,32 @@ Se um dia quiser apertar: `protected` confina a escrita ao dataset temporário d
 ## Consultando o BigQuery
 
 ```python
-from datalab.gcp import cliente_bigquery
+from datalab.analise import q, custo, para_duckdb
 
-cliente = cliente_bigquery()  # ADC, projeto e location vindos do Settings
-cliente.query("SELECT 1 AS ok").to_dataframe()
+custo("SELECT * FROM `bigquery-public-data.usa_names.usa_1910_2013`")  # bytes, sem rodar
+q("SELECT name, SUM(number) AS total FROM ... GROUP BY name")  # polars.DataFrame
+para_duckdb("SELECT ...", tabela="nomes")  # baixa para o DuckDB
 ```
+
+Pela linha de comando — **aspas simples**, porque o backtick do BigQuery vira substituição
+de comando dentro de aspas duplas no bash:
+
+```bash
+uv run datalab sql --custo 'SELECT * FROM `bigquery-public-data.usa_names.usa_1910_2013`'
+uv run datalab sql 'SELECT name, SUM(number) AS t FROM ... GROUP BY name LIMIT 5'
+```
+
+`custo()` usa *dry run*: estima os bytes sem executar e sem cobrar. O teto (`teto_gb`, ou
+`--teto-gb`) é opcional e vem desligado — travar exploração custaria mais do que a conta
+que evitaria. `para_duckdb()` existe para parar de pagar leitura repetida: puxe uma vez,
+itere localmente à vontade.
+
+**Nenhum cliente fixa região.** Não é descuido: `bigquery-public-data` e `basedosdados`
+vivem na multirregião `US`, e um cliente preso em `southamerica-east1` responde
+`Forbidden ... or perhaps it does not exist` — que parece falta de permissão e manda você
+caçar IAM à toa. Sem `location`, o BigQuery infere a região das tabelas citadas. O
+`bigquery_location` do `Settings` continua valendo para quando você **criar** dataset seu:
+`cliente_bigquery(location=...)`.
 
 Para o Gemini, `cliente_genai()` devolve um cliente apontado ao Vertex AI — sem chave de
 API. Guarde-o numa variável: encadear `cliente_genai().models.generate_content(...)` deixa

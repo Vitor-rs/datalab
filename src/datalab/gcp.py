@@ -11,11 +11,24 @@ from typing import Any
 from datalab.config import Settings, settings
 
 
-def cliente_bigquery(s: Settings | None = None) -> Any:
+def cliente_bigquery(s: Settings | None = None, location: str | None = None) -> Any:
+    """Cliente BigQuery por ADC. Sem regiao fixa, de proposito.
+
+    Fixar location=southamerica-east1 aqui impedia consultar qualquer dataset
+    publico: bigquery-public-data e basedosdados vivem na multirregiao US, e um job
+    preso numa regiao nao enxerga tabela de outra. Pior, o BigQuery reporta isso como
+    Forbidden "or perhaps it does not exist", que parece falta de permissao e manda
+    voce cacar IAM a toa. Medido: com southamerica-east1 da Forbidden, com US e com
+    None responde.
+
+    Sem location, o BigQuery infere a regiao das tabelas referenciadas -- que e o que
+    se quer ao consultar. Passe location explicitamente ao CRIAR dataset seu, ai sim
+    usando settings().bigquery_location.
+    """
     from google.cloud import bigquery
 
     s = s or settings()
-    return bigquery.Client(project=s.google_cloud_project, location=s.bigquery_location)
+    return bigquery.Client(project=s.google_cloud_project, location=location)
 
 
 def cliente_storage(s: Settings | None = None) -> Any:
