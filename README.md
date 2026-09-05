@@ -128,6 +128,51 @@ confidencialidade, já que a RFC 8252 §8.5 diz que segredo de app instalado nã
 confidencial, mas porque desde 2025 o Google o armazena com hash e ele só pode ser
 baixado **uma vez**. Perdeu o arquivo, rotaciona.
 
+## Onde processar: nuvem, disco ou memória
+
+A pergunta certa não é "qual engine aguenta 50 milhões de linhas" — é **nunca deixar as 50
+milhões chegarem na RAM**. Três camadas, nesta ordem:
+
+1. **Agregue no BigQuery** e traga só o resultado (`q`, `q_arquivo`). Resolve a maioria.
+2. **Materialize um recorte** com `para_duckdb()` e itere local de graça.
+3. **Só então** out-of-core — e aqui há uma diferença que importa: o DuckDB documenta
+   *spilling to disk* para `GROUP BY`, `JOIN`, `ORDER BY` e window; o streaming do Polars
+   ainda **não** cobre group-by, join e sort. Maior que a RAM hoje é trabalho do DuckDB.
+
+### O hábito que mais economiza
+
+Medido em `basedosdados.br_ms_sim.microdados` (34 M linhas, 8,91 GiB, particionada por ano):
+
+| Query | Bytes lidos |
+|---|---:|
+| `SELECT *` | 8,906 GiB |
+| `SELECT * LIMIT 1000` | 8,906 GiB — **`LIMIT` não desconta nada** |
+| 4 colunas, todos os anos | 0,974 GiB |
+| 4 colunas + `WHERE ano=2023` | 0,042 GiB — **212x mais barato** |
+| `COUNT(*)` | 0 bytes (só metadado) |
+
+Rode `custo()` antes. É grátis e responde em segundos.
+
+### Duas armadilhas medidas neste projeto
+
+`para_duckdb()` traz em lotes via `to_arrow_iterable`, não `to_arrow`. Materializar tudo em
+memória antes de gravar anularia a função: ela só aceitaria o que já cabia na RAM.
+
+E `to_arrow_iterable` **não** cria o cliente da BigQuery Storage API sozinho — `to_arrow`
+cria, ele não. Sem passar na mão, cai na paginação REST: medido, 3,87 M linhas levaram
+302,1s sem o cliente e 19,4s com ele. Quinze vezes, em silêncio.
+
+### O que não adotamos, e por quê
+
+**Ibis** é de fato o adaptador unificado pronto, cobre BigQuery, DuckDB e Polars. Ficou de
+fora por um motivo específico: ele esconde o SQL, e é o SQL que determina a conta — para
+quem está estudando, esconder é justamente o contrário do que se quer. **bigframes** existe
+e é sério, mas puxa dependências pesadas e cobra além da query. **DataFusion** e **Daft**
+cobrem terreno que o DuckDB já cobre.
+
+Parquet e Arrow são a cola entre as três engines — é por isso que um adaptador caseiro não
+faz falta. O `q()` já faz `pl.from_arrow(...)` e o `para_duckdb()` registra Arrow direto.
+
 ## Catálogo da Base dos Dados
 
 ```bash

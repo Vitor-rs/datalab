@@ -17,12 +17,20 @@ TABELA = pa.table({"nome": ["Michael", "David"], "total": [422555, 364313]})
 class _Job:
     def __init__(self, bytes_lidos: int):
         self.total_bytes_processed = bytes_lidos
+        self.usou_stream = False
+        self.usou_to_arrow = False
 
     def result(self):
         return self
 
     def to_arrow(self):
+        self.usou_to_arrow = True
         return TABELA
+
+    def to_arrow_iterable(self, bqstorage_client=None):
+        """Como o cliente real: entrega em lotes, nao de uma vez."""
+        self.usou_stream = True
+        yield from TABELA.to_batches(max_chunksize=1)
 
     def to_dataframe(self):
         return TABELA.to_pandas()
@@ -144,3 +152,26 @@ def test_q_arquivo_roda_sql_versionado(cliente, tmp_path):
 
     assert df.shape == (2, 2)
     assert cliente.execucoes == 1
+
+
+def test_para_duckdb_traz_em_lotes_e_nao_de_uma_vez(monkeypatch, tmp_path):
+    """O furo que a revisao achou: materializar tudo em RAM anula a funcao.
+
+    para_duckdb existe para trazer o que NAO cabe na memoria. Se ela chamasse
+    to_arrow(), so aceitaria o que ja cabia -- nao levaria a lugar nenhum novo.
+    """
+    jobs = []
+
+    class _Cli:
+        def query(self, sql, job_config=None):
+            j = _Job(1024)
+            jobs.append(j)
+            return j
+
+    monkeypatch.setattr(analise, "cliente_bigquery", lambda *a, **k: _Cli())
+
+    linhas = analise.para_duckdb("SELECT 1", "t", caminho=tmp_path / "x.duckdb")
+
+    assert linhas == 2
+    assert jobs[-1].usou_stream is True, "tem que usar to_arrow_iterable"
+    assert jobs[-1].usou_to_arrow is False, "nao pode materializar tudo de uma vez"
