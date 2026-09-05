@@ -128,6 +128,41 @@ confidencialidade, já que a RFC 8252 §8.5 diz que segredo de app instalado nã
 confidencial, mas porque desde 2025 o Google o armazena com hash e ele só pode ser
 baixado **uma vez**. Perdeu o arquivo, rotaciona.
 
+## Catálogo da Base dos Dados
+
+```bash
+uv run datalab catalogo          # varre e regrava catalogo/
+```
+
+A Base dos Dados publica tudo como dataset público no BigQuery, então **não é preciso API
+nem scraping**: o próprio BigQuery se descreve, e o ADC que você já tem basta. A varredura
+usa só chamadas de metadados e *dry runs* — custo zero.
+
+Saem dois arquivos da mesma varredura:
+
+| Arquivo | Para quê |
+|---|---|
+| `catalogo/basedosdados.csv` | o dado — o git compara, o DuckDB consulta |
+| `catalogo/basedosdados.md` | o mesmo, agrupado por órgão, para ler |
+
+**O CSV é versionado de propósito.** Quando a Base dos Dados renomeia um dataset ou uma
+tabela — ainda que por uma letra — o `git diff` mostra exatamente o que mudou. É o que não
+dá para perceber olhando o site.
+
+Escolhi CSV e não XLSX porque planilha é binária: o git não faz diff dela, e era justamente
+o diff que você queria. E o Markdown é gerado, não mantido à mão.
+
+```sql
+-- o catálogo é uma tabela: consulte com DuckDB, sem baixar nada
+SELECT dataset, COUNT(*) tabelas, SUM(linhas) linhas
+FROM read_csv_auto('catalogo/basedosdados.csv')
+WHERE dataset LIKE '%inep%' GROUP BY 1 ORDER BY 3 DESC;
+```
+
+Nem todo dataset é consultável: a coluna `consultavel` registra isso, medido por dry run em
+vez de suposto. Na varredura de referência, **248 dos 252** datasets responderam — o acervo
+é quase todo aberto.
+
 ## Notebooks e consultas versionadas
 
 ```

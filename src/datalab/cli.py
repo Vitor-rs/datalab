@@ -315,6 +315,25 @@ def cmd_sql(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_catalogo(args: argparse.Namespace) -> int:
+    from datalab.catalogo import SAIDA_PADRAO, escrever_csv, escrever_markdown, mapear
+
+    saida = Path(args.saida or SAIDA_PADRAO)
+    datasets = mapear(args.projeto, progresso=lambda m: print(f"  {m}"))
+
+    csv_ = saida / f"{args.projeto}.csv"
+    md = saida / f"{args.projeto}.md"
+    n = escrever_csv(datasets, csv_)
+    escrever_markdown(datasets, md, args.projeto)
+
+    abertos = sum(1 for d in datasets if d.consultavel)
+    print(f"\n  {n} tabelas em {len([d for d in datasets if d.tabelas])} datasets")
+    print(f"  {abertos} datasets consultaveis com a sua credencial")
+    print(f"  {csv_}  (o dado, versionado)")
+    print(f"  {md}  (a leitura)\n")
+    return 0
+
+
 # ---------------------------------------------------------------------------- main
 
 
@@ -345,6 +364,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sql.add_argument("--teto-gb", type=float, default=None, help="recusa se ler mais que isso")
     sql.set_defaults(fn=cmd_sql)
+
+    cat = sub.add_parser("catalogo", help="mapeia datasets e tabelas de um projeto publico")
+    cat.add_argument("--projeto", default="basedosdados", help="projeto a varrer")
+    cat.add_argument("--saida", default=None, help="pasta de saida (padrao: catalogo/)")
+    cat.set_defaults(fn=cmd_catalogo)
 
     chk = sub.add_parser("check", help="confere ADC, Secret Manager, BigQuery e Vertex")
     chk.add_argument("--vertex", action="store_true", help="inclui uma chamada ao Vertex AI")
