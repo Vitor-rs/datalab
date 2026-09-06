@@ -25,10 +25,15 @@
   "python.analysis.typeCheckingMode": "basic",
   "ruff.importStrategy": "fromEnvironment",
 
-  // Nao ha mais settings de Jupyter aqui: os notebooks viraram marimo, que sao .py
-  // puros. O bloco [python] logo abaixo ja cobre lint e formatacao deles, e o
-  // caminho relativo nao depende mais de configuracao do editor -- quem resolve e o
-  // caminho_do_projeto() em datalab.analise, que vale tambem fora do VS Code.
+  // A extensao do marimo tem o MESMO default do Jupyter: ${fileDirname}, a pasta do
+  // proprio notebook. Sem isto, um notebook em notebooks/ roda com o cwd errado e o
+  // pydantic-settings nao acha o .env da raiz. Os caminhos de sql/ e data/ ja estao
+  // protegidos por caminho_do_projeto(), que vale tambem fora do VS Code -- este
+  // setting cobre o que sobra, que e o .env.
+  "marimo.notebookFileRoot": "${workspaceFolder}",
+
+  // Nao ha mais settings de Jupyter: os notebooks viraram marimo, que sao .py puros,
+  // entao o bloco [python] abaixo ja cobre lint e formatacao deles.
 
   "[python]": {
     "editor.defaultFormatter": "charliermarsh.ruff",

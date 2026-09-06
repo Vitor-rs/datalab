@@ -31,7 +31,6 @@ dev = [
     "ruff>=0.16",
     "marimo>=0.24.0",
 ]
-nb = []
 
 [build-system]
 requires = ["uv_build>=0.12.3,<0.13.0"]
@@ -51,7 +50,7 @@ required-version = ">=0.12.3"
 # quer as duas coisas. Medido: o workspace tem UM venv so, e `uv sync --package` desinstala
 # as dependencias do outro membro ao trocar de projeto.
 # Para separar dependencia por projeto sem workspace, use [dependency-groups], que este
-# arquivo ja usa (dev, nb).
+# arquivo ja usa (dev).
 # https://docs.astral.sh/uv/concepts/projects/workspaces/#when-not-to-use-workspaces
 #
 # Nao ha [tool.uv.build-backend] aqui de proposito: os defaults do uv_build ja
@@ -80,3 +79,10 @@ auto_instantiate = false
 # Saida de celula SQL como relacao preguicosa do DuckDB, em vez de DataFrame pronto:
 # nao materializa o resultado inteiro na RAM. Importa num laptop de 8 GB.
 default_sql_output = "native"
+
+# NAO injetar o .env no ambiente. Medido: sem isto, DATALAB_API_KEY aparece em
+# os.environ durante a execucao do notebook -- e o `datalab config` passa a mostrar
+# "ambiente" na coluna de origem para todo campo, escondendo justamente o que aquele
+# comando existe para revelar. O datalab ja le o .env sozinho, pelo pydantic-settings.
+# E o mesmo motivo pelo qual "python.envFile" esta vazio no .vscode/settings.json.
+dotenv = []

@@ -339,7 +339,6 @@ dev = [
     { name = "pytest", specifier = ">=9.1" },
     { name = "ruff", specifier = ">=0.16" },
 ]
-nb = []
 
 [[package]]
 name = "db-dtypes"

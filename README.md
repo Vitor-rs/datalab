@@ -294,6 +294,15 @@ reroda as que dependem dela. Num notebook em que uma célula chama `q()`, isso t
 bytes lidos. Com `lazy`, a célula fica marcada como desatualizada e espera você mandar
 rodar. A terceira é por causa dos 8 GB de RAM.
 
+`dotenv = []` desliga a injeção do `.env` no ambiente. Medido: sem isso, `DATALAB_API_KEY`
+aparece em `os.environ` durante a execução, e o `datalab config` passa a mostrar `ambiente`
+como origem de todo campo — escondendo exatamente o que aquele comando serve para revelar.
+
+**Atenção a um buraco:** `marimo run` (modo app, só leitura) **força autorun** e ignora o
+`lazy`. No `kernel_lifecycle.py` do marimo o comentário é literal — *"Run mode forces
+autorun"*. Se um dia você servir o notebook como app, todas as células executam, inclusive
+as que consultam o BigQuery. Para editar, use `marimo edit`.
+
 ### O que a lição de custo mede
 
 `sql/custo_particao.sql` não é exemplo inventado. Medido neste projeto, na mesma tabela:
