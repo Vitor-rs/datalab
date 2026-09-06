@@ -5,7 +5,6 @@
     "marimo-team.vscode-marimo",
     "charliermarsh.ruff",
     "tamasfe.even-better-toml",
-    "mikestead.dotenv",
-    "GoogleCloudTools.cloudcode"
+    "mikestead.dotenv"
   ]
 }

@@ -59,14 +59,24 @@ required-version = ">=0.12.3"
 [tool.ruff]
 line-length = 100
 
+[tool.ruff.format]
+# Notebook do marimo fica fora do FORMATADOR (o lint continua valendo, menos as tres
+# regras abaixo). Motivo concreto: o marimo serializa `engine=local` sem virgula final
+# e o ruff format quer `engine=local,`. Formatar aqui cria um laco -- o marimo desfaz
+# no save seguinte. Ele ja formata o proprio arquivo.
+exclude = ["notebooks/*.py"]
+
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP"]
 
-# F541 e "f-string sem placeholder". O serializador do marimo SEMPRE escreve a celula
-# SQL como f-string, com ou sem interpolacao -- entao tirar o `f` so faz o marimo
-# recoloca-lo no proximo save. Quem manda no formato deste arquivo e ele, nao nos.
+# Quem manda no formato de um arquivo .py de notebook e o serializador do marimo, nao
+# nos: ele reescreve o arquivo a cada save, entao corrigir estas tres a mao so faz elas
+# voltarem. F541: ele sempre escreve a celula SQL como f-string, com ou sem
+# interpolacao. F841: ele atribui o resultado da celula SQL a uma variavel e nao a
+# devolve quando nenhuma outra celula a consome. I001: ele agrupa os imports da celula
+# de setup a maneira dele. Nenhuma das tres esconde defeito em codigo que nos escrevemos.
 [tool.ruff.lint.per-file-ignores]
-"notebooks/*.py" = ["F541"]
+"notebooks/*.py" = ["F541", "F841", "I001"]
 
 
 [tool.pytest.ini_options]

@@ -7,7 +7,6 @@ with app.setup:
     # Celula de setup: roda antes de todas as outras, e o que esta aqui fica visivel em
     # qualquer celula sem precisar ser devolvido. E o lugar dos imports.
     import marimo as mo
-
     from datalab.analise import custo, para_duckdb, q, q_arquivo
 
 
@@ -101,9 +100,9 @@ def _(local):
         GROUP BY rede
         ORDER BY media DESC
         """,
-        engine=local,
+        engine=local
     )
-    return (resultado,)
+    return
 
 
 @app.cell(hide_code=True)
