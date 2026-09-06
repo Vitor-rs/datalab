@@ -10,22 +10,8 @@
       ],
       "env": {
         "BIGQUERY_PROJECT": "datalab-io",
-        "BIGQUERY_LOCATION": "southamerica-east1",
         "BIGQUERY_WRITE_MODE": "allowed",
-        "BIGQUERY_MAXIMUM_BYTES_BILLED": "1000000000"
-      }
-    },
-    "cloud-run": {
-      "type": "stdio",
-      "command": "npx",
-      "args": [
-        "-y",
-        "@google-cloud/cloud-run-mcp"
-      ],
-      "env": {
-        "GOOGLE_CLOUD_PROJECT": "datalab-io",
-        "GOOGLE_CLOUD_REGION": "southamerica-east1",
-        "SKIP_IAM_CHECK": "false"
+        "BIGQUERY_MAXIMUM_BYTES_BILLED": "107374182400"
       }
     }
   }

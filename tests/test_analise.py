@@ -186,7 +186,7 @@ def test_caminho_relativo_nao_depende_do_cwd(tmp_path, monkeypatch):
     """
     monkeypatch.chdir(tmp_path)
 
-    resolvido = analise.caminho_do_projeto("sql/nomes_california.sql")
+    resolvido = analise.caminho_do_projeto("sql/ideb_por_uf.sql")
 
     assert resolvido.is_absolute()
     assert resolvido.exists(), "tem que achar o arquivo do repo, nao do cwd"

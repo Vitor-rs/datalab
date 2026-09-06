@@ -28,7 +28,13 @@ def cliente_bigquery(s: Settings | None = None, location: str | None = None) -> 
     from google.cloud import bigquery
 
     s = s or settings()
-    return bigquery.Client(project=s.google_cloud_project, location=location)
+    return bigquery.Client(
+        project=s.google_cloud_project,
+        location=location,
+        default_query_job_config=bigquery.QueryJobConfig(
+            maximum_bytes_billed=s.bigquery_maximo_bytes
+        ),
+    )
 
 
 def cliente_genai(s: Settings | None = None) -> Any:

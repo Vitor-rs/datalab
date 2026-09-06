@@ -138,6 +138,13 @@ class Settings(BaseSettings):
     google_cloud_location: str = "global"
     google_cloud_project_number: str | None = None
     bigquery_location: str = "southamerica-east1"
+
+    # Teto de bytes faturados, aplicado pelo Google: ele RECUSA a query antes de
+    # executar e nao cobra. Nao e a mesma coisa que o teto_gb do analise.py, que e do
+    # lado do cliente e opcional. 100 GiB e folgado de proposito -- todo o acervo do
+    # INEP cabe em 41 GiB, entao isto nunca dispara no trabalho normal; barra so o
+    # SELECT * acidental nas tabelas de centenas de GiB, como br_ms_sia (2,1 TiB).
+    bigquery_maximo_bytes: int = 100 * 1024**3
     datalab_service_account: str | None = None
 
     # Vertex usa ADC; a Gemini Developer API exigiria chave. Por isso o default e Vertex.
@@ -171,17 +178,3 @@ class Settings(BaseSettings):
 def settings() -> Settings:
     """Settings do processo, lido uma vez so."""
     return Settings()
-
-
-def aplicar_ambiente(s: Settings | None = None) -> None:
-    """Exporta no os.environ o que os SDKs do Google leem por conta propria.
-
-    Usa setdefault: uma variavel ja exportada no shell continua vencendo.
-    Atencao ao nome — o google-genai le GOOGLE_CLOUD_LOCATION, nao GOOGLE_CLOUD_REGION.
-    """
-    s = s or settings()
-    os.environ.setdefault("GOOGLE_CLOUD_PROJECT", s.google_cloud_project)
-    os.environ.setdefault("GOOGLE_CLOUD_LOCATION", s.google_cloud_location)
-    os.environ.setdefault(
-        "GOOGLE_GENAI_USE_VERTEXAI", "true" if s.google_genai_use_vertexai else "false"
-    )

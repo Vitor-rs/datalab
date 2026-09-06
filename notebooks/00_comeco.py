@@ -3,72 +3,78 @@ import marimo
 __generated_with = "0.24.0"
 app = marimo.App()
 
-
-@app.cell
-def _():
+with app.setup:
+    # Celula de setup: roda antes de todas as outras, e o que esta aqui fica visivel em
+    # qualquer celula sem precisar ser devolvido. E o lugar dos imports.
     import marimo as mo
 
-    return (mo,)
+    from datalab.analise import custo, para_duckdb, q, q_arquivo
 
 
 @app.cell(hide_code=True)
-def _(mo):
+def _():
     mo.md(r"""
     # Laboratório
 
-    Ponto de partida. Os caminhos relativos (`sql/`, `data/`) são resolvidos contra a
-    raiz do repositório por `caminho_do_projeto()`, então funcionam independentemente
-    de onde o marimo foi iniciado.
+    **Onde cada coisa roda:** `q()`, `q_arquivo()` e `custo()` executam no **BigQuery** e
+    trazem só o resultado. Célula SQL e `para_duckdb()` são **locais**. Polars é local.
 
-    **Regra de ouro deste notebook:** BigQuery só em célula Python, via `q()` e
-    `q_arquivo()`. Célula SQL só para o DuckDB local. O porquê está na última seção.
+    Caminhos relativos (`sql/`, `data/`) resolvem contra a raiz do repositório, então
+    valem no VS Code, no navegador e no `nbconvert`.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _():
+    mo.md(r"""
+    ## 1. Estimar antes de rodar
+
+    `custo()` faz *dry run*: devolve os bytes que a query leria, sem executar e sem
+    cobrar. É o hábito que substitui qualquer trava.
     """)
     return
 
 
 @app.cell
 def _():
-    from datalab.analise import custo, para_duckdb, q, q_arquivo
-
     SQL = """
-    SELECT name, SUM(number) AS total
-    FROM `bigquery-public-data.usa_names.usa_1910_2013`
-    WHERE state = 'CA'
-    GROUP BY name ORDER BY total DESC LIMIT 10
+    SELECT sigla_uf, rede, ROUND(AVG(ideb), 2) AS ideb_medio
+    FROM `basedosdados.br_inep_ideb.municipio`
+    WHERE ano = 2025 AND anos_escolares = 'finais (6-9)'
+    GROUP BY sigla_uf, rede
     """
-
-    # Sempre barato: estima sem rodar e sem cobrar.
     f"{custo(SQL) / 1024**2:.1f} MB seriam lidos"
-    return SQL, para_duckdb, q, q_arquivo
+    return (SQL,)
 
 
 @app.cell
-def _(SQL, q):
-    q(SQL)  # polars.DataFrame
+def _(SQL):
+    q(SQL)  # executa no BigQuery, devolve polars
     return
 
 
 @app.cell
-def _(q_arquivo):
-    # Consulta que vale a pena vira arquivo em sql/, versionado.
-    q_arquivo("sql/nomes_california.sql")
+def _():
+    # Consulta que vale a pena vira arquivo em sql/, com nome e histórico no git.
+    q_arquivo("sql/ideb_por_uf.sql")
     return
 
 
 @app.cell(hide_code=True)
-def _(mo):
+def _():
     mo.md(r"""
-    ## Do BigQuery para o DuckDB local
+    ## 2. Materializar e iterar de graça
 
-    `para_duckdb` traz em lotes e grava em `data/datalab.duckdb`. Pagou a leitura uma
-    vez; a partir daqui a iteração é local e de graça.
+    `para_duckdb()` traz em lotes para `data/datalab.duckdb`. Pagou a leitura uma vez;
+    daqui em diante a iteração é local.
     """)
     return
 
 
 @app.cell
-def _(SQL, para_duckdb):
-    para_duckdb(SQL, tabela="nomes_ca")
+def _(SQL):
+    para_duckdb(SQL, tabela="ideb_uf")
     return
 
 
@@ -78,8 +84,7 @@ def _():
 
     from datalab.analise import DUCKDB_PADRAO, caminho_do_projeto
 
-    # DETACH antes de ATTACH: o marimo pode reexecutar a célula, e sem isto o
-    # segundo ATTACH falha dizendo que o banco já está anexado.
+    # DETACH antes: o marimo pode reexecutar a célula, e sem isto o ATTACH falha.
     local = duckdb.connect()
     local.execute("DETACH DATABASE IF EXISTS lab")
     local.execute(f"ATTACH '{caminho_do_projeto(DUCKDB_PADRAO)}' AS lab (READ_ONLY)")
@@ -87,15 +92,14 @@ def _():
 
 
 @app.cell
-def _(local, mo):
-    # ESTA é a célula SQL do marimo: no editor ela ganha realce de verdade, porque a
-    # extensão marca a célula com a linguagem `sql` nativa do VS Code.
+def _(local):
+    # Célula SQL do marimo: realce de sintaxe de verdade, DuckDB local por baixo.
     resultado = mo.sql(
-        """
-        SELECT name, total
-        FROM lab.nomes_ca
-        ORDER BY total DESC
-        LIMIT 5
+        f"""
+        SELECT rede, COUNT(*) AS ufs, ROUND(AVG(ideb_medio), 2) AS media
+        FROM lab.ideb_uf
+        GROUP BY rede
+        ORDER BY media DESC
         """,
         engine=local,
     )
@@ -103,17 +107,23 @@ def _(local, mo):
 
 
 @app.cell(hide_code=True)
-def _(mo):
+def _():
     mo.md(r"""
-    ## Por que a célula SQL não fala com o BigQuery aqui
+    ## Por que a célula SQL não aponta para o BigQuery
 
-    `mo.sql(query, engine=...)` aceita conexão SQLAlchemy — inclusive de BigQuery. Só
-    que ela chama `engine.execute(query)` direto: **não passa pelo `custo()` nem pelo
-    `teto_gb`**. Uma célula SQL apontada ao BigQuery é um `SELECT *` numa tabela de
-    bilhões de linhas a um Ctrl+Enter de distância, sem estimativa de bytes.
+    `mo.sql(query, engine=...)` aceita conexão SQLAlchemy, inclusive de BigQuery — mas
+    chama `engine.execute(query)` direto, **sem passar pelo `custo()` nem pelo
+    `teto_gb`**. Seria um `SELECT *` numa tabela de bilhões de linhas a um Ctrl+Enter de
+    distância.
 
-    Por isso a divisão: **SQL para o DuckDB local, Python para o BigQuery.** O escudo
-    de custo mora no `datalab.analise`, e só o caminho Python passa por ele.
+    Por isso: **SQL para o DuckDB local, Python para o BigQuery.**
+
+    ### Dois comandos da paleta que valem saber
+
+    - **Run stale cells** — com `on_cell_change = "lazy"` no `pyproject`, editar não
+      reexecuta nada; as células ficam marcadas e você manda rodar quando quiser.
+    - **Create setup cell** — a célula do topo deste arquivo, que roda antes de todas e
+      dispensa devolver os imports célula a célula.
     """)
     return
 

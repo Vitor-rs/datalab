@@ -11,6 +11,8 @@ __pycache__/
 uv-*.lock
 
 # Caches de ferramentas
+# Cache de sessao do marimo: estado de execucao, nao codigo.
+__marimo__/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/

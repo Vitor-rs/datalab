@@ -200,6 +200,17 @@ O padrão para este projeto: **agregue no BigQuery, treine no Modal**. O SQL red
 de linhas ao recorte que interessa e só o recorte atravessa a rede. Mandar tabela bruta para
 lá é pagar leitura e transferência para fazer na GPU um filtro que o SQL faz de graça.
 
+### Onde fica o `.mcp.json`
+
+Na **raiz do repositório**, e é lá que deve ficar: é a convenção de MCP com escopo de
+projeto do Claude Code, que o carrega ao abrir a pasta. O VS Code tem arquivo próprio
+(`.vscode/mcp.json`) para o Copilot — ferramenta diferente, arquivo diferente. Não duplique.
+
+Só o conector `bigquery` continua registrado. O `cloud-run` saiu: não respondeu uma vez
+sequer, e o Modal ocupou o lugar dele. E o `BIGQUERY_LOCATION` foi removido do bloco — ele
+prendia a região e faria o conector falhar justamente na Base dos Dados, que vive na
+multirregião `US`. Mesma armadilha que o `cliente_bigquery()` já tinha corrigido no código.
+
 ### Sobre MCP de Modal e de Colab
 
 **Não existe MCP oficial do Modal** — confirmado na org `modal-labs` no GitHub e no registro
@@ -250,13 +261,15 @@ vez de suposto. Na varredura de referência, **248 dos 252** datasets respondera
 
 ```
 notebooks/00_comeco.py       ponto de partida — .py puro, não JSON
-sql/nomes_california.sql     consulta de exemplo
-sql/custo_particao.sql       a lição de custo, em uma query
+sql/ideb_por_uf.sql          IDEB por UF e rede, dado do INEP
+sql/custo_colunas.sql        a lição de custo, na sua fonte principal
 ```
 
 Os notebooks são **marimo**, não Jupyter. O arquivo é `.py` de verdade: o `git diff` mostra
 código, não JSON com saída embutida, e o Ruff linta e formata sem nenhum ignore especial —
-o `.ipynb` precisava de `E402` liberado, o marimo não precisa de nada.
+o `.ipynb` precisava de `E402` liberado. O marimo pede um só: `F541`, porque o
+serializador dele sempre escreve a célula SQL como f-string, com ou sem interpolação —
+tirar o `f` só faz ele recolocar no próximo save.
 
 Abra pela extensão `marimo-team.vscode-marimo` (já nas recomendadas). No navegador:
 
@@ -305,16 +318,28 @@ as que consultam o BigQuery. Para editar, use `marimo edit`.
 
 ### O que a lição de custo mede
 
-`sql/custo_particao.sql` não é exemplo inventado. Medido neste projeto, na mesma tabela:
+`sql/custo_colunas.sql` consulta `br_inep_censo_escolar.escola`, que tem **455 colunas**.
+Rode com `--custo`, troque a lista de colunas por `*`, rode de novo. A diferença aparece na
+hora, e a estimativa é gratuita.
 
-| Query | Bytes lidos |
-|---|---|
-| 3 colunas + filtro de partição | 41,4 MB |
-| 3 colunas, sem o filtro | 1,57 GiB (**39x**) |
-| `SELECT *`, sem o filtro | 3,13 GiB (**77x**) |
+Duas âncoras para calibrar: varrer o **ENEM inteiro custa ~US$ 0,25** e cabe 25 vezes no
+free tier mensal de 1 TiB — dinheiro não é sua restrição. Já um `SELECT *` em
+`br_ms_sia.producao_ambulatorial` são **2,1 TiB**, o dobro da franquia numa query só.
 
-Rode com `--custo` antes e depois de apagar o `WHERE refresh_date` — a estimativa é
-gratuita e o número aparece na hora.
+### Teto de bytes, aplicado pelo Google
+
+`Settings.bigquery_maximo_bytes` (100 GiB) vira `maximum_bytes_billed` no cliente. O Google
+**recusa a query antes de executar e não cobra** — diferente do `teto_gb` do `analise.py`,
+que é do lado do cliente e opcional. Testado: aquele `SELECT *` de 2,1 TiB volta como
+`bytesBilledLimitExceeded`. Nunca dispara no trabalho normal, já que o acervo do INEP
+inteiro cabe em 41 GiB.
+
+### Dois comandos da paleta do marimo
+
+- **Run stale cells** — com `on_cell_change = "lazy"`, editar não reexecuta nada; as
+  células ficam marcadas e você manda rodar.
+- **Create setup cell** — cria a célula do topo, que roda antes de todas e dispensa
+  devolver os imports célula a célula. O `00_comeco.py` já usa.
 
 ## Conectores MCP
 
@@ -325,14 +350,11 @@ application-default login`) — sem OAuth, sem chave de API, sem token que expir
   do Google, config `--prebuilt bigquery`. 9 ferramentas: `list_dataset_ids`,
   `get_dataset_info`, `list_table_ids`, `get_table_info`, `execute_sql`,
   `analyze_contribution`, `ask_data_insights`, `search_catalog`, `forecast`.
-- **cloud-run** — servidor oficial `@google-cloud/cloud-run-mcp` via `npx`.
-  8 ferramentas: `list_projects`, `create_project`, `list_services`, `get_service`,
-  `get_service_log`, `deploy_local_folder`, `deploy_file_contents`, `deploy_container_image`.
 
 O `execute_sql` do toolbox **escreve**: `BIGQUERY_WRITE_MODE=allowed` no `.mcp.json` —
 que é também o default do prebuilt — deixa DML e DDL passarem com a sua credencial ADC.
 É escolha consciente, para não travar exploração. O `BIGQUERY_MAXIMUM_BYTES_BILLED` fica
-como trava de custo.
+como trava de custo, agora em 100 GiB (era 1 GB, que barraria consulta legítima do INEP).
 
 Se um dia quiser apertar: `protected` confina a escrita ao dataset temporário da sessão
 (ainda dá `CREATE TEMP TABLE`), e `blocked` deixa só `SELECT`.
