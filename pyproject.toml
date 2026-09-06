@@ -7,14 +7,11 @@ requires-python = ">=3.13"
 dependencies = [
     # Google Cloud
     "google-cloud-bigquery[bqstorage,pandas]>=3.44",
-    "google-cloud-storage>=3.13",
     "google-genai>=2.22",
     # Dados
     "duckdb>=1.5",
     "polars>=1.44",
     # API
-    "fastapi[standard-no-fastapi-cloud-cli]>=0.141",
-    "uvicorn[standard]>=0.52",
     # Config
     "pydantic-settings>=2.15",
     "google-cloud-secret-manager>=2.30.0",
@@ -45,8 +42,14 @@ build-backend = "uv_build"
 # https://docs.astral.sh/uv/reference/settings/#required-version
 required-version = ">=0.12.3"
 
-# Nao ha [tool.uv.workspace] aqui de proposito. Workspace serve para "multiple
-# interconnected packages within a single repository"; aqui ha um pacote so.
+# Nao ha [tool.uv.workspace] aqui de proposito -- e o motivo NAO e "so tenho um pacote".
+# Por esse criterio a decisao viraria assim que aparecesse o segundo projeto, e nao vira.
+# O que desqualifica workspace e outra frase da doc: ele nao serve para membros com
+# requisitos conflitantes ou que queiram ambiente separado. Projeto de estudo independente
+# quer as duas coisas. Medido: o workspace tem UM venv so, e `uv sync --package` desinstala
+# as dependencias do outro membro ao trocar de projeto.
+# Para separar dependencia por projeto sem workspace, use [dependency-groups], que este
+# arquivo ja usa (dev, nb).
 # https://docs.astral.sh/uv/concepts/projects/workspaces/#when-not-to-use-workspaces
 #
 # Nao ha [tool.uv.build-backend] aqui de proposito: os defaults do uv_build ja

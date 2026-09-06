@@ -29,9 +29,8 @@ O `pull` monta o `.env` a partir do Secret Manager; o `check` confere se tudo re
 
 | Área | Pacotes |
 |---|---|
-| Google Cloud | `google-cloud-bigquery[bqstorage,pandas]`, `google-cloud-storage`, `google-genai`, `google-cloud-secret-manager` |
+| Google Cloud | `google-cloud-bigquery[bqstorage,pandas]`, `google-genai`, `google-cloud-secret-manager` |
 | Dados | `duckdb`, `polars` (+ `pandas`/`pyarrow` via BigQuery) |
-| API | `fastapi`, `uvicorn` |
 | Config | `pydantic-settings`, `python-dotenv` |
 | Dev | `pytest`, `ruff` |
 | Notebook (opcional) | `jupyterlab` — `uv sync --group nb` |
@@ -172,6 +171,45 @@ cobrem terreno que o DuckDB já cobre.
 
 Parquet e Arrow são a cola entre as três engines — é por isso que um adaptador caseiro não
 faz falta. O `q()` já faz `pl.from_arrow(...)` e o `para_duckdb()` registra Arrow direto.
+
+## GPU no Modal, quando precisar
+
+O BigQuery resolve dado grande; ele não resolve GPU. Para treino, inferência ou estatística
+pesada, o caminho é o Modal — e ele entra **sem uma linha no `pyproject.toml`**:
+
+```bash
+uv tool install modal    # isolado, fora do projeto
+modal setup              # uma vez, se ~/.modal.toml não existir
+modal run nuvem/exemplo_gpu.py
+```
+
+A imagem remota é declarada dentro do próprio arquivo com `modal.Image`, então `torch` e
+companhia são instalados no container do Modal, **nunca** no seu laptop. Verificado:
+
+```
+GPU remota: {'gpu': 'Tesla T4, 15360 MiB'}
+```
+
+A pasta chama-se `nuvem/` e não `modal/` de propósito: uma pasta com esse nome sombrearia
+o pacote `modal` no import.
+
+**No Windows, exporte `PYTHONIOENCODING=utf-8` antes do `modal run`.** O CLI do Modal
+imprime `✓` e o console em cp1252 derruba o comando com `charmap codec can't encode`.
+
+O padrão para este projeto: **agregue no BigQuery, treine no Modal**. O SQL reduz bilhões
+de linhas ao recorte que interessa e só o recorte atravessa a rede. Mandar tabela bruta para
+lá é pagar leitura e transferência para fazer na GPU um filtro que o SQL faz de graça.
+
+### Sobre MCP de Modal e de Colab
+
+**Não existe MCP oficial do Modal** — confirmado na org `modal-labs` no GitHub e no registro
+oficial de MCP (busca na web afirma que existe; é falso). O que eles têm de primeira parte
+para agentes é `modal skills install --claude`, que instala Agent Skills, não MCP.
+
+O [colab-mcp](https://github.com/googlecolab/colab-mcp) é real e oficial do `googlecolab`,
+mas é um *proxy*: expõe uma ferramenta só, e as de notebook chegam pelo frontend do Colab
+por websocket depois que você conecta uma aba à mão. Há falha reportada no Windows
+(`WinError 10013`). Não instalado.
 
 ## Catálogo da Base dos Dados
 
@@ -367,7 +405,7 @@ aqui há um pacote. E o isolamento é aparente: o workspace tem **um** `.venv` e
 `requires-python` único para todos os membros, e a própria doc avisa que *"uv can't ensure
 that packages don't import dependencies declared by another workspace member"*.
 
-Quando existir um segundo pacote de verdade — por exemplo separar o núcleo da API FastAPI —
+Se um dia existir um segundo pacote de verdade —
 o caminho é: `[tool.uv.workspace] members = ["packages/*"]` na raiz, um `pyproject.toml`
 por membro, e a dependência entre eles declarada com `[tool.uv.sources]` e
 `{ workspace = true }`. Aí o `.code-workspace` passa a listar uma pasta por membro, mais a

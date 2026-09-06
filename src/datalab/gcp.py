@@ -31,13 +31,6 @@ def cliente_bigquery(s: Settings | None = None, location: str | None = None) -> 
     return bigquery.Client(project=s.google_cloud_project, location=location)
 
 
-def cliente_storage(s: Settings | None = None) -> Any:
-    from google.cloud import storage
-
-    s = s or settings()
-    return storage.Client(project=s.google_cloud_project)
-
-
 def cliente_genai(s: Settings | None = None) -> Any:
     """Cliente Gemini apontado para o Vertex AI, autenticado por ADC.
 
