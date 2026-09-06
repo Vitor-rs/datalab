@@ -5,6 +5,7 @@
     datalab secrets push        .env  -> Secret Manager
     datalab secrets pull        Secret Manager -> .env  (o que voce roda numa maquina nova)
     datalab sql "SELECT ..."     roda uma query (--custo so estima os bytes)
+    datalab skills              skills do Google curadas (--sync atualiza)
     datalab check               conferencia de ponta a ponta do ADC
 
 Os caminhos sao relativos ao diretorio atual, igual ao que o pydantic-settings faz
@@ -334,6 +335,33 @@ def cmd_catalogo(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_skills(args: argparse.Namespace) -> int:
+    from datalab.skills import estado, origem, sincronizar
+
+    if args.sync:
+        try:
+            mudadas = sincronizar()
+        except FileNotFoundError as exc:
+            print(file=sys.stderr)
+            print(f"  {exc}", file=sys.stderr)
+            return 1
+        print()
+        print(f"  {len(mudadas)} skill(s) atualizada(s)" if mudadas else "  ja estavam em dia")
+        for nome in mudadas:
+            print(f"    + {nome}")
+        print()
+        return 0
+
+    print()
+    print(f"  origem: {origem() or 'extensao nao instalada'}")
+    for nome, situacao in estado():
+        print(f"    {nome:<34} {situacao}")
+    print()
+    print("  para atualizar: uv run datalab skills --sync")
+    print()
+    return 0
+
+
 # ---------------------------------------------------------------------------- main
 
 
@@ -369,6 +397,10 @@ def build_parser() -> argparse.ArgumentParser:
     cat.add_argument("--projeto", default="basedosdados", help="projeto a varrer")
     cat.add_argument("--saida", default=None, help="pasta de saida (padrao: catalogo/)")
     cat.set_defaults(fn=cmd_catalogo)
+
+    sk = sub.add_parser("skills", help="skills do Google usadas por este projeto")
+    sk.add_argument("--sync", action="store_true", help="recopia a partir da extensao")
+    sk.set_defaults(fn=cmd_skills)
 
     chk = sub.add_parser("check", help="confere ADC, Secret Manager, BigQuery e Vertex")
     chk.add_argument("--vertex", action="store_true", help="inclui uma chamada ao Vertex AI")
