@@ -33,7 +33,7 @@ O `pull` monta o `.env` a partir do Secret Manager; o `check` confere se tudo re
 | Dados | `duckdb`, `polars` (+ `pandas`/`pyarrow` via BigQuery) |
 | Config | `pydantic-settings`, `python-dotenv` |
 | Dev | `pytest`, `ruff` |
-| Notebook (opcional) | `jupyterlab` — `uv sync --group nb` |
+| Notebook | `marimo` |
 
 ## Projeto no GCP
 
@@ -246,45 +246,53 @@ Nem todo dataset é consultável: a coluna `consultavel` registra isso, medido p
 vez de suposto. Na varredura de referência, **248 dos 252** datasets responderam — o acervo
 é quase todo aberto.
 
-## Notebooks e consultas versionadas
+## Notebooks (marimo) e consultas versionadas
 
 ```
-notebooks/00_comeco.ipynb    ponto de partida
+notebooks/00_comeco.py       ponto de partida — .py puro, não JSON
 sql/nomes_california.sql     consulta de exemplo
 sql/custo_particao.sql       a lição de custo, em uma query
 ```
 
-No VS Code basta abrir o `.ipynb` — o `ipykernel` vem no `uv sync` padrão justamente
-porque o editor não roda notebook sem ele. Para o Jupyter no navegador, que é uso
-eventual, o grupo é opcional:
+Os notebooks são **marimo**, não Jupyter. O arquivo é `.py` de verdade: o `git diff` mostra
+código, não JSON com saída embutida, e o Ruff linta e formata sem nenhum ignore especial —
+o `.ipynb` precisava de `E402` liberado, o marimo não precisa de nada.
+
+Abra pela extensão `marimo-team.vscode-marimo` (já nas recomendadas). No navegador:
 
 ```bash
-uv sync --group nb
-uv run --group nb jupyter lab
+uv run marimo edit notebooks/00_comeco.py
 ```
 
-**O cwd do notebook é a raiz do repositório**, e isso está configurado de propósito.
-O default do VS Code é `${fileDirname}` — a pasta do próprio notebook — e com ele um
-arquivo em `notebooks/` não acharia o `.env` (que o `Settings` lê relativo ao cwd) e
-criaria `notebooks/data/` em vez de usar o `data/` do projeto. O
-`jupyter.notebookFileRoot` em `.vscode/settings.json` corrige isso.
+### A célula SQL — e a regra que evita fatura
 
-Consulta que valeu a pena vira arquivo em `sql/`, com nome e histórico:
+Marimo tem célula SQL **com realce de sintaxe de verdade**, porque a extensão marca a
+célula com a linguagem `sql` nativa do editor. É exatamente o que a Microsoft respondeu que
+não faria para `%%sql` no Jupyter. No arquivo ela vira `mo.sql(...)`, e por baixo roda
+DuckDB — que consulta tanto o `data/datalab.duckdb` (via `ATTACH`) quanto um DataFrame
+polars que esteja na memória do notebook.
 
-```bash
-uv run datalab sql -f sql/nomes_california.sql
-uv run datalab sql --custo -f sql/custo_particao.sql
+**A regra: célula SQL para o DuckDB local, célula Python para o BigQuery.**
+
+Não é preferência. `mo.sql(query, engine=...)` aceita conexão SQLAlchemy — inclusive de
+BigQuery — e chama `engine.execute(query)` direto. Lendo o fonte do marimo (`_sql/sql.py` e
+`_sql/engines/`), não há uma ocorrência de `dry_run`, `billed` ou `estimate`: uma célula SQL
+apontada ao BigQuery **não passa pelo `custo()` nem pelo `teto_gb`**. Seria um `SELECT *`
+numa tabela de bilhões de linhas a um Ctrl+Enter de distância, sem estimativa.
+
+### Três travas no `pyproject.toml`
+
+```toml
+[tool.marimo.runtime]
+on_cell_change = "lazy"        # não reexecuta célula sozinha
+auto_instantiate = false       # não roda tudo ao abrir
+default_sql_output = "native"  # relação preguiçosa, não materializa na RAM
 ```
 
-```python
-from datalab.analise import q_arquivo
-
-q_arquivo("sql/nomes_california.sql")
-```
-
-O Ruff linta e formata `.ipynb` por padrão desde a 0.6, então os notebooks entram no
-`ruff check .` como qualquer `.py` — menos `E402` (import fora do topo), que num notebook
-é o fluxo normal e está liberado no `pyproject`.
+As duas primeiras existem porque o marimo é **reativo**: por padrão, mexer numa célula
+reroda as que dependem dela. Num notebook em que uma célula chama `q()`, isso tem preço em
+bytes lidos. Com `lazy`, a célula fica marcada como desatualizada e espera você mandar
+rodar. A terceira é por causa dos 8 GB de RAM.
 
 ### O que a lição de custo mede
 
@@ -383,7 +391,7 @@ guarda só o que é de exibição.
 
 O que vem pronto: Ruff como formatador com organize-imports no save, pytest ligado, e
 perfis de depuração para a CLI (`datalab: config`, ou escolhendo argumentos) e para o
-pytest. Extensões sugeridas em `.vscode/extensions.json`.
+pytest. Extensões sugeridas em `.vscode/extensions.json`, incluindo a do marimo.
 
 Repare no que **não** está lá: `python.defaultInterpreterPath`. Esse setting quer o
 interpretador, não a pasta do ambiente — apontá-lo para `.venv` faz a extensão do Ruff

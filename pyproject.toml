@@ -24,12 +24,14 @@ dependencies = [
 datalab = "datalab:main"
 
 [dependency-groups]
-# ipykernel entra no sync padrao porque o notebook do VS Code nao roda sem ele.
-# Vinha so de carona no jupyterlab, que e opcional -- um uv sync limpo deixava o
-# editor sem kernel.
-dev = ["pytest>=9.1", "ruff>=0.16", "ipykernel>=7.0"]
-# So para abrir o Jupyter no navegador: uv sync --group nb
-nb = ["jupyterlab>=4.2"]
+# marimo no sync padrao: os notebooks sao .py que fazem `import marimo`, entao sem ele
+# nem importam. Ele substituiu o Jupyter -- ipykernel e jupyterlab sairam junto.
+dev = [
+    "pytest>=9.1",
+    "ruff>=0.16",
+    "marimo>=0.24.0",
+]
+nb = []
 
 [build-system]
 requires = ["uv_build>=0.12.3,<0.13.0"]
@@ -61,10 +63,20 @@ line-length = 100
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP"]
 
-# O Ruff linta e formata .ipynb por padrao desde a 0.6. Mantemos isso, menos
-# E402 (import fora do topo): num notebook, importar no meio e o fluxo normal.
-[tool.ruff.lint.per-file-ignores]
-"*.ipynb" = ["E402"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.marimo.runtime]
+# NAO reexecutar celula sozinha. O marimo e reativo por padrao: mexer numa celula
+# reroda as que dependem dela. Aqui isso teria PRECO -- uma celula que chama q()
+# consulta o BigQuery, que cobra por bytes lidos. Com "lazy" a celula so fica
+# marcada como desatualizada e espera voce mandar rodar.
+on_cell_change = "lazy"
+
+# Pelo mesmo motivo: nao rodar tudo ao abrir o notebook.
+auto_instantiate = false
+
+# Saida de celula SQL como relacao preguicosa do DuckDB, em vez de DataFrame pronto:
+# nao materializa o resultado inteiro na RAM. Importa num laptop de 8 GB.
+default_sql_output = "native"

@@ -2,7 +2,7 @@
   "recommendations": [
     "ms-python.python",
     "ms-python.debugpy",
-    "ms-toolsai.jupyter",
+    "marimo-team.vscode-marimo",
     "charliermarsh.ruff",
     "tamasfe.even-better-toml",
     "mikestead.dotenv",
