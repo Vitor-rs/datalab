@@ -1,7 +1,7 @@
 """Clientes do Google Cloud, todos autenticados por ADC.
 
 Nenhuma chave de API aqui: `gcloud auth application-default login` basta para
-BigQuery, Storage e Vertex AI. Ver README, secao "Chaves de API".
+BigQuery e Vertex AI. Ver docs/guide.md, secao "Chaves de API".
 """
 
 from __future__ import annotations

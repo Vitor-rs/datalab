@@ -39,6 +39,8 @@ application_default_credentials.json
 # diretorio pai esta excluido, entao "docs/" mais "!docs/.gitkeep" nao funcionaria.
 docs/*
 !docs/.gitkeep
+# O guia e documentacao do projeto, nao material de apoio: tem que viajar no git.
+!docs/guide.md
 
 # Dados locais
 data/

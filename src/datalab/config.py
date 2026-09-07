@@ -126,7 +126,7 @@ class Settings(BaseSettings):
         case_sensitive=False,
     )
 
-    # --- publico: mora no .env.example e no README, nao e segredo ---
+    # --- publico: mora no .env.example e no guia, nao e segredo ---
     google_cloud_project: str = PROJETO_PADRAO
 
     # Location do Vertex/GenAI -- NAO e a mesma coisa que bigquery_location.
