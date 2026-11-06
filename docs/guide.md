@@ -277,6 +277,7 @@ catálogo — não há linha para representar, e hoje são 4.
 
 ```
 notebooks/00_comeco.py       ponto de partida — .py puro, não JSON
+notebooks/inep_dados.py      exploração da primeira infância (Base dos Dados)
 sql/ideb_por_uf.sql          IDEB por UF e rede, dado do INEP
 sql/custo_colunas.sql        a lição de custo, na sua fonte principal
 ```
