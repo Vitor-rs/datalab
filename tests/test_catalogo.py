@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import csv
 
+from google.api_core import exceptions as gexc
+
 from datalab import catalogo
 from datalab.catalogo import Dataset, Tabela, escrever_csv, escrever_markdown
 
@@ -14,18 +16,41 @@ class _Item:
         self.table_type = table_type
 
 
+class _TabelaFalsa:
+    """O que o BigQuery devolve em get_table(): so os metadados que interessam."""
+
+    def __init__(self, num_rows: int, num_bytes: int):
+        self.num_rows = num_rows
+        self.num_bytes = num_bytes
+
+
 class _ClienteFalso:
-    """Imita o BigQuery: um dataset aberto e um que nega leitura."""
+    """Imita o BigQuery: um dataset aberto, um que nega e um que cai."""
 
     NEGADO = "br_fechado"
+    TRANSIENTE = "br_instavel"
+    SEM_TABLES = "br_sem_tables_view"  # consultavel, mas __TABLES__ da 403
+
+    def __init__(self):
+        self.get_table_chamado = 0
 
     def list_tables(self, ref):
+        if self.TRANSIENTE in ref:
+            raise gexc.ServiceUnavailable("backend fora do ar")
         return [_Item("municipio"), _Item("uf")]
+
+    def get_table(self, ref):
+        self.get_table_chamado += 1
+        return _TabelaFalsa(num_rows=10, num_bytes=100)
 
     def query(self, sql, job_config=None):
         if self.NEGADO in sql:
-            raise PermissionError("Forbidden")
+            raise gexc.Forbidden("Forbidden")
+        if self.TRANSIENTE in sql:
+            raise gexc.ServiceUnavailable("backend fora do ar")
         if "__TABLES__" in sql:
+            if self.SEM_TABLES in sql:
+                raise gexc.Forbidden("__TABLES__ negado")
             return _Resultado([("municipio", 5570, 1_048_576), ("uf", 27, 4096)])
         return _Resultado([])
 
@@ -38,13 +63,13 @@ class _Resultado:
         return self._linhas
 
 
-def test_dataset_aberto_ganha_linhas_e_bytes(monkeypatch):
-    monkeypatch.setattr(catalogo, "cliente_bigquery", lambda *a, **k: _ClienteFalso())
+def test_dataset_aberto_ganha_linhas_e_bytes():
     cli = _ClienteFalso()
 
     ds = catalogo._mapear_dataset(cli, "basedosdados", "br_inep_ideb")
 
     assert ds.consultavel is True
+    assert ds.erro is None
     assert [t.tabela for t in ds.tabelas] == ["municipio", "uf"]
     assert ds.tabelas[0].linhas == 5570
     assert ds.tabelas[0].bytes_ == 1_048_576
@@ -57,8 +82,52 @@ def test_dataset_negado_fica_marcado_e_sem_tamanho():
     ds = catalogo._mapear_dataset(cli, "basedosdados", _ClienteFalso.NEGADO)
 
     assert ds.consultavel is False
+    assert ds.erro is None, "403 e fato medido, nao erro de varredura"
     assert [t.tabela for t in ds.tabelas] == ["municipio", "uf"]
     assert all(t.linhas is None for t in ds.tabelas), "sem acesso, nao ha como saber o tamanho"
+
+
+def test_metadados_caem_para_get_table_quando_tables_nega():
+    """O furo que deixava 51 linhas sem tamanho: __TABLES__ da 403 em alguns datasets.
+
+    get_table() devolve num_rows/num_bytes pelo mesmo preco (metadado) e preenche o
+    que o catalogo versionado registra como medido.
+    """
+    cli = _ClienteFalso()
+
+    ds = catalogo._mapear_dataset(cli, "basedosdados", _ClienteFalso.SEM_TABLES)
+
+    assert ds.erro is None
+    assert ds.consultavel is True
+    assert cli.get_table_chamado == 2, "uma chamada por tabela, so no fallback"
+    assert [t.linhas for t in ds.tabelas] == [10, 10]
+    assert [t.bytes_ for t in ds.tabelas] == [100, 100]
+
+
+def test_erro_transiente_nao_vira_dataset_fechado():
+    """503 nao pode ser gravado no git como "sem acesso"."""
+    cli = _ClienteFalso()
+
+    ds = catalogo._mapear_dataset(cli, "basedosdados", _ClienteFalso.TRANSIENTE)
+
+    assert ds.erro is not None
+    assert "ServiceUnavailable" in ds.erro
+    assert ds.tabelas == []
+
+
+def test_catalogo_nao_sobrescreve_arquivo_com_varredura_falha(tmp_path, monkeypatch):
+    """O catalogo e versionado: varredura com erro nao pode virar diff no git."""
+    from datalab.cli import main
+
+    alvo = tmp_path / "basedosdados.csv"
+    alvo.write_text("conteudo-bom\n", encoding="utf-8")
+    monkeypatch.setattr(catalogo, "mapear", lambda *a, **k: [Dataset("x", [], False, "503")])
+
+    codigo = main(["catalogo", "--saida", str(tmp_path)])
+
+    assert codigo == 1
+    assert alvo.read_text(encoding="utf-8") == "conteudo-bom\n"
+    assert not (tmp_path / "basedosdados.md").exists()
 
 
 def test_csv_tem_uma_linha_por_tabela_e_ordena(tmp_path):

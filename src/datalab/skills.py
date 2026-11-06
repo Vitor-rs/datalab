@@ -11,7 +11,7 @@ As copias vivem em .claude/skills/ do PROJETO, nao em ~/.claude/skills/, para vi
 git entre maquinas. Sao um retrato de uma versao: quando a extensao atualiza, elas nao
 mudam sozinhas -- dai este comando.
 
-A selecao e curta de proposito. A extensao traz 30 skills; a maioria e de orquestracao
+A selecao e curta de proposito. A extensao traz 36 skills; a maioria e de orquestracao
 (Composer, Airflow, Dataflow, Spark) ou pressupoe Dataform/dbt, que este projeto nao usa.
 O criterio e o mesmo do resto do repositorio: entra o que serve a SQL e Polars sobre a
 Base dos Dados. Ver .claude/skills/NOTICE.md para a lista do que ficou de fora e por que.

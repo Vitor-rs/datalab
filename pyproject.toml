@@ -70,13 +70,15 @@ exclude = ["notebooks/*.py"]
 select = ["E", "F", "I", "UP"]
 
 # Quem manda no formato de um arquivo .py de notebook e o serializador do marimo, nao
-# nos: ele reescreve o arquivo a cada save, entao corrigir estas tres a mao so faz elas
-# voltarem. F541: ele sempre escreve a celula SQL como f-string, com ou sem
+# nos: ele reescreve o arquivo a cada save, entao corrigir estas quatro a mao so faz
+# elas voltarem. F541: ele sempre escreve a celula SQL como f-string, com ou sem
 # interpolacao. F841: ele atribui o resultado da celula SQL a uma variavel e nao a
 # devolve quando nenhuma outra celula a consome. I001: ele agrupa os imports da celula
-# de setup a maneira dele. Nenhuma das tres esconde defeito em codigo que nos escrevemos.
+# de setup a maneira dele. E501: celula de prosa (mo.md) vira uma linha so na
+# serializacao -- o texto e markdown, nao codigo, e quebrar a linha a mao nao sobrevive
+# ao proximo save. Nenhuma das quatro esconde defeito em codigo que nos escrevemos.
 [tool.ruff.lint.per-file-ignores]
-"notebooks/*.py" = ["F541", "F841", "I001"]
+"notebooks/*.py" = ["E501", "F541", "F841", "I001"]
 
 
 [tool.pytest.ini_options]

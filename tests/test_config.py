@@ -88,6 +88,44 @@ def test_fonte_so_le_campos_marcados(monkeypatch):
     assert set(pedidos) == {"datalab-api-key", "datalab-oauth-client"}
 
 
+def test_ambiente_completo_nao_consulta_o_secret_manager(monkeypatch):
+    """Se o ambiente resolveu os dois campos, nao ha razao para ir a rede.
+
+    O bug era concreto: um `DATALAB_API_KEY` exportado vencia o valor final, mas o
+    `Settings()` ainda buscava no Secret Manager -- e um PermissionDenied ali derrubava
+    uma configuracao que ja estava completa.
+    """
+    pedidos = []
+
+    def espiao(secret_id, projeto="datalab-io", versao="latest"):
+        pedidos.append(secret_id)
+        return None
+
+    monkeypatch.setattr(secrets, "ler", espiao)
+    monkeypatch.setenv("DATALAB_API_KEY", "do-ambiente")
+    monkeypatch.setenv("OAUTH_CLIENT_SECRETS_JSON", '{"installed": {}}')
+
+    s = Settings()
+
+    assert s.datalab_api_key.get_secret_value() == "do-ambiente"
+    assert pedidos == [], "nenhuma chamada ao Secret Manager era necessaria"
+
+
+def test_ambiente_em_um_campo_consulta_so_o_outro(monkeypatch):
+    pedidos = []
+
+    def espiao(secret_id, projeto="datalab-io", versao="latest"):
+        pedidos.append(secret_id)
+        return None
+
+    monkeypatch.setattr(secrets, "ler", espiao)
+    monkeypatch.setenv("DATALAB_API_KEY", "do-ambiente")
+
+    Settings()
+
+    assert pedidos == ["datalab-oauth-client"]
+
+
 def test_projeto_do_dotenv_orienta_a_busca_de_segredos(tmp_path, monkeypatch):
     """Ovo e galinha: o projeto sai do .env antes de o Settings existir."""
     (tmp_path / ".env").write_text("GOOGLE_CLOUD_PROJECT=outro-projeto\n", encoding="utf-8")

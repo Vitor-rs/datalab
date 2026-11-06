@@ -112,6 +112,28 @@ def _leitor_rapido() -> Any:
         return None
 
 
+def _tabela_vazia(resultado: Any) -> Any:
+    """Tabela Arrow de 0 linhas com o esquema do job, ou None se nao houver esquema.
+
+    `QueryJob.result()` devolve `_EmptyRowIterator` quando `total_rows` e None (DDL,
+    script). Esse iterador entrega um RecordBatch de ZERO colunas, e o DuckDB recusa
+    registrar tabela sem coluna -- era o que quebrava `para_duckdb` em resultado vazio.
+    Quando o job expoe o schema, da para criar a tabela vazia de verdade; quando nao
+    expoe (DDL puro), nao ha schema para preservar e quem chamou recebe erro claro.
+    """
+    import pyarrow as pa
+
+    campos = getattr(resultado, "schema", None)
+    if not campos:
+        return None
+    try:
+        from google.cloud.bigquery import _pandas_helpers
+
+        return pa.Table.from_batches([], schema=_pandas_helpers.bq_to_arrow_schema(campos))
+    except Exception:
+        return None
+
+
 def para_duckdb(
     sql: str,
     tabela: str,
@@ -132,6 +154,9 @@ def para_duckdb(
     materializa tudo em memoria antes de gravar: ela so aceitava o que ja cabia, ou
     seja, nao levava a lugar nenhum que voce ja nao pudesse ir.
 
+    Resultado vazio (0 linhas) cria a tabela com o esquema. DDL/script, que nao tem
+    resultado tabular, levanta ValueError em vez de tentar gravar tabela sem coluna.
+
     `memoria` e `threads` existem porque o default do DuckDB e 80% da RAM, demais para
     uma maquina de 8 GB; a doc dele recomenda baixar quando ha OOM. E o arquivo precisa
     estar em SSD -- em HD a doc avisa que o desempenho despenca.
@@ -150,23 +175,43 @@ def para_duckdb(
     total = 0
     criada = False
     try:
-        con.execute(f"SET memory_limit='{memoria}'")
-        con.execute(f"SET threads={threads}")
-        for lote in resultado.to_arrow_iterable(bqstorage_client=_leitor_rapido()):
-            bloco = pa.Table.from_batches([lote])
-            con.register("_lote", bloco)
+        # Uma transacao para o caso de falha no meio do download: sem ela, o
+        # CREATE OR REPLACE ja teria apagado a tabela anterior e o erro deixaria
+        # uma tabela parcial. Com ela, o rollback devolve o estado de antes.
+        con.execute("BEGIN TRANSACTION")
+        try:
+            con.execute(f"SET memory_limit='{memoria}'")
+            con.execute(f"SET threads={threads}")
+            for lote in resultado.to_arrow_iterable(bqstorage_client=_leitor_rapido()):
+                bloco = pa.Table.from_batches([lote])
+                if bloco.num_columns == 0:
+                    # _EmptyRowIterator (DDL/script): lote sem esquema, tratado abaixo.
+                    continue
+                con.register("_lote", bloco)
+                if not criada:
+                    con.execute(f"CREATE OR REPLACE TABLE {tabela} AS SELECT * FROM _lote")
+                    criada = True
+                else:
+                    con.execute(f"INSERT INTO {tabela} SELECT * FROM _lote")
+                con.unregister("_lote")
+                total += bloco.num_rows
             if not criada:
+                vazia = _tabela_vazia(resultado)
+                if vazia is None:
+                    raise ValueError(
+                        "a query nao devolveu esquema nem linhas (DDL ou script?): "
+                        f"nada para materializar em {tabela!r}"
+                    )
+                con.register("_lote", vazia)
                 con.execute(f"CREATE OR REPLACE TABLE {tabela} AS SELECT * FROM _lote")
-                criada = True
-            else:
-                con.execute(f"INSERT INTO {tabela} SELECT * FROM _lote")
-            con.unregister("_lote")
-            total += bloco.num_rows
-        if not criada:
-            # Resultado vazio: cria a tabela so com o esquema, para nao deixar buraco.
-            con.register("_lote", resultado.to_arrow())
-            con.execute(f"CREATE OR REPLACE TABLE {tabela} AS SELECT * FROM _lote")
-            con.unregister("_lote")
+                con.unregister("_lote")
+            con.execute("COMMIT")
+        except BaseException:
+            try:
+                con.execute("ROLLBACK")
+            except Exception:
+                pass
+            raise
     finally:
         con.close()
     return total

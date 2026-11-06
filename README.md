@@ -11,7 +11,7 @@ uv run datalab check                      # confere credenciais
 uv run datalab sql -f sql/ideb_por_uf.sql # primeira consulta
 ```
 
-**Fonte principal:** [Base dos Dados](https://basedosdados.org) — 1.385 tabelas públicas
+**Fonte principal:** [Base dos Dados](https://basedosdados.org) — 1.978 tabelas públicas
 catalogadas em [`catalogo/`](catalogo/basedosdados.csv), do INEP ao IBGE.
 
 O trabalho pesado acontece na nuvem; a iteração, no seu computador. 💸 `custo()` estima o

@@ -2,8 +2,8 @@
 
 Gerado por `uv run datalab catalogo` — não edite à mão.
 
-- **252** datasets, **1385** tabelas
-- **248** datasets consultáveis com credencial comum; 4 negam leitura
+- **321** datasets, **1978** tabelas
+- **317** datasets consultáveis com credencial comum; 4 negam leitura
 
 O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git compara quando um nome muda.
 
@@ -23,6 +23,16 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | `round7` | 366 | 45.823 | 123.1 MB |
 | `round8` | 425 | 48.084 | 149.8 MB |
 | `round9` | 421 | 53.444 | 162.6 MB |
+
+## ar_indec
+
+### `ar_indec_eph`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `dicionario` | 5 | 783 | 0.0 MB |
+| `microdatos_hogar` | 103 | 1.474.091 | 486.5 MB |
+| `microdatos_individuo` | 245 | 4.693.169 | 3,009.0 MB |
 
 ## au_abs
 
@@ -51,14 +61,54 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | `monthly` | 9 | 66.294 | 5.8 MB |
 | `quarterly` | 9 | 23.662 | 2.1 MB |
 
+### `au_abs_household_income_wealth`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `dictionary` | 5 | 32 | 0.0 MB |
+| `experimental_wealth_estimate` | 8 | 1.470 | 0.2 MB |
+| `household_estimate` | 14 | 23.728 | 5.8 MB |
+
 ### `au_abs_labour_force`
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
-| `hours_worked` | 8 | 19.215 | 1.4 MB |
-| `labour_force_status` | 20 | 83.808 | 12.1 MB |
-| `status_in_employment` | 8 | 68.916 | 7.3 MB |
-| `underutilisation` | 10 | 85.554 | 7.5 MB |
+| `employment_industry` | 13 | 514.879 | 73.3 MB |
+| `employment_industry_age` | 10 | 34.667 | 3.4 MB |
+| `employment_industry_hours` | 11 | 51.437 | 6.7 MB |
+| `employment_industry_occupation` | 13 | 47.795 | 6.5 MB |
+| `employment_industry_region` | 11 | 87.786 | 9.8 MB |
+| `employment_industry_status` | 10 | 16.625 | 2.2 MB |
+| `employment_job_tenure` | 10 | 9.408 | 0.9 MB |
+| `employment_occupation` | 11 | 86.762 | 10.8 MB |
+| `employment_occupation_age` | 11 | 13.992 | 1.6 MB |
+| `employment_occupation_status` | 11 | 7.136 | 1.0 MB |
+| `employment_status_hours` | 10 | 19.251 | 2.3 MB |
+| `hours_worked` | 8 | 19.305 | 1.4 MB |
+| `labour_force_status` | 20 | 84.096 | 12.1 MB |
+| `status_in_employment` | 8 | 69.240 | 7.3 MB |
+| `underutilisation` | 10 | 85.848 | 7.6 MB |
+| `unemployment_duration` | 9 | 34.982 | 3.7 MB |
+
+### `au_abs_migration`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `dicionario` | 5 | 722 | 0.0 MB |
+| `interstate_age_sex_australia` | 6 | 1.479 | 0.1 MB |
+| `interstate_age_sex_australia_calendar_year` | 6 | 1.479 | 0.1 MB |
+| `interstate_age_sex_state` | 7 | 11.832 | 0.5 MB |
+| `interstate_age_sex_state_calendar_year` | 7 | 13.311 | 0.5 MB |
+| `overseas_age_sex_australia` | 6 | 945 | 0.0 MB |
+| `overseas_age_sex_australia_calendar_year` | 6 | 945 | 0.0 MB |
+| `overseas_age_sex_state` | 7 | 7.560 | 0.3 MB |
+| `overseas_age_sex_state_calendar_year` | 7 | 7.560 | 0.3 MB |
+| `overseas_country_of_birth_australia` | 6 | 5.250 | 0.2 MB |
+| `overseas_country_of_birth_state` | 7 | 42.000 | 1.8 MB |
+| `overseas_visa_australia` | 4 | 357 | 0.0 MB |
+| `overseas_visa_quarter_australia` | 5 | 1.404 | 0.0 MB |
+| `overseas_visa_quarter_state` | 6 | 11.232 | 0.4 MB |
+| `overseas_visa_state` | 5 | 2.856 | 0.1 MB |
 
 ### `au_abs_national_accounts`
 
@@ -66,6 +116,37 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 |---|---:|---:|---:|
 | `observations` | 4 | 233.873 | 8.0 MB |
 | `series` | 7 | 4.454 | 0.6 MB |
+
+### `au_abs_population`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `erp_age_sex` | 8 | 149.985 | 9.3 MB |
+| `national_state` | 10 | 15.649 | 1.5 MB |
+| `projection` | 10 | 355.050 | 27.2 MB |
+| `regional_lga` | 16 | 13.700 | 0.8 MB |
+| `regional_sa2` | 19 | 61.335 | 5.0 MB |
+| `series` | 8 | 9.921 | 1.8 MB |
+
+### `au_abs_prices_inflation`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `cpi_monthly` | 9 | 66.294 | 5.8 MB |
+| `cpi_quarterly` | 9 | 23.662 | 2.1 MB |
+| `dwelling_value` | 8 | 8.316 | 0.8 MB |
+| `international_trade_price_index` | 11 | 53.897 | 10.3 MB |
+| `living_cost_index` | 8 | 18.810 | 2.5 MB |
+| `producer_price_index` | 11 | 76.058 | 16.7 MB |
+| `wage_price_index` | 13 | 52.458 | 10.1 MB |
+
+### `au_abs_productivity`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `growth_cycles` | 5 | 632 | 0.0 MB |
+| `indicator` | 15 | 1.808 | 0.5 MB |
+| `observations` | 4 | 56.849 | 2.3 MB |
 
 ## au_aec
 
@@ -114,6 +195,30 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | `sitting_day` | 10 | 15.386 | 1.3 MB |
 | `speech` | 22 | 4.550.540 | 4,996.2 MB |
 
+## au_apra
+
+### `au_apra_adi`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `asset_quality` | 6 | 14.733 | 1.3 MB |
+| `capital_adequacy` | 6 | 16.233 | 1.3 MB |
+| `dicionario` | 5 | 240 | 0.0 MB |
+| `financial_performance` | 32 | 818 | 0.2 MB |
+| `financial_position` | 43 | 819 | 0.2 MB |
+| `liquidity_lcr` | 6 | 11.116 | 0.9 MB |
+| `liquidity_mlh` | 6 | 7.897 | 0.6 MB |
+| `performance_ratios` | 48 | 819 | 0.2 MB |
+
+### `au_apra_superannuation`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `dicionario` | 5 | 15 | 0.0 MB |
+| `financial_performance` | 41 | 431 | 0.1 MB |
+| `financial_position` | 25 | 437 | 0.1 MB |
+| `performance_ratios` | 15 | 430 | 0.0 MB |
+
 ## au_ato
 
 ### `au_ato_abr`
@@ -136,13 +241,23 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | `individuals_industry` | 8 | 306.286 | 30.4 MB |
 | `individuals_postcode` | 9 | 3.350.614 | 298.1 MB |
 
+## au_dcceew
+
+### `au_dcceew_greenhouse`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `inventory_anzsic` | 10 | 131.848 | 11.6 MB |
+| `inventory_scope2` | 5 | 2.244 | 0.1 MB |
+| `inventory_unfccc` | 17 | 305.961 | 40.9 MB |
+
 ## au_doe
 
 ### `au_doe_higher_education`
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
-| `application_offer` | 10 | 171 | 0.0 MB |
+| `application_offer` | 10 | 144 | 0.0 MB |
 | `award_course_completion` | 13 | 157.709 | 30.0 MB |
 | `equity_reference_value` | 5 | 864 | 0.0 MB |
 | `staff` | 10 | 21.519 | 3.5 MB |
@@ -194,16 +309,105 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | `custody_receptions` | 7 | 2.567 | 0.1 MB |
 | `custody_remand_to_sentenced` | 7 | 1.173 | 0.1 MB |
 
+### `au_nsw_nswec_elections`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `ballot_preference` | 13 | 33.747.873 | 4,109.6 MB |
+| `candidate` | 19 | 3.225 | 0.5 MB |
+| `dicionario` | 5 | 43 | 0.0 MB |
+| `distribution_of_preferences` | 22 | 6.900 | 1.4 MB |
+| `election` | 9 | 4 | 0.0 MB |
+| `enrolment_turnout` | 18 | 282 | 0.0 MB |
+| `result_district` | 20 | 5.025 | 0.9 MB |
+| `result_voting_centre` | 26 | 280.816 | 66.4 MB |
+| `voting_centre` | 14 | 10.750 | 1.0 MB |
+
+## au_qld
+
+### `au_qld_ecq_elections`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `candidate` | 18 | 4.356 | 0.7 MB |
+| `dicionario` | 5 | 100 | 0.0 MB |
+| `disclosure_expenditure` | 9 | 27.225 | 3.3 MB |
+| `disclosure_gift` | 10 | 28.328 | 2.7 MB |
+| `disclosure_return` | 9 | 293 | 0.0 MB |
+| `distribution_of_preferences` | 25 | 4.899 | 1.2 MB |
+| `election` | 8 | 54 | 0.0 MB |
+| `enrolment_turnout` | 25 | 2.820 | 0.6 MB |
+| `result_district` | 19 | 9.584 | 1.9 MB |
+| `result_voting_centre` | 26 | 191.023 | 50.6 MB |
+| `voting_centre` | 16 | 11.302 | 1.4 MB |
+
 ## au_rba
 
 ### `au_rba_statistical_tables`
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
-| `data` | 5 | 928.314 | 35.4 MB |
+| `data` | 5 | 928.711 | 35.4 MB |
 | `dicionario` | 5 | 5 | 0.0 MB |
-| `series` | 12 | 3.862 | 1.6 MB |
-| `series_break` | 6 | 2.033 | 0.3 MB |
+| `series` | 12 | 3.826 | 1.6 MB |
+| `series_break` | 6 | 2.038 | 0.3 MB |
+
+## au_sa
+
+### `au_sa_ecsa_elections`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `candidate` | 16 | 643 | 0.1 MB |
+| `dicionario` | 5 | 58 | 0.0 MB |
+| `disclosure_return` | 11 | 3.530 | 0.5 MB |
+| `distribution_of_preferences` | 21 | 3.653 | 0.7 MB |
+| `election` | 11 | 5 | 0.0 MB |
+| `enrolment_turnout` | 18 | 99 | 0.0 MB |
+| `result_district` | 19 | 2.638 | 0.5 MB |
+| `result_voting_centre` | 23 | 41.843 | 10.1 MB |
+| `voting_centre` | 6 | 1.477 | 0.1 MB |
+
+## au_tas
+
+### `au_tas_tec_elections`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `candidate` | 17 | 666 | 0.1 MB |
+| `dicionario` | 5 | 50 | 0.0 MB |
+| `distribution_of_preferences` | 17 | 12.036 | 2.3 MB |
+| `election` | 8 | 14 | 0.0 MB |
+| `enrolment_turnout` | 19 | 45 | 0.0 MB |
+| `result_district` | 17 | 1.202 | 0.2 MB |
+| `result_voting_centre` | 17 | 35.811 | 6.5 MB |
+| `voting_centre` | 11 | 853 | 0.1 MB |
+
+## au_treasury
+
+### `au_treasury_budget`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `aggregate` | 14 | 15.900 | 2.3 MB |
+| `dicionario` | 5 | 53 | 0.0 MB |
+| `igr_projection` | 13 | 328 | 0.0 MB |
+| `payment_growth` | 10 | 101 | 0.0 MB |
+
+## au_vic
+
+### `au_vic_vec_elections`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `candidate` | 17 | 4.412 | 0.8 MB |
+| `dicionario` | 5 | 64 | 0.0 MB |
+| `disclosure_gift` | 16 | 4.374 | 1.3 MB |
+| `distribution_of_preferences` | 17 | 115.661 | 33.8 MB |
+| `election` | 7 | 12 | 0.0 MB |
+| `enrolment_turnout` | 17 | 483 | 0.1 MB |
+| `result_district` | 16 | 5.963 | 1.1 MB |
+| `result_voting_centre` | 17 | 267.023 | 60.6 MB |
 
 ## br_abrinq
 
@@ -252,7 +456,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
-| `microdados` | 14 | — | — |
+| `microdados` | 14 | 17.090.556 | 2,870.6 MB |
 
 ## br_ans
 
@@ -260,7 +464,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
-| `informacao_consolidada` | 22 | 3.278.796.354 | 917,350.0 MB |
+| `informacao_consolidada` | 22 | 3.294.558.702 | 921,720.6 MB |
 
 ## br_anvisa
 
@@ -284,34 +488,43 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
-| `agencia` | 9 | 451.214.874 | 39,419.2 MB |
+| `agencia` | 9 | 453.010.104 | 39,577.6 MB |
 | `dicionario` | 5 | 114 | 0.0 MB |
-| `municipio` | 10 | 260.416.167 | 22,650.7 MB |
+| `municipio` | 10 | 261.494.322 | 22,745.8 MB |
 
 ### `br_bcb_ifdata`
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
-| `coluna` | 10 | 50.240 | 6.8 MB |
+| `coluna` | 10 | 51.111 | 6.9 MB |
 | `dicionario` | 5 | 56 | 0.0 MB |
-| `instituicao` | 15 | 449.439 | 57.9 MB |
-| `relatorio` | 5 | 54.457.085 | 2,135.1 MB |
+| `instituicao` | 15 | 453.917 | 58.4 MB |
+| `relatorio` | 5 | 55.494.916 | 2,176.6 MB |
 
 ### `br_bcb_sicor`
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
-| `dicionario` | 5 | 408 | 0.0 MB |
-| `empreendimento` | 15 | 3.301 | 0.6 MB |
-| `liberacao` | 8 | 23.525.610 | 1,386.5 MB |
-| `operacao` | 53 | 29.574.797 | 6,408.5 MB |
-| `operacoes_desclassificadas` | 8 | 15.489 | 0.8 MB |
-| `recurso_publico_complemento_operacao` | 8 | 23.974.061 | 1,933.8 MB |
-| `recurso_publico_cooperado` | 9 | 152.766 | 9.3 MB |
-| `recurso_publico_gleba` | 7 | 8.057.833 | 9,781.8 MB |
-| `recurso_publico_mutuario` | 10 | 18.466.945 | 1,234.1 MB |
-| `recurso_publico_propriedade` | 9 | 27.663.714 | 1,785.0 MB |
-| `saldo` | 11 | 641.815.731 | 43,942.9 MB |
+| `dicionario` | 5 | 572 | 0.0 MB |
+| `empreendimento` | 15 | 3.318 | 0.6 MB |
+| `fonte_recurso` | 5 | 37 | 0.0 MB |
+| `instituicao_financeira` | 3 | 652 | 0.0 MB |
+| `liberacao` | 8 | 24.034.044 | 1,416.5 MB |
+| `operacao` | 53 | 30.045.338 | 6,510.7 MB |
+| `operacoes_desclassificadas` | 8 | 16.455 | 0.9 MB |
+| `proagro_complemento_cop` | 9 | 1.011.589 | 49.4 MB |
+| `proagro_complemento_rcp` | 7 | 853.448 | 39.3 MB |
+| `proagro_cop` | 13 | 1.011.589 | 80.0 MB |
+| `proagro_parcela` | 15 | 13.472.567 | 1,245.1 MB |
+| `proagro_rcp` | 19 | 853.448 | 106.4 MB |
+| `proagro_rcp_gleba` | 7 | 1.774.184 | 3,135.1 MB |
+| `proagro_sumula_julgamento` | 29 | 841.898 | 162.2 MB |
+| `recurso_publico_complemento_operacao` | 8 | 24.388.854 | 1,967.4 MB |
+| `recurso_publico_cooperado` | 9 | 167.865 | 10.2 MB |
+| `recurso_publico_gleba` | 7 | 8.363.308 | 10,157.1 MB |
+| `recurso_publico_mutuario` | 10 | 18.796.318 | 1,256.6 MB |
+| `recurso_publico_propriedade` | 9 | 28.147.086 | 1,827.0 MB |
+| `saldo` | 11 | 643.417.625 | 44,059.0 MB |
 
 ### `br_bcb_taxa_cambio`  🔒 *sem acesso*
 
@@ -326,6 +539,17 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | `taxa_selic` | 2 | — | — |
 
 ## br_bd
+
+### `br_bd_diretorios_ar`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `aglomerado` | 2 | 3.706 | 0.1 MB |
+| `departamento` | 3 | 529 | 0.0 MB |
+| `dicionario` | 5 | 22 | 0.0 MB |
+| `gobierno_local` | 4 | 2.315 | 0.1 MB |
+| `jurisdiccion` | 4 | 24 | 0.0 MB |
+| `localidad` | 7 | 4.023 | 0.2 MB |
 
 ### `br_bd_diretorios_au`
 
@@ -371,29 +595,29 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
-| `area_conhecimento` | 8 | — | — |
-| `cbo_1994` | 2 | — | — |
-| `cbo_2002` | 11 | — | — |
-| `cep` | 8 | — | — |
-| `cid_10` | 9 | — | — |
-| `cid_9` | 2 | — | — |
-| `cnae_1` | 8 | — | — |
-| `cnae_2` | 14 | — | — |
-| `curso_superior` | 5 | — | — |
-| `distrito_1991` | 4 | — | — |
-| `distrito_2000` | 4 | — | — |
-| `distrito_2010` | 4 | — | — |
-| `empresa` | 32 | — | — |
-| `escola` | 19 | — | — |
-| `etnia_indigena` | 2 | — | — |
-| `instituicao_ensino_superior` | 7 | — | — |
-| `municipio` | 27 | — | — |
-| `natureza_juridica` | 3 | — | — |
-| `regiao` | 2 | — | — |
-| `setor_censitario_2010` | 14 | — | — |
-| `setor_censitario_2022` | 22 | — | — |
-| `subatividade_ibge` | 2 | — | — |
-| `uf` | 4 | — | — |
+| `area_conhecimento` | 8 | 875 | 0.1 MB |
+| `cbo_1994` | 2 | 2.379 | 0.1 MB |
+| `cbo_2002` | 11 | 2.849 | 0.8 MB |
+| `cep` | 8 | 905.210 | 360.6 MB |
+| `cid_10` | 9 | 14.941 | 2.6 MB |
+| `cid_9` | 2 | 886 | 0.0 MB |
+| `cnae_1` | 8 | 581 | 0.1 MB |
+| `cnae_2` | 14 | 1.356 | 0.4 MB |
+| `curso_superior` | 5 | 255 | 0.0 MB |
+| `distrito_1991` | 4 | 8.855 | 0.3 MB |
+| `distrito_2000` | 4 | 9.849 | 0.4 MB |
+| `distrito_2010` | 4 | 10.283 | 0.4 MB |
+| `empresa` | 32 | 72.789.638 | 14,472.4 MB |
+| `escola` | 20 | 299.547 | 91.3 MB |
+| `etnia_indigena` | 2 | 264 | 0.0 MB |
+| `instituicao_ensino_superior` | 7 | 6.589 | 0.5 MB |
+| `municipio` | 27 | 5.571 | 1.5 MB |
+| `natureza_juridica` | 3 | 103 | 0.1 MB |
+| `regiao` | 2 | 5 | 0.0 MB |
+| `setor_censitario_2010` | 14 | 310.120 | 47.3 MB |
+| `setor_censitario_2022` | 22 | 452.340 | 95.1 MB |
+| `subatividade_ibge` | 2 | 286 | 0.0 MB |
+| `uf` | 4 | 27 | 0.0 MB |
 
 ### `br_bd_diretorios_cl`
 
@@ -455,7 +679,6 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | `isic_4` | 6 | 766 | 0.0 MB |
 | `nomenclatura_comum_mercosul` | 14 | 13.744 | 3.2 MB |
 | `pais` | 15 | 277 | 0.0 MB |
-| `sistema_harmonizado` | 16 | 6.620 | 7.3 MB |
 
 ### `br_bd_diretorios_mx`
 
@@ -477,7 +700,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | `census_occupation_2010` | 3 | 540 | 0.0 MB |
 | `census_occupation_2018` | 3 | 570 | 0.0 MB |
 | `census_tract_2020` | 6 | 85.396 | 6.5 MB |
-| `congress_member` | 19 | 12.767 | 1.1 MB |
+| `congress_member` | 19 | 12.770 | 1.1 MB |
 | `congressional_district_119` | 5 | 440 | 0.0 MB |
 | `county` | 15 | 3.236 | 0.5 MB |
 | `higher_education_institution` | 12 | 6.072 | 0.9 MB |
@@ -519,15 +742,22 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 
 ## br_bndes
 
+### `br_bndes_desembolsos`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `mensal` | 14 | 3.762.192 | 622.9 MB |
+
 ### `br_bndes_operacoes_contratadas`
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
-| `operacoes_administracao_publica` | 13 | 4.733 | 1.0 MB |
-| `operacoes_exportacao_bens` | 23 | 2.321 | 0.9 MB |
+| `operacoes_administracao_publica` | 13 | 4.749 | 1.0 MB |
+| `operacoes_exportacao_bens` | 23 | 2.363 | 0.9 MB |
 | `operacoes_exportacao_servicos` | 27 | 652 | 0.3 MB |
-| `operacoes_indiretas_automaticas` | 30 | 2.376.926 | 1,113.4 MB |
-| `operacoes_nao_automaticas` | 38 | 23.591 | 16.9 MB |
+| `operacoes_indiretas_automaticas` | 30 | 2.392.704 | 1,120.2 MB |
+| `operacoes_nao_automaticas` | 38 | 23.896 | 17.1 MB |
+| `operacoes_pre_embarque` | 26 | 7.664 | 3.3 MB |
 
 ## br_caixa
 
@@ -544,34 +774,34 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
 | `deputado` | 12 | 7.889 | 0.7 MB |
-| `deputado_ocupacao` | 6 | 37.407 | 2.3 MB |
-| `deputado_profissao` | 5 | 12.560 | 0.4 MB |
-| `despesa` | 25 | 5.202.760 | 1,286.2 MB |
-| `evento` | 11 | 62.633 | 32.7 MB |
-| `evento_orgao` | 3 | 62.769 | 1.2 MB |
-| `evento_presenca_deputado` | 4 | 2.799.167 | 81.1 MB |
-| `evento_requerimento` | 3 | 21.561 | 0.8 MB |
+| `deputado_ocupacao` | 6 | 37.745 | 2.3 MB |
+| `deputado_profissao` | 5 | 12.655 | 0.4 MB |
+| `despesa` | 25 | 5.225.743 | 1,294.1 MB |
+| `evento` | 11 | 62.725 | 32.7 MB |
+| `evento_orgao` | 3 | 62.861 | 1.2 MB |
+| `evento_presenca_deputado` | 4 | 2.804.708 | 81.3 MB |
+| `evento_requerimento` | 3 | 21.634 | 0.8 MB |
 | `frente` | 10 | 1.443 | 1.1 MB |
-| `frente_deputado` | 5 | 262.266 | 40.3 MB |
-| `funcionario` | 10 | 15.491 | 2.2 MB |
+| `frente_deputado` | 5 | 262.268 | 40.3 MB |
+| `funcionario` | 10 | 15.115 | 2.1 MB |
 | `legislatura` | 5 | 57 | 0.0 MB |
 | `legislatura_mesa` | 13 | 155 | 0.0 MB |
-| `licitacao` | 18 | 4.803 | 1.4 MB |
-| `licitacao_contrato` | 19 | 2.809 | 1.0 MB |
-| `licitacao_item` | 21 | 63.856 | 47.1 MB |
-| `licitacao_pedido` | 11 | 5.132 | 5.4 MB |
-| `licitacao_proposta` | 13 | 41.802 | 5.1 MB |
-| `orgao` | 11 | 3.875 | 1.1 MB |
-| `orgao_deputado` | 9 | 94.537 | 19.3 MB |
-| `proposicao_autor` | 8 | 1.912.017 | 111.7 MB |
-| `proposicao_microdados` | 25 | 987.081 | 714.2 MB |
-| `proposicao_tema` | 6 | 332.210 | 19.3 MB |
+| `licitacao` | 18 | 4.841 | 1.4 MB |
+| `licitacao_contrato` | 19 | 2.165 | 0.8 MB |
+| `licitacao_item` | 21 | 64.115 | 47.3 MB |
+| `licitacao_pedido` | 11 | 5.169 | 5.5 MB |
+| `licitacao_proposta` | 13 | 41.854 | 5.1 MB |
+| `orgao` | 11 | 3.887 | 1.1 MB |
+| `orgao_deputado` | 9 | 94.566 | 19.3 MB |
+| `proposicao_autor` | 8 | 1.917.841 | 112.0 MB |
+| `proposicao_microdados` | 25 | 991.876 | 717.5 MB |
+| `proposicao_tema` | 6 | 334.410 | 19.4 MB |
 | `sigla_partido` | 2 | 0 | — |
-| `votacao` | 17 | 193.919 | 67.8 MB |
-| `votacao_objeto` | 10 | 822.843 | 1,173.7 MB |
-| `votacao_orientacao_bancada` | 5 | 101.257 | 12.6 MB |
-| `votacao_parlamentar` | 9 | 1.925.854 | 129.2 MB |
-| `votacao_proposicao` | 10 | 144.596 | 115.5 MB |
+| `votacao` | 17 | 194.549 | 68.1 MB |
+| `votacao_objeto` | 10 | 825.382 | 1,177.1 MB |
+| `votacao_orientacao_bancada` | 5 | 101.331 | 12.6 MB |
+| `votacao_parlamentar` | 9 | 1.927.199 | 129.3 MB |
+| `votacao_proposicao` | 10 | 145.181 | 116.0 MB |
 
 ## br_capes
 
@@ -595,21 +825,21 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
-| `auxilio_brasil` | 10 | — | — |
-| `auxilio_emergencial` | 14 | — | — |
-| `bolsa_familia_pagamento` | 10 | — | — |
-| `bpc` | 15 | — | — |
-| `garantia_safra` | 7 | — | — |
-| `novo_bolsa_familia` | 10 | — | — |
+| `auxilio_brasil` | 10 | 293.954.669 | 30,217.4 MB |
+| `auxilio_emergencial` | 14 | 491.136.014 | 57,282.0 MB |
+| `bolsa_familia_pagamento` | 10 | 1.495.223.596 | 155,425.0 MB |
+| `bpc` | 15 | 509.788.824 | 85,306.6 MB |
+| `garantia_safra` | 7 | 32.878.218 | 2,412.2 MB |
+| `novo_bolsa_familia` | 10 | 847.900.929 | 86,130.0 MB |
 
 ### `br_cgu_cartao_pagamento`
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
 | `dicionario` | 5 | 43 | 0.0 MB |
-| `microdados_compras_centralizadas` | 14 | 1.282.171 | 342.2 MB |
-| `microdados_defesa_civil` | 20 | 128.559 | 51.5 MB |
-| `microdados_governo_federal` | 15 | 1.870.340 | 489.4 MB |
+| `microdados_compras_centralizadas` | 14 | 1.282.221 | 342.2 MB |
+| `microdados_defesa_civil` | 20 | 129.151 | 51.7 MB |
+| `microdados_governo_federal` | 15 | 1.885.577 | 493.3 MB |
 
 ### `br_cgu_dados_abertos`
 
@@ -618,6 +848,13 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | `conjunto` | 13 | 12.731 | 10.9 MB |
 | `organizacao` | 9 | 254 | 0.3 MB |
 | `recurso` | 11 | 76.786 | 45.2 MB |
+
+### `br_cgu_despesas_publicas`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `execucao` | 48 | 10.472.241 | 7,997.7 MB |
+| `favorecido` | 13 | 119.929.759 | 26,821.2 MB |
 
 ### `br_cgu_ebt`
 
@@ -630,7 +867,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
-| `microdados` | 25 | 94.304 | 38.2 MB |
+| `microdados` | 25 | 94.769 | 38.4 MB |
 
 ### `br_cgu_fef`
 
@@ -657,7 +894,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
-| `orcamento` | 26 | 289.426 | 122.8 MB |
+| `orcamento` | 26 | 341.377 | 147.1 MB |
 
 ### `br_cgu_pessoal_executivo_federal`
 
@@ -677,22 +914,22 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 |---|---:|---:|---:|
 | `acordos_leniencia` | 12 | 152 | 0.1 MB |
 | `acordos_leniencia_efeitos` | 4 | 176 | 0.2 MB |
-| `ceis` | 25 | 23.704 | 32.7 MB |
-| `cepim` | 6 | 3.530 | 0.6 MB |
-| `cnep` | 26 | 1.776 | 1.7 MB |
+| `ceis` | 25 | 23.771 | 32.5 MB |
+| `cepim` | 6 | 3.518 | 0.6 MB |
+| `cnep` | 26 | 1.853 | 1.7 MB |
 | `dicionario` | 5 | 4 | 0.0 MB |
 
 ### `br_cgu_servidores_executivo_federal`
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
-| `afastamentos` | 8 | 8.240.791 | 683.9 MB |
-| `cadastro_aposentados` | 30 | 33.411.543 | 11,444.5 MB |
-| `cadastro_pensionistas` | 34 | 38.008.627 | 13,393.6 MB |
-| `cadastro_reserva_reforma_militares` | 29 | 12.853.003 | 3,655.2 MB |
-| `cadastro_servidores` | 46 | 179.575.468 | 86,450.1 MB |
+| `afastamentos` | 8 | 8.367.189 | 694.3 MB |
+| `cadastro_aposentados` | 30 | 34.325.354 | 11,754.5 MB |
+| `cadastro_pensionistas` | 34 | 39.502.844 | 13,918.6 MB |
+| `cadastro_reserva_reforma_militares` | 29 | 13.369.782 | 3,801.6 MB |
+| `cadastro_servidores` | 46 | 182.775.830 | 87,995.1 MB |
 | `observacoes` | 7 | 23.953.489 | 3,918.9 MB |
-| `remuneracao` | 40 | 167.152.198 | 57,049.9 MB |
+| `remuneracao` | 40 | 169.678.066 | 57,913.0 MB |
 
 ## br_clp
 
@@ -704,6 +941,14 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | `nota_geral_uf` | 5 | 0 | — |
 
 ## br_cnj
+
+### `br_cnj_datajud`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `dicionario` | 5 | 1.305 | 0.1 MB |
+| `tribunal` | 9 | 1.595 | 0.1 MB |
+| `tribunal_ano` | 5 | 904.960 | 35.9 MB |
 
 ### `br_cnj_estatisticas_poder_judiciario`
 
@@ -732,9 +977,9 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
-| `pessoa_fisica` | 7 | 6.798 | 0.6 MB |
-| `pessoa_juridica` | 24 | 3.044 | 0.8 MB |
-| `responsavel` | 3 | 6.679 | 0.5 MB |
+| `pessoa_fisica` | 7 | 6.857 | 0.6 MB |
+| `pessoa_juridica` | 24 | 3.070 | 0.8 MB |
+| `responsavel` | 3 | 6.775 | 0.6 MB |
 
 ### `br_cvm_oferta_publica_distribuicao`
 
@@ -789,8 +1034,8 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
 | `dicionario` | 5 | 112 | 0.0 MB |
-| `indicador_estadual` | 7 | 32.851 | 1.2 MB |
-| `indicador_municipal` | 8 | 6.954.259 | 306.4 MB |
+| `indicador_estadual` | 7 | 34.157 | 1.2 MB |
+| `indicador_municipal` | 8 | 7.221.985 | 318.2 MB |
 
 ## br_geobr
 
@@ -836,6 +1081,16 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | `local` | 4 | 0 | — |
 | `raca_cor` | 4 | 0 | — |
 
+## br_ibama
+
+### `br_ibama_fiscalizacao`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `area_embargada` | 22 | 116.332 | 17.0 MB |
+| `auto_infracao` | 23 | 711.140 | 134.4 MB |
+| `dicionario` | 5 | 7 | 0.0 MB |
+
 ## br_ibge
 
 ### `br_ibge_amc`
@@ -876,17 +1131,21 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
-| `dicionario` | 5 | 2.954 | 0.2 MB |
+| `dicionario` | 5 | 3.846 | 0.2 MB |
 | `microdados_domicilio_1970` | 26 | 4.735.645 | 535.5 MB |
 | `microdados_domicilio_1980` | 26 | 6.483.541 | 729.3 MB |
 | `microdados_domicilio_1991` | 43 | 4.024.543 | 712.9 MB |
 | `microdados_domicilio_2000` | 56 | 5.304.711 | 1,234.8 MB |
 | `microdados_domicilio_2010` | 76 | 6.192.332 | 1,689.3 MB |
+| `microdados_domicilio_2022` | 56 | 7.689.914 | 1,837.6 MB |
+| `microdados_familia_2022` | 24 | 6.550.107 | 750.5 MB |
+| `microdados_mortalidade_2022` | 15 | 430.961 | 27.9 MB |
 | `microdados_pessoa_1970` | 41 | 24.783.869 | 3,074.7 MB |
 | `microdados_pessoa_1980` | 64 | 29.378.753 | 5,195.8 MB |
 | `microdados_pessoa_1991` | 100 | 17.045.710 | 5,476.1 MB |
 | `microdados_pessoa_2000` | 110 | 20.274.411 | 6,893.2 MB |
 | `microdados_pessoa_2010` | 244 | 20.635.472 | 13,264.2 MB |
+| `microdados_pessoa_2022` | 169 | 21.538.508 | 8,891.0 MB |
 | `setor_censitario_alfabetizacao_homens_mulheres_2010` | 172 | 310.120 | 400.3 MB |
 | `setor_censitario_alfabetizacao_total_2010` | 87 | 310.120 | 203.3 MB |
 | `setor_censitario_basico_2010` | 14 | 310.120 | 34.7 MB |
@@ -927,28 +1186,28 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
-| `mes_brasil` | 8 | 567 | 0.0 MB |
-| `mes_categoria_brasil` | 8 | 35.313 | 2.4 MB |
-| `mes_categoria_municipio` | 10 | 313.794 | 22.5 MB |
-| `mes_categoria_rm` | 10 | 344.190 | 25.9 MB |
+| `mes_brasil` | 8 | 569 | 0.0 MB |
+| `mes_categoria_brasil` | 8 | 36.207 | 2.5 MB |
+| `mes_categoria_municipio` | 10 | 321.840 | 23.1 MB |
+| `mes_categoria_rm` | 10 | 353.130 | 26.6 MB |
 
 ### `br_ibge_ipca`
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
-| `mes_brasil` | 8 | 559 | 0.0 MB |
-| `mes_categoria_brasil` | 8 | 35.646 | 2.5 MB |
-| `mes_categoria_municipio` | 10 | 320.814 | 23.0 MB |
-| `mes_categoria_rm` | 10 | 361.030 | 27.2 MB |
+| `mes_brasil` | 8 | 562 | 0.0 MB |
+| `mes_categoria_brasil` | 8 | 37.017 | 2.6 MB |
+| `mes_categoria_municipio` | 10 | 333.153 | 23.9 MB |
+| `mes_categoria_rm` | 10 | 370.170 | 27.9 MB |
 
 ### `br_ibge_ipca15`
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
-| `mes_brasil` | 8 | 316 | 0.0 MB |
-| `mes_categoria_brasil` | 8 | 35.313 | 2.4 MB |
-| `mes_categoria_municipio` | 10 | 70.626 | 5.1 MB |
-| `mes_categoria_rm` | 10 | 317.817 | 23.9 MB |
+| `mes_brasil` | 8 | 318 | 0.0 MB |
+| `mes_categoria_brasil` | 8 | 35.760 | 2.5 MB |
+| `mes_categoria_municipio` | 10 | 71.520 | 5.2 MB |
+| `mes_categoria_rm` | 10 | 321.840 | 24.3 MB |
 
 ### `br_ibge_ipp`
 
@@ -1034,7 +1293,6 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | `ano_regiao_raca_cor` | 5 | 0 | — |
 | `ano_uf_grupo_idade` | 5 | 0 | — |
 | `ano_uf_raca_cor` | 5 | 0 | — |
-| `dicionario` | 5 | 1.684 | 0.1 MB |
 | `educacao` | 279 | 1.662.054 | 2,859.2 MB |
 | `microdados` | 424 | 29.926.646 | 55,791.8 MB |
 | `rendimentos_outras_fontes` | 293 | 1.429.834 | 2,530.3 MB |
@@ -1073,10 +1331,10 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
-| `efetivo_rebanhos` | 5 | 1.368.144 | 55.3 MB |
-| `producao_aquicultura` | 6 | 87.724 | 4.4 MB |
-| `producao_origem_animal` | 7 | 758.962 | 45.2 MB |
-| `producao_pecuaria` | 5 | 240.265 | 7.0 MB |
+| `efetivo_rebanhos` | 5 | 1.974.149 | 80.4 MB |
+| `producao_aquicultura` | 6 | 117.294 | 5.8 MB |
+| `producao_origem_animal` | 7 | 763.045 | 45.3 MB |
+| `producao_pecuaria` | 5 | 257.259 | 7.5 MB |
 
 ## br_ieps
 
@@ -1127,9 +1385,9 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
-| `curso` | 193 | 3.851.933 | 5,812.9 MB |
+| `curso` | 219 | 3.851.933 | 5,806.6 MB |
 | `dicionario` | 5 | 43 | 0.0 MB |
-| `ies` | 71 | 39.363 | 21.8 MB |
+| `ies` | 73 | 39.363 | 21.5 MB |
 
 ### `br_inep_censo_escolar`
 
@@ -1137,7 +1395,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 |---|---:|---:|---:|
 | `dicionario` | 5 | 375 | 0.0 MB |
 | `docente` | 126 | 0 | — |
-| `escola` | 455 | 4.058.464 | 6,316.0 MB |
+| `escola` | 455 | 4.272.656 | 6,733.3 MB |
 | `matricula` | 96 | 0 | — |
 | `turma` | 76 | 39.096.570 | 12,891.1 MB |
 
@@ -1165,8 +1423,9 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
-| `dicionario` | 5 | 13.057 | 0.8 MB |
-| `microdados` | 63 | 108.132.056 | 41,959.6 MB |
+| `dicionario` | 5 | 13.496 | 0.9 MB |
+| `microdados` | 63 | 108.132.056 | 41,734.4 MB |
+| `participantes` | 13 | 9.143.716 | 504.5 MB |
 | `questionario_socioeconomico_1998` | 138 | 150.944 | 44.0 MB |
 | `questionario_socioeconomico_1999` | 130 | 308.959 | 103.7 MB |
 | `questionario_socioeconomico_2000` | 128 | 378.421 | 122.8 MB |
@@ -1193,6 +1452,9 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | `questionario_socioeconomico_2021` | 26 | 3.389.832 | 287.7 MB |
 | `questionario_socioeconomico_2022` | 26 | 3.476.105 | 295.1 MB |
 | `questionario_socioeconomico_2023` | 26 | 3.933.955 | 333.9 MB |
+| `questionario_socioeconomico_2024` | 24 | 4.332.944 | 343.0 MB |
+| `questionario_socioeconomico_2025` | 24 | 4.810.772 | 380.8 MB |
+| `resultados` | 66 | 9.143.716 | 3,901.5 MB |
 
 ### `br_inep_formacao_docente`
 
@@ -1251,12 +1513,12 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | `aluno_ef_5ano` | 243 | 47.145.686 | 14,241.4 MB |
 | `aluno_ef_9ano` | 267 | 54.557.089 | 17,404.8 MB |
 | `aluno_em_34ano` | 105 | 2.873.104 | 1,146.3 MB |
-| `brasil` | 17 | 856 | 0.1 MB |
+| `brasil` | 17 | 1.050 | 0.1 MB |
 | `brasil_taxa_alfabetizacao` | 5 | 63 | 0.0 MB |
 | `dicionario` | 5 | 6.560 | 0.4 MB |
-| `municipio` | 19 | 1.994.588 | 306.6 MB |
+| `municipio` | 19 | 2.440.752 | 368.0 MB |
 | `proficiencia` | 21 | 93.981.653 | 10,307.8 MB |
-| `uf` | 18 | 20.122 | 2.7 MB |
+| `uf` | 18 | 24.868 | 3.4 MB |
 | `uf_taxa_alfabetizacao` | 6 | 1.516 | 0.1 MB |
 
 ### `br_inep_sinopse_estatistica_educacao_basica`
@@ -1264,23 +1526,23 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
 | `dicionario` | 5 | 88 | 0.0 MB |
-| `docente_deficiencia` | 6 | 1.292.160 | 109.0 MB |
-| `docente_escolaridade` | 6 | 7.717.710 | 615.2 MB |
-| `docente_etapa_ensino` | 7 | 14.962.120 | 1,374.2 MB |
-| `docente_faixa_etaria_sexo` | 7 | 15.435.420 | 1,195.3 MB |
-| `docente_localizacao` | 7 | 17.768.470 | 1,234.9 MB |
-| `docente_regime_contrato` | 7 | 10.041.555 | 804.9 MB |
+| `docente_deficiencia` | 6 | 1.414.722 | 119.5 MB |
+| `docente_escolaridade` | 6 | 8.146.677 | 649.4 MB |
+| `docente_etapa_ensino` | 7 | 16.098.604 | 1,513.6 MB |
+| `docente_faixa_etaria_sexo` | 7 | 16.293.354 | 1,261.8 MB |
+| `docente_localizacao` | 7 | 18.771.250 | 1,304.6 MB |
+| `docente_regime_contrato` | 7 | 10.710.075 | 858.8 MB |
 | `educacao_especial_etapa_ensino` | 6 | 2.628.220 | 241.9 MB |
 | `educacao_especial_faixa_etaria` | 6 | 1.135.920 | 75.5 MB |
 | `educacao_especial_localizacao` | 7 | 1.514.560 | 104.4 MB |
 | `educacao_especial_sexo_raca_cor` | 7 | 2.227.320 | 159.7 MB |
 | `educacao_especial_tempo_ensino` | 7 | 1.514.560 | 107.2 MB |
 | `educacao_especial_tipo_deficiencia` | 6 | 2.294.060 | 165.3 MB |
-| `etapa_ensino_serie` | 7 | 9.154.380 | 887.8 MB |
-| `faixa_etaria` | 6 | 3.608.280 | 263.3 MB |
-| `localizacao` | 7 | 7.216.600 | 557.7 MB |
-| `sexo_raca_cor` | 7 | 10.624.500 | 850.7 MB |
-| `tempo_ensino` | 7 | 5.612.880 | 449.4 MB |
+| `etapa_ensino_serie` | 7 | 9.800.616 | 939.1 MB |
+| `faixa_etaria` | 6 | 3.808.836 | 274.3 MB |
+| `localizacao` | 7 | 7.617.712 | 579.0 MB |
+| `sexo_raca_cor` | 7 | 11.226.168 | 884.6 MB |
+| `tempo_ensino` | 7 | 5.924.856 | 464.7 MB |
 
 ## br_inmet
 
@@ -1289,7 +1551,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
 | `estacao` | 6 | 633 | 0.1 MB |
-| `microdados` | 22 | 92.878.296 | 12,927.5 MB |
+| `microdados` | 22 | 89.658.528 | 12,552.1 MB |
 
 ## br_inpe
 
@@ -1332,15 +1594,15 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
-| `classe` | 3 | 0 | — |
-| `cobertura_municipio_classe` | 5 | 0 | — |
-| `cobertura_uf_classe` | 4 | 0 | — |
+| `classe` | 21 | 34 | 0.0 MB |
+| `cobertura_municipio_classe` | 10 | 3.173.605 | 369.9 MB |
+| `cobertura_uf_classe` | 9 | 39.360 | 4.2 MB |
 | `transicao_municipio_de_para_anual` | 6 | 0 | — |
 | `transicao_municipio_de_para_decenal` | 6 | 0 | — |
 | `transicao_municipio_de_para_quinquenal` | 6 | 0 | — |
-| `transicao_uf_de_para_anual` | 5 | 0 | — |
-| `transicao_uf_de_para_decenal` | 5 | 0 | — |
-| `transicao_uf_de_para_quinquenal` | 5 | 0 | — |
+| `transicao_uf_de_para_anual` | 7 | 566.560 | 25.8 MB |
+| `transicao_uf_de_para_decenal` | 7 | 42.492 | 1.9 MB |
+| `transicao_uf_de_para_quinquenal` | 7 | 113.312 | 5.2 MB |
 
 ## br_mc
 
@@ -1365,12 +1627,12 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
-| `dicionario` | 5 | — | — |
-| `microdados_antigos` | 41 | — | — |
-| `microdados_antigos_ajustes` | 43 | — | — |
-| `microdados_movimentacao` | 25 | — | — |
-| `microdados_movimentacao_excluida` | 30 | — | — |
-| `microdados_movimentacao_fora_prazo` | 27 | — | — |
+| `dicionario` | 5 | 5.532 | 0.4 MB |
+| `microdados_antigos` | 41 | 0 | — |
+| `microdados_antigos_ajustes` | 43 | 0 | — |
+| `microdados_movimentacao` | 25 | 292.784.730 | 36,629.5 MB |
+| `microdados_movimentacao_excluida` | 30 | 643.166 | 105.0 MB |
+| `microdados_movimentacao_fora_prazo` | 27 | 8.903.531 | 1,249.1 MB |
 
 ### `br_me_clima_organizacional`
 
@@ -1401,11 +1663,11 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
-| `dicionario` | 5 | 1.709 | 0.1 MB |
-| `municipio_exportacao` | 9 | 22.735.986 | 1,318.4 MB |
-| `municipio_importacao` | 9 | 35.114.231 | 2,037.4 MB |
-| `ncm_exportacao` | 12 | 32.023.368 | 2,408.9 MB |
-| `ncm_importacao` | 14 | 46.862.119 | 4,242.4 MB |
+| `dicionario` | 5 | 1.712 | 0.1 MB |
+| `municipio_exportacao` | 9 | 22.839.274 | 1,324.3 MB |
+| `municipio_importacao` | 9 | 35.271.730 | 2,046.6 MB |
+| `ncm_exportacao` | 12 | 32.167.342 | 2,419.7 MB |
+| `ncm_importacao` | 14 | 47.079.174 | 4,262.1 MB |
 
 ### `br_me_estoque_divida_publica`
 
@@ -1518,24 +1780,58 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
 | `ata_registro_preco` | 26 | 402.482 | 227.3 MB |
-| `ata_registro_preco_item` | 35 | 2.203.178 | 1,142.5 MB |
-| `catalogo_material` | 15 | 344.727 | 111.8 MB |
-| `catalogo_servico` | 17 | 3.101 | 0.9 MB |
+| `ata_registro_preco_item` | 35 | 2.202.016 | 1,141.9 MB |
+| `catalogo_material` | 15 | 345.456 | 112.0 MB |
+| `catalogo_servico` | 17 | 3.000 | 0.9 MB |
 | `compra_sem_licitacao` | 24 | 5.235.862 | 1,781.4 MB |
 | `compra_sem_licitacao_item` | 40 | 4.827.874 | 2,657.5 MB |
-| `contratacao` | 53 | 962.473 | 843.9 MB |
-| `contratacao_item` | 48 | 7.583.489 | 4,110.7 MB |
-| `contratacao_item_resultado` | 43 | 6.060.390 | 1,885.5 MB |
-| `contrato` | 39 | 905.914 | 549.0 MB |
-| `contrato_item` | 36 | 2.398.268 | 1,114.3 MB |
+| `contratacao` | 53 | 984.067 | 861.6 MB |
+| `contratacao_item` | 48 | 8.097.068 | 4,387.5 MB |
+| `contratacao_item_resultado` | 43 | 6.419.960 | 1,998.6 MB |
+| `contrato` | 39 | 894.341 | 541.6 MB |
+| `contrato_item` | 36 | 2.357.033 | 1,095.0 MB |
 | `dicionario` | 5 | 82 | 0.0 MB |
-| `fornecedor` | 14 | 962.012 | 161.9 MB |
+| `fornecedor` | 14 | 961.499 | 161.8 MB |
 | `licitacao` | 26 | 940.703 | 482.8 MB |
 | `licitacao_item` | 27 | 4.738.615 | 1,919.1 MB |
 | `licitacao_item_pregao` | 22 | 24.794.084 | 8,803.8 MB |
 | `licitacao_pregao` | 23 | 1.065.272 | 462.5 MB |
-| `orgao` | 18 | 11.872 | 2.3 MB |
-| `unidade_administrativa` | 23 | 35.597 | 5.4 MB |
+| `orgao` | 18 | 12.079 | 2.4 MB |
+| `pregao_item_evento` | 9 | 16.281.712 | 2,221.7 MB |
+| `pregao_item_oferta` | 14 | 18.694.279 | 6,939.0 MB |
+| `unidade_administrativa` | 23 | 45.743 | 6.9 MB |
+
+### `br_mgi_pncp`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `ata_registro_preco` | 22 | 1.170.538 | 463.4 MB |
+| `contratacao` | 40 | 4.087.354 | 2,683.9 MB |
+| `contrato` | 46 | 4.847.028 | 2,657.7 MB |
+| `dicionario` | 5 | 224 | 0.0 MB |
+| `instrumento_cobranca` | 23 | 190.490 | 42.2 MB |
+
+## br_mj
+
+### `br_mj_sinesp`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `dicionario` | 5 | 92 | 0.0 MB |
+| `municipio_mes` | 12 | 8.806.170 | 862.1 MB |
+| `uf_mes` | 14 | 291.662 | 23.0 MB |
+
+### `br_mj_sisdepen`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `cobertura` | 21 | 513 | 0.1 MB |
+| `dicionario` | 5 | 20 | 0.0 MB |
+| `populacao_caracteristica` | 12 | 1.790.112 | 163.2 MB |
+| `populacao_prisional` | 13 | 1.037.700 | 95.4 MB |
+| `uf_semestre` | 13 | 513 | 0.0 MB |
+| `unidade_crosswalk` | 11 | 28.825 | 3.1 MB |
+| `unidade_prisional` | 20 | 201.775 | 51.9 MB |
 
 ## br_mma
 
@@ -1577,7 +1873,17 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
-| `cargos_funcoes` | 16 | — | — |
+| `cargos_funcoes` | 16 | 1.960.655 | 415.8 MB |
+
+## br_mps
+
+### `br_mps_beneficios`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `beneficio_concedido_municipio_mes` | 12 | 26.321.475 | 2,848.4 MB |
+| `beneficio_mantido_municipio_mes` | 12 | 54.741.513 | 6,574.5 MB |
+| `dicionario_especie` | 6 | 67 | 0.0 MB |
 
 ## br_ms
 
@@ -1591,20 +1897,20 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
-| `dados_complementares` | 94 | — | — |
-| `dicionario` | 5 | — | — |
-| `equipamento` | 12 | — | — |
-| `equipe` | 24 | — | — |
-| `estabelecimento` | 204 | — | — |
-| `estabelecimento_ensino` | 14 | — | — |
-| `estabelecimento_filantropico` | 14 | — | — |
-| `gestao_metas` | 15 | — | — |
-| `habilitacao` | 16 | — | — |
-| `incentivos` | 15 | — | — |
-| `leito` | 10 | — | — |
-| `profissional` | 23 | — | — |
-| `regra_contratual` | 15 | — | — |
-| `servico_especializado` | 15 | — | — |
+| `dados_complementares` | 94 | 2.756.255 | 1,767.4 MB |
+| `dicionario` | 5 | 1.743 | 0.1 MB |
+| `equipamento` | 12 | 167.921.543 | 11,667.6 MB |
+| `equipe` | 24 | 15.300.298 | 3,045.2 MB |
+| `estabelecimento` | 204 | 74.444.879 | 102,232.3 MB |
+| `estabelecimento_ensino` | 14 | 26.689 | 3.0 MB |
+| `estabelecimento_filantropico` | 14 | 166.751 | 17.3 MB |
+| `gestao_metas` | 15 | 162.167 | 18.2 MB |
+| `habilitacao` | 16 | 5.026.629 | 592.8 MB |
+| `incentivos` | 15 | 1.372.998 | 151.2 MB |
+| `leito` | 10 | 12.345.074 | 809.4 MB |
+| `profissional` | 23 | 954.363.876 | 166,394.2 MB |
+| `regra_contratual` | 15 | 1.544.420 | 177.1 MB |
+| `servico_especializado` | 15 | 159.913.872 | 14,539.7 MB |
 
 ### `br_ms_imunizacoes`
 
@@ -1631,27 +1937,27 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
 | `dicionario` | 5 | 5.916 | 0.7 MB |
-| `producao_ambulatorial` | 59 | 6.821.838.281 | 2,226,988.7 MB |
-| `psicossocial` | 41 | 128.128.961 | 25,890.2 MB |
+| `producao_ambulatorial` | 59 | 6.972.935.287 | 2,278,179.1 MB |
+| `psicossocial` | 41 | 131.218.744 | 26,515.3 MB |
 
 ### `br_ms_sih`
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
-| `aihs_reduzidas` | 109 | 212.809.987 | 123,633.7 MB |
+| `aihs_reduzidas` | 109 | 215.253.288 | 125,164.0 MB |
 | `dicionario` | 5 | 34.416 | 3.7 MB |
-| `servicos_profissionais` | 37 | 2.584.892.802 | 784,670.9 MB |
+| `servicos_profissionais` | 37 | 2.620.550.207 | 795,620.9 MB |
 
 ### `br_ms_sim`
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
 | `dicionario` | 5 | 15 | 0.0 MB |
-| `microdados` | 92 | 34.277.407 | 9,120.1 MB |
-| `municipio` | 4 | 0 | — |
-| `municipio_causa` | 5 | 0 | — |
-| `municipio_causa_idade` | 6 | 0 | — |
-| `municipio_causa_idade_sexo_raca` | 8 | 0 | — |
+| `microdados` | 94 | 36.723.995 | 10,391.9 MB |
+| `municipio` | 4 | 172.248 | 4.8 MB |
+| `municipio_causa` | 5 | 11.441.257 | 380.2 MB |
+| `municipio_causa_idade` | 6 | 27.465.049 | 1,120.1 MB |
+| `municipio_causa_idade_sexo_raca` | 8 | 31.442.175 | 1,802.4 MB |
 
 ### `br_ms_sinan`
 
@@ -1660,14 +1966,14 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | `dicionario` | 5 | 818 | 0.1 MB |
 | `microdados_dengue` | 152 | 33.462.203 | 7,418.1 MB |
 | `microdados_influenza_srag` | 205 | 3.724.213 | 1,166.7 MB |
-| `microdados_violencia` | 116 | 0 | — |
+| `microdados_violencia` | 116 | 5.055.796 | 1,973.6 MB |
 
 ### `br_ms_sinasc`
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
 | `dicionario` | 5 | 414 | 0.0 MB |
-| `microdados` | 66 | 89.499.344 | 18,127.5 MB |
+| `microdados` | 67 | 93.347.772 | 19,529.2 MB |
 
 ### `br_ms_sisvan`
 
@@ -1702,6 +2008,16 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 |---|---:|---:|---:|
 | `microdados` | 24 | 166.292 | 37.2 MB |
 
+## br_prf
+
+### `br_prf_acidentes`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `ocorrencia` | 31 | 2.243.625 | 578.5 MB |
+| `pessoa` | 38 | 5.156.169 | 1,584.5 MB |
+| `pessoa_causa_tipo` | 38 | 4.479.488 | 1,599.4 MB |
+
 ## br_rf
 
 ### `br_rf_arrecadacao`
@@ -1719,27 +2035,27 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
 | `dicionario` | 5 | 30 | 0.0 MB |
-| `imoveis_rurais` | 14 | 290.479.292 | 34,800.6 MB |
+| `imoveis_rurais` | 14 | 321.741.326 | 38,582.8 MB |
 
 ### `br_rf_cno`
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
-| `areas` | 8 | 1.130.996.638 | 99,223.2 MB |
-| `cnaes` | 4 | 974.024.862 | 36,178.1 MB |
+| `areas` | 8 | 1.153.722.221 | 101,145.0 MB |
+| `cnaes` | 4 | 993.799.227 | 36,913.6 MB |
 | `dicionario` | 5 | 40 | 0.0 MB |
-| `microdados` | 25 | 921.979.761 | 194,668.4 MB |
-| `vinculos` | 7 | 128.659.371 | 6,689.7 MB |
+| `microdados` | 25 | 940.112.192 | 198,368.4 MB |
+| `vinculos` | 7 | 130.828.503 | 6,806.0 MB |
 
 ### `br_rf_cnpj`
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
-| `dicionario` | 5 | 3.371 | 0.3 MB |
-| `empresas` | 9 | 3.202.662.048 | 249,731.1 MB |
-| `estabelecimentos` | 34 | 3.312.981.777 | 678,116.4 MB |
-| `simples` | 7 | 49.872.124 | 2,229.5 MB |
-| `socios` | 13 | 1.338.220.131 | 109,408.7 MB |
+| `dicionario` | 5 | 590 | 0.0 MB |
+| `empresas` | 9 | 3.343.257.137 | 260,962.8 MB |
+| `estabelecimentos` | 34 | 3.460.157.303 | 708,792.9 MB |
+| `simples` | 7 | 50.806.102 | 2,281.5 MB |
+| `socios` | 13 | 1.395.057.184 | 114,163.7 MB |
 
 ## br_rj
 
@@ -1747,13 +2063,13 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
-| `armas_apreendidas_mensal` | 42 | 32.339 | 8.0 MB |
+| `armas_apreendidas_mensal` | 42 | 32.613 | 8.0 MB |
 | `armas_fogo_apreendidas_mensal` | 7 | 6.206 | 0.3 MB |
 | `evolucao_mensal_cisp` | 61 | 37.999 | 17.5 MB |
-| `evolucao_mensal_municipio` | 58 | 13.892 | 6.4 MB |
-| `evolucao_mensal_uf` | 56 | 427 | 0.2 MB |
+| `evolucao_mensal_municipio` | 58 | 14.076 | 6.5 MB |
+| `evolucao_mensal_uf` | 56 | 429 | 0.2 MB |
 | `evolucao_mensal_upp` | 38 | 7.980 | 2.3 MB |
-| `evolucao_policial_morto_servico_mensal` | 5 | 38.136 | 1.3 MB |
+| `evolucao_policial_morto_servico_mensal` | 5 | 38.410 | 1.3 MB |
 | `feminicidio_mensal_cisp` | 9 | 17.018 | 1.2 MB |
 | `relacao_cisp_aisp_risp` | 6 | 147 | 0.0 MB |
 | `taxa_evolucao_anual_municipio` | 56 | 644 | 0.1 MB |
@@ -1781,7 +2097,8 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
-| `reconhecimentos_vigentes` | 8 | 2.444 | 0.2 MB |
+| `reconhecimentos_realizados` | 14 | 47.366 | 5.9 MB |
+| `reconhecimentos_vigentes` | 8 | 33.638 | 3.1 MB |
 
 ## br_seeg
 
@@ -1807,68 +2124,68 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
 | `bloco` | 5 | 6 | 0.0 MB |
-| `comissao` | 9 | 219 | 0.0 MB |
-| `discurso` | 16 | 101.745 | 75.8 MB |
-| `lideranca` | 16 | 287 | 0.1 MB |
+| `comissao` | 9 | 214 | 0.0 MB |
+| `discurso` | 16 | 102.040 | 76.1 MB |
+| `lideranca` | 16 | 292 | 0.1 MB |
 | `mesa` | 9 | 11 | 0.0 MB |
 | `partido` | 5 | 108 | 0.0 MB |
-| `processo` | 24 | 162.743 | 76.8 MB |
-| `relatoria` | 18 | 3.540 | 0.5 MB |
+| `processo` | 24 | 163.189 | 77.3 MB |
+| `relatoria` | 18 | 3.626 | 0.5 MB |
 | `senador` | 12 | 1.567 | 0.2 MB |
-| `senador_cargo` | 7 | 2.461 | 0.1 MB |
-| `senador_comissao` | 7 | 21.809 | 1.0 MB |
-| `senador_filiacao` | 5 | 2.259 | 0.0 MB |
-| `senador_mandato` | 10 | 1.778 | 0.1 MB |
-| `votacao` | 27 | 3.649 | 2.0 MB |
-| `votacao_comissao` | 19 | 1.742 | 0.3 MB |
-| `votacao_comissao_parlamentar` | 8 | 22.395 | 1.0 MB |
-| `votacao_orientacao_bancada` | 10 | 6.753 | 0.4 MB |
-| `votacao_parlamentar` | 8 | 288.936 | 14.0 MB |
+| `senador_cargo` | 7 | 2.464 | 0.1 MB |
+| `senador_comissao` | 7 | 21.838 | 1.0 MB |
+| `senador_filiacao` | 5 | 2.267 | 0.0 MB |
+| `senador_mandato` | 10 | 1.781 | 0.1 MB |
+| `votacao` | 27 | 3.656 | 2.0 MB |
+| `votacao_comissao` | 19 | 1.745 | 0.3 MB |
+| `votacao_comissao_parlamentar` | 8 | 22.428 | 1.0 MB |
+| `votacao_orientacao_bancada` | 10 | 6.816 | 0.4 MB |
+| `votacao_parlamentar` | 8 | 289.503 | 14.0 MB |
 
 ### `br_senado_dados_abertos_administrativos`
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
-| `ata_acionamento` | 5 | 2.861 | 0.6 MB |
-| `contratacao` | 23 | 12.811 | 6.9 MB |
-| `contratacao_documento_fiscal` | 7 | 14.427 | 0.8 MB |
-| `contratacao_garantia` | 7 | 2.464 | 0.2 MB |
-| `contratacao_item` | 8 | 60.749 | 7.7 MB |
-| `contratacao_orgao_gestor` | 6 | 7.288 | 0.7 MB |
-| `contratacao_pagamento` | 9 | 10.235 | 2.9 MB |
+| `ata_acionamento` | 5 | 2.956 | 0.6 MB |
+| `contratacao` | 23 | 13.103 | 7.0 MB |
+| `contratacao_documento_fiscal` | 7 | 14.459 | 0.8 MB |
+| `contratacao_garantia` | 7 | 2.501 | 0.2 MB |
+| `contratacao_item` | 8 | 62.006 | 7.8 MB |
+| `contratacao_orgao_gestor` | 6 | 7.500 | 0.7 MB |
+| `contratacao_pagamento` | 9 | 10.248 | 2.9 MB |
 | `contratacao_pagamento_empenho` | 9 | 12.685 | 1.4 MB |
-| `contrato_aditivo` | 8 | 7.436 | 0.4 MB |
-| `despesa_ceaps` | 12 | 35.596 | 8.4 MB |
+| `contrato_aditivo` | 8 | 7.550 | 0.4 MB |
+| `despesa_ceaps` | 12 | 39.783 | 9.3 MB |
 | `dicionario` | 5 | 205 | 0.0 MB |
 | `diretor_coordenador` | 16 | 234 | 0.1 MB |
-| `empresa` | 4 | 2.918 | 0.2 MB |
-| `estagiario` | 5 | 469 | 0.0 MB |
-| `licitacao` | 10 | 2.746 | 0.9 MB |
-| `licitacao_detalhamento` | 7 | 7.503 | 1.6 MB |
-| `menor_aprendiz` | 7 | 80 | 0.0 MB |
-| `pensionista` | 14 | 2.062 | 0.4 MB |
-| `previsao_aposentadoria` | 6 | 1.851 | 0.2 MB |
+| `empresa` | 4 | 2.954 | 0.2 MB |
+| `estagiario` | 5 | 486 | 0.0 MB |
+| `licitacao` | 10 | 2.772 | 0.9 MB |
+| `licitacao_detalhamento` | 7 | 7.716 | 1.6 MB |
+| `menor_aprendiz` | 7 | 87 | 0.0 MB |
+| `pensionista` | 14 | 2.069 | 0.4 MB |
+| `previsao_aposentadoria` | 6 | 1.853 | 0.2 MB |
 | `quadro_pessoal` | 30 | 195 | 0.0 MB |
 | `senador` | 11 | 681 | 0.0 MB |
 | `senador_aposentado_pensionista` | 8 | 188 | 0.0 MB |
-| `senador_auxilio_moradia` | 4 | 86 | 0.0 MB |
-| `senador_escritorio_apoio` | 6 | 83 | 0.0 MB |
+| `senador_auxilio_moradia` | 4 | 85 | 0.0 MB |
+| `senador_escritorio_apoio` | 6 | 81 | 0.0 MB |
 | `senador_gabinete` | 6 | 81 | 0.0 MB |
-| `servidor` | 18 | 22.950 | 4.4 MB |
-| `servidor_aposentado` | 8 | 3.627 | 0.4 MB |
-| `servidor_ativo` | 14 | 6.667 | 2.5 MB |
-| `servidor_cedido` | 10 | 248 | 0.0 MB |
-| `servidor_exonerado` | 6 | 4.753 | 0.3 MB |
-| `servidor_hora_extra` | 7 | 12.139 | 0.9 MB |
-| `servidor_hora_extra_dia` | 8 | 131.144 | 12.0 MB |
-| `servidor_remuneracao` | 20 | 253.849 | 44.1 MB |
-| `suprido_ato_concessao` | 21 | 333 | 0.1 MB |
-| `suprido_empenho` | 9 | 688 | 0.1 MB |
+| `servidor` | 18 | 23.036 | 3.8 MB |
+| `servidor_aposentado` | 8 | 3.606 | 0.4 MB |
+| `servidor_ativo` | 14 | 6.630 | 2.4 MB |
+| `servidor_cedido` | 10 | 245 | 0.0 MB |
+| `servidor_exonerado` | 6 | 4.932 | 0.4 MB |
+| `servidor_hora_extra` | 7 | 13.713 | 1.0 MB |
+| `servidor_hora_extra_dia` | 8 | 148.579 | 13.7 MB |
+| `servidor_remuneracao` | 20 | 274.716 | 47.7 MB |
+| `suprido_ato_concessao` | 21 | 395 | 0.1 MB |
+| `suprido_empenho` | 9 | 716 | 0.1 MB |
 | `suprido_movimentacao` | 12 | 3.227 | 0.5 MB |
 | `suprido_movimentacao_subtipo` | 7 | 4.679 | 0.4 MB |
-| `suprido_transacao` | 12 | 2.628 | 0.4 MB |
-| `suprido_transacao_objeto` | 10 | 2.975 | 0.4 MB |
-| `terceirizado` | 10 | 3.170 | 0.5 MB |
+| `suprido_transacao` | 12 | 3.285 | 0.5 MB |
+| `suprido_transacao_objeto` | 10 | 3.657 | 0.5 MB |
+| `terceirizado` | 10 | 3.189 | 0.5 MB |
 
 ## br_senatran
 
@@ -1876,8 +2193,14 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
-| `municipio_tipo` | 6 | 33.013.260 | 1,540.1 MB |
-| `uf_tipo` | 5 | 159.327 | 6.1 MB |
+| `municipio_ano_fabricacao_modelo` | 7 | 66.675.825 | 3,156.2 MB |
+| `municipio_cep` | 6 | 5.579.015 | 231.8 MB |
+| `municipio_cor` | 6 | 12.169.780 | 523.5 MB |
+| `municipio_potencia` | 6 | 135.715.512 | 5,385.6 MB |
+| `municipio_restricao` | 6 | 5.495.427 | 310.1 MB |
+| `municipio_tipo` | 6 | 33.247.242 | 1,551.1 MB |
+| `municipio_tipo_especie_eixos` | 8 | 32.339.933 | 1,877.0 MB |
+| `uf_tipo` | 5 | 160.461 | 6.1 MB |
 
 ## br_sfb
 
@@ -1981,6 +2304,16 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | `decisoes` | 17 | 2.723.552 | 1,478.3 MB |
 | `dicionario` | 5 | 47 | 0.0 MB |
 
+## br_stn
+
+### `br_stn_capag`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `estados` | 12 | 216 | 0.0 MB |
+| `municipios` | 23 | 83.284 | 8.5 MB |
+| `municipios_base_calculo` | 9 | 2.968.462 | 322.3 MB |
+
 ## br_tpe
 
 ### `br_tpe_classificacao_saeb`  🔒 *sem acesso*
@@ -2008,28 +2341,31 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
-| `bens_candidato` | 10 | 5.107.559 | 683.9 MB |
-| `candidatos` | 28 | 3.375.603 | 941.6 MB |
-| `despesas_candidato` | 45 | 32.473.688 | 13,373.7 MB |
-| `detalhes_votacao_municipio` | 25 | 337.080 | 67.5 MB |
-| `detalhes_votacao_municipio_zona` | 26 | 375.714 | 76.8 MB |
-| `detalhes_votacao_secao` | 24 | 23.951.190 | 4,440.0 MB |
-| `dicionario` | 5 | 92 | 0.0 MB |
-| `local_secao` | 17 | 0 | — |
-| `partidos` | 21 | 1.189.582 | 222.4 MB |
-| `perfil_eleitorado_local_votacao` | 23 | 5.967.690 | 1,074.8 MB |
-| `perfil_eleitorado_municipio_zona` | 13 | 40.861.377 | 2,867.5 MB |
-| `perfil_eleitorado_secao` | 15 | 588.482.099 | 48,573.3 MB |
-| `receitas_candidato` | 55 | 15.349.941 | 5,289.3 MB |
+| `bens_candidato` | 10 | 5.108.206 | 684.0 MB |
+| `candidatos` | 28 | 3.375.740 | 941.7 MB |
+| `despesas_candidato` | 45 | 33.441.662 | 13,741.7 MB |
+| `detalhes_votacao_municipio` | 25 | 371.348 | 74.4 MB |
+| `detalhes_votacao_municipio_zona` | 26 | 413.236 | 84.4 MB |
+| `detalhes_votacao_secao` | 24 | 26.981.013 | 5,004.6 MB |
+| `dicionario` | 5 | 96 | 0.0 MB |
+| `local_secao` | 17 | 3.521.777 | 532.5 MB |
+| `partidos` | 21 | 1.189.547 | 222.4 MB |
+| `perfil_eleitorado_local_votacao` | 23 | 7.002.048 | 1,252.5 MB |
+| `perfil_eleitorado_municipio_zona` | 13 | 41.768.920 | 2,928.8 MB |
+| `perfil_eleitorado_secao` | 15 | 666.381.663 | 54,942.1 MB |
+| `pesquisa_eleitoral` | 25 | 55.801 | 173.3 MB |
+| `pesquisa_eleitoral_contratante` | 9 | 56.518 | 6.2 MB |
+| `pesquisa_eleitoral_pagante` | 7 | 46.490 | 4.4 MB |
+| `receitas_candidato` | 55 | 15.565.221 | 5,375.5 MB |
 | `receitas_comite` | 36 | 341.684 | 77.1 MB |
 | `receitas_orgao_partidario` | 50 | 250.117 | 86.6 MB |
-| `resultados_candidato` | 17 | 3.122.699 | 485.3 MB |
-| `resultados_candidato_municipio` | 16 | 31.743.659 | 4,485.7 MB |
-| `resultados_candidato_municipio_zona` | 17 | 40.057.070 | 5,811.2 MB |
-| `resultados_candidato_secao` | 17 | 519.082.233 | 70,032.4 MB |
-| `resultados_partido_municipio` | 13 | 3.692.204 | 386.4 MB |
-| `resultados_partido_municipio_zona` | 14 | 4.227.520 | 459.4 MB |
-| `resultados_partido_secao` | 15 | 211.443.419 | 23,680.9 MB |
+| `resultados_candidato` | 17 | 3.141.577 | 488.3 MB |
+| `resultados_candidato_municipio` | 16 | 37.719.682 | 5,346.7 MB |
+| `resultados_candidato_municipio_zona` | 17 | 46.805.519 | 6,812.4 MB |
+| `resultados_candidato_secao` | 17 | 577.889.436 | 78,272.1 MB |
+| `resultados_partido_municipio` | 13 | 4.129.171 | 432.5 MB |
+| `resultados_partido_municipio_zona` | 14 | 4.708.001 | 512.0 MB |
+| `resultados_partido_secao` | 15 | 235.764.518 | 26,449.4 MB |
 | `vagas` | 9 | 102.405 | 7.1 MB |
 
 ### `br_tse_filiacao_partidaria`
@@ -2039,6 +2375,147 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | `microdados` | 22 | 17.534.818 | 2,286.1 MB |
 | `microdados_antigos` | 16 | 24.666.625 | 2,737.2 MB |
 
+## br_ufmg
+
+### `br_ufmg_censo_demografico_1872`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `dicionario` | 5 | 1.779 | 0.1 MB |
+| `domicilio_corrigido_municipio` | 6 | 636 | 0.0 MB |
+| `domicilio_corrigido_paroquia` | 7 | 1.440 | 0.1 MB |
+| `domicilio_corrigido_provincia` | 5 | 21 | 0.0 MB |
+| `domicilio_original_municipio` | 6 | 636 | 0.0 MB |
+| `domicilio_original_paroquia` | 7 | 1.440 | 0.1 MB |
+| `domicilio_original_provincia` | 5 | 21 | 0.0 MB |
+| `estrangeiro_nacionalidade_corrigido_municipio` | 19 | 19.080 | 2.6 MB |
+| `estrangeiro_nacionalidade_corrigido_paroquia` | 20 | 43.200 | 6.1 MB |
+| `estrangeiro_nacionalidade_corrigido_provincia` | 18 | 630 | 0.1 MB |
+| `estrangeiro_nacionalidade_original_municipio` | 17 | 19.716 | 2.3 MB |
+| `estrangeiro_nacionalidade_original_paroquia` | 18 | 44.640 | 5.7 MB |
+| `estrangeiro_nacionalidade_original_provincia` | 16 | 651 | 0.1 MB |
+| `homem_origem_brasileira_corrigido_municipio` | 24 | 15.264 | 2.6 MB |
+| `homem_origem_brasileira_corrigido_paroquia` | 25 | 34.560 | 6.2 MB |
+| `homem_origem_brasileira_corrigido_provincia` | 23 | 504 | 0.1 MB |
+| `homem_origem_brasileira_original_municipio` | 22 | 16.536 | 2.6 MB |
+| `homem_origem_brasileira_original_paroquia` | 23 | 37.440 | 6.2 MB |
+| `homem_origem_brasileira_original_provincia` | 21 | 546 | 0.1 MB |
+| `mulher_origem_brasileira_corrigido_municipio` | 24 | 15.264 | 2.6 MB |
+| `mulher_origem_brasileira_corrigido_paroquia` | 25 | 34.560 | 6.2 MB |
+| `mulher_origem_brasileira_corrigido_provincia` | 23 | 504 | 0.1 MB |
+| `mulher_origem_brasileira_original_municipio` | 22 | 16.536 | 2.6 MB |
+| `mulher_origem_brasileira_original_paroquia` | 23 | 37.440 | 6.2 MB |
+| `mulher_origem_brasileira_original_provincia` | 21 | 546 | 0.1 MB |
+| `municipio` | 4 | 642 | 0.0 MB |
+| `paroquia` | 5 | 1.473 | 0.1 MB |
+| `populacao_ausente_idade_corrigido_municipio` | 17 | 19.716 | 2.3 MB |
+| `populacao_ausente_idade_corrigido_paroquia` | 18 | 44.640 | 5.7 MB |
+| `populacao_ausente_idade_corrigido_provincia` | 16 | 651 | 0.1 MB |
+| `populacao_ausente_idade_original_municipio` | 17 | 21.624 | 2.6 MB |
+| `populacao_ausente_idade_original_paroquia` | 18 | 48.960 | 6.2 MB |
+| `populacao_ausente_idade_original_provincia` | 16 | 714 | 0.1 MB |
+| `populacao_geral_corrigido_municipio` | 11 | 15.264 | 1.1 MB |
+| `populacao_geral_corrigido_paroquia` | 12 | 34.560 | 2.8 MB |
+| `populacao_geral_corrigido_provincia` | 10 | 504 | 0.0 MB |
+| `populacao_geral_original_municipio` | 11 | 15.264 | 1.1 MB |
+| `populacao_geral_original_paroquia` | 12 | 34.560 | 2.8 MB |
+| `populacao_geral_original_provincia` | 10 | 504 | 0.0 MB |
+| `populacao_presente_idade_corrigido_municipio` | 17 | 19.716 | 2.3 MB |
+| `populacao_presente_idade_corrigido_paroquia` | 18 | 44.640 | 5.7 MB |
+| `populacao_presente_idade_corrigido_provincia` | 16 | 651 | 0.1 MB |
+| `populacao_presente_idade_original_municipio` | 17 | 21.624 | 2.6 MB |
+| `populacao_presente_idade_original_paroquia` | 18 | 48.960 | 6.2 MB |
+| `populacao_presente_idade_original_provincia` | 16 | 714 | 0.1 MB |
+| `populacao_total_idade_corrigido_municipio` | 17 | 19.716 | 2.3 MB |
+| `populacao_total_idade_corrigido_paroquia` | 18 | 44.640 | 5.7 MB |
+| `populacao_total_idade_corrigido_provincia` | 16 | 651 | 0.1 MB |
+| `profissao_corrigido_municipio` | 23 | 24.804 | 4.1 MB |
+| `profissao_corrigido_paroquia` | 24 | 56.160 | 9.7 MB |
+| `profissao_corrigido_provincia` | 22 | 819 | 0.1 MB |
+| `profissao_original_municipio` | 19 | 26.076 | 3.5 MB |
+| `profissao_original_paroquia` | 20 | 59.040 | 8.4 MB |
+| `profissao_original_provincia` | 18 | 861 | 0.1 MB |
+| `provincia` | 3 | 21 | 0.0 MB |
+| `resumo_geral_corrigido_municipio` | 11 | 90.948 | 6.7 MB |
+| `resumo_geral_corrigido_paroquia` | 12 | 205.920 | 16.8 MB |
+| `resumo_geral_corrigido_provincia` | 10 | 3.003 | 0.2 MB |
+
+## ca_ourresearch
+
+### `ca_ourresearch_openalex`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `author` | 11 | 132.148.629 | 13,403.2 MB |
+| `author_affiliation` | 3 | 310.158.850 | 9,803.5 MB |
+| `author_alternative_name` | 2 | 204.825.922 | 5,950.4 MB |
+| `author_counts_by_year` | 5 | 332.100.840 | 14,252.2 MB |
+| `author_last_known_institution` | 2 | 71.240.121 | 1,710.3 MB |
+| `author_topic` | 4 | 488.465.696 | 16,262.6 MB |
+| `award` | 20 | 17.139.262 | 7,435.0 MB |
+| `award_institution` | 2 | 1.446.558 | 34.7 MB |
+| `award_investigator` | 9 | 6.975.647 | 529.0 MB |
+| `award_topic` | 3 | 1.193.162 | 32.9 MB |
+| `dicionario` | 5 | 27 | 0.0 MB |
+| `domain` | 7 | 4 | 0.0 MB |
+| `field` | 8 | 26 | 0.0 MB |
+| `funder` | 16 | 45.661 | 7.5 MB |
+| `institution` | 21 | 136.136 | 27.2 MB |
+| `institution_association` | 3 | 69.021 | 2.2 MB |
+| `keyword` | 6 | 65.004 | 4.2 MB |
+| `publisher` | 15 | 10.707 | 1.4 MB |
+| `source` | 26 | 256.981 | 43.1 MB |
+| `source_issn` | 2 | 254.981 | 5.8 MB |
+| `subfield` | 9 | 252 | 0.0 MB |
+| `topic` | 12 | 4.516 | 3.0 MB |
+| `work` | 39 | 476.196.327 | 127,322.3 MB |
+| `work_abstract` | 3 | 267.522.210 | 236,428.9 MB |
+| `work_authorship` | 10 | 1.322.384.943 | 115,518.6 MB |
+| `work_authorship_affiliation` | 6 | 915.046.904 | 105,388.6 MB |
+| `work_authorship_country` | 4 | 666.827.053 | 17,866.5 MB |
+| `work_authorship_institution` | 4 | 797.481.560 | 27,650.1 MB |
+| `work_award` | 5 | 59.890.553 | 3,430.2 MB |
+| `work_counts_by_year` | 4 | 468.042.939 | 16,491.5 MB |
+| `work_funder` | 3 | 67.243.105 | 2,178.5 MB |
+| `work_indexed_in` | 3 | 380.053.947 | 11,043.5 MB |
+| `work_keyword` | 4 | 2.939.010.795 | 119,498.0 MB |
+| `work_location` | 17 | 643.676.417 | 113,061.8 MB |
+| `work_mesh` | 7 | 404.955.420 | 22,351.8 MB |
+| `work_reference` | 3 | 3.136.444.178 | 101,446.0 MB |
+| `work_sdg` | 4 | 184.524.605 | 5,649.2 MB |
+| `work_topic` | 5 | 1.001.399.607 | 37,814.3 MB |
+
+## cl_chilecompra
+
+### `cl_chilecompra_mercado_publico`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `dicionario` | 5 | 164 | 0.0 MB |
+| `licitacion_item` | 100 | 20.551.136 | 23,399.1 MB |
+| `licitacion_oferta` | 21 | 96.611.435 | 27,751.4 MB |
+| `orden_compra_item` | 84 | 105.389.728 | 147,720.7 MB |
+
+## cl_ine
+
+### `cl_ine_censo`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `dicionario` | 5 | 1.554 | 0.1 MB |
+| `hogar` | 19 | 6.622.597 | 472.1 MB |
+| `manzana_entidad` | 216 | 244.756 | 832.6 MB |
+| `persona` | 64 | 18.480.432 | 3,466.4 MB |
+| `vivienda` | 26 | 7.664.466 | 767.0 MB |
+| `zona_localidad` | 212 | 14.647 | 201.2 MB |
+
+### `cl_ine_ene`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `dicionario` | 5 | 1.781 | 0.1 MB |
+| `microdato` | 271 | 20.130.660 | 5,266.5 MB |
+
 ## cl_res
 
 ### `cl_res_empresas`
@@ -2046,7 +2523,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
 | `dicionario` | 5 | 8 | 0.0 MB |
-| `sociedad` | 15 | 1.609.374 | 225.7 MB |
+| `sociedad` | 15 | 1.628.434 | 228.3 MB |
 
 ## dataset_new
 
@@ -2068,6 +2545,25 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | `especifico_transgenero` | 6 | 0 | — |
 | `violencia_abuso` | 6 | 0 | — |
 
+## fr_colibre
+
+### `fr_colibre_decp`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `marche` | 45 | 1.826.481 | 1,110.1 MB |
+| `modification` | 12 | 2.638.764 | 257.7 MB |
+| `titulaire` | 16 | 3.183.173 | 559.4 MB |
+
+## fr_inpi
+
+### `fr_inpi_ratios_financiers`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `dicionario` | 5 | 3 | 0.0 MB |
+| `ratios_financiers` | 24 | 6.813.145 | 1,091.3 MB |
+
 ## fr_insee
 
 ### `fr_insee_sirene`
@@ -2087,13 +2583,13 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
 | `dicionario` | 5 | 748 | 0.1 MB |
-| `mensuelle` | 159 | 5.300.726 | 1,806.8 MB |
-| `normale_climatologique` | 12 | 402.831 | 49.5 MB |
-| `poste` | 7 | 14.751 | 1.3 MB |
-| `quotidienne` | 138 | 136.888.916 | 12,714.8 MB |
-| `station_climatologique` | 8 | 1.576 | 0.1 MB |
+| `mensuelle` | 159 | 5.305.251 | 1,809.7 MB |
+| `normale_climatologique` | 12 | 402.259 | 49.4 MB |
+| `poste` | 7 | 14.750 | 1.3 MB |
+| `quotidienne` | 138 | 136.985.906 | 12,734.7 MB |
+| `station_climatologique` | 8 | 1.574 | 0.1 MB |
 | `station_synop` | 10 | 190 | 0.0 MB |
-| `synop` | 64 | 5.382.102 | 1,058.8 MB |
+| `synop` | 64 | 5.388.058 | 1,060.1 MB |
 
 ## gb_eric
 
@@ -2124,14 +2620,24 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | `dictionary` | 5 | 32 | 0.0 MB |
 | `general_elections` | 44 | 91.669 | 18.7 MB |
 
+## jp_yale
+
+### `jp_yale_jmed`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `candidate` | 32 | 223.561 | 59.2 MB |
+| `dicionario` | 5 | 10 | 0.0 MB |
+| `municipal_history` | 8 | 2.053 | 0.1 MB |
+
 ## logs
 
 ### `logs`
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
-| `cloudaudit_googleapis_com_activity` | 18 | 104.904 | 446.0 MB |
-| `cloudaudit_googleapis_com_data_access` | 18 | 70.090.792 | 63,147.7 MB |
+| `cloudaudit_googleapis_com_activity` | 18 | 113.284 | 478.4 MB |
+| `cloudaudit_googleapis_com_data_access` | 18 | 76.606.427 | 70,813.0 MB |
 
 ## mundo_bm
 
@@ -2190,13 +2696,13 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
-| `estatal_delitos` | 8 | 25.536 | 3.0 MB |
+| `estatal_delitos` | 8 | 29.184 | 3.4 MB |
 | `estatal_delitos_2015_2025` | 8 | 413.952 | 45.9 MB |
-| `estatal_victimas` | 10 | 459.648 | 65.0 MB |
+| `estatal_victimas` | 10 | 525.312 | 74.3 MB |
 | `estatal_victimas_2015_2025` | 10 | 971.520 | 132.1 MB |
-| `municipio_delitos` | 9 | 2.002.980 | 246.4 MB |
+| `municipio_delitos` | 9 | 2.289.120 | 281.6 MB |
 | `municipio_delitos_2015_2025` | 9 | 30.755.928 | 3,613.1 MB |
-| `municipio_victimas` | 11 | 1.279.222 | 189.0 MB |
+| `municipio_victimas` | 11 | 1.540.432 | 227.5 MB |
 
 ## nl_ug
 
@@ -2212,8 +2718,8 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
-| `test_event_pipeline` | 1 | 3 | 0.0 MB |
-| `test_event_pipeline_partitioned` | 3 | 1 | 0.0 MB |
+| `test_event_pipeline` | 1 | 12 | 0.0 MB |
+| `test_event_pipeline_partitioned` | 3 | 2 | 0.0 MB |
 
 ## us_anes
 
@@ -2254,14 +2760,41 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | `roster` | 6 | 687.357 | 27.5 MB |
 | `who` | 6 | 6.221.596 | 224.7 MB |
 
+### `us_bls_cex`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `annual` | 10 | 2.182.685 | 134.0 MB |
+| `diary_expenditure` | 20 | 14.301.083 | 1,086.8 MB |
+| `diary_household` | 687 | 383.551 | 589.4 MB |
+| `diary_income` | 9 | 5.978.697 | 307.4 MB |
+| `diary_member` | 227 | 948.828 | 350.0 MB |
+| `dicionario` | 5 | 11.161 | 0.8 MB |
+| `interview_expenditure` | 17 | 61.551.940 | 5,160.0 MB |
+| `interview_household` | 1269 | 745.133 | 2,774.1 MB |
+| `interview_income` | 12 | 40.951.596 | 2,789.1 MB |
+| `interview_member` | 257 | 1.857.085 | 733.7 MB |
+| `series` | 16 | 183.935 | 51.6 MB |
+| `ucc` | 10 | 96.214 | 8.8 MB |
+
 ### `us_bls_cpi`
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
 | `annual` | 8 | 229.016 | 13.3 MB |
 | `dicionario` | 5 | 1.386 | 0.1 MB |
-| `monthly` | 10 | 2.644.507 | 191.6 MB |
+| `monthly` | 10 | 2.656.201 | 192.5 MB |
 | `semiannual` | 9 | 392.891 | 26.0 MB |
+
+### `us_bls_employment`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `ces_national` | 12 | 8.381.987 | 640.0 MB |
+| `ces_state_metro` | 16 | 9.917.395 | 1,056.1 MB |
+| `dicionario` | 5 | 10.231 | 0.6 MB |
+| `jolts` | 14 | 627.672 | 53.2 MB |
+| `laus` | 14 | 15.635.714 | 1,389.6 MB |
 
 ### `us_bls_oes`
 
@@ -2313,6 +2846,22 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | `microdata_person` | 357 | 308.855.872 | 364,448.2 MB |
 | `variables` | 9 | 1.084 | 0.2 MB |
 
+### `us_census_bps`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `dicionario` | 5 | 144 | 0.0 MB |
+| `permit_cbsa_annual` | 13 | 38.720 | 3.4 MB |
+| `permit_cbsa_monthly` | 14 | 470.504 | 45.0 MB |
+| `permit_county_annual` | 13 | 435.772 | 39.1 MB |
+| `permit_county_monthly` | 14 | 1.522.748 | 148.8 MB |
+| `permit_msa_annual` | 11 | 31.428 | 2.7 MB |
+| `permit_msa_monthly` | 12 | 266.304 | 25.2 MB |
+| `permit_place_annual` | 26 | 3.515.268 | 437.0 MB |
+| `permit_place_monthly` | 24 | 19.363.812 | 2,152.4 MB |
+| `permit_state_annual` | 14 | 12.136 | 1.1 MB |
+| `permit_state_monthly` | 15 | 120.640 | 11.7 MB |
+
 ### `us_census_cbp`
 
 | tabela | colunas | linhas | tamanho |
@@ -2321,6 +2870,17 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | `dicionario` | 5 | 730 | 0.1 MB |
 | `national` | 84 | 225.569 | 90.5 MB |
 | `state` | 85 | 6.766.783 | 2,676.9 MB |
+
+### `us_census_cog`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `dicionario` | 5 | 947 | 0.1 MB |
+| `employment` | 16 | 5.643.839 | 479.9 MB |
+| `employment_unit` | 14 | 897.572 | 83.0 MB |
+| `finance` | 6 | 116.497.008 | 4,653.9 MB |
+| `finance_unit` | 20 | 1.912.739 | 156.4 MB |
+| `government_unit` | 29 | 644.893 | 111.6 MB |
 
 ### `us_census_cps`
 
@@ -2331,7 +2891,23 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | `march` | 478 | 950.065 | 1,862.3 MB |
 | `org` | 164 | 13.169.878 | 4,115.4 MB |
 
+### `us_census_lodes`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `dicionario` | 5 | 12 | 0.0 MB |
+| `geography_crosswalk` | 41 | 8.174.955 | 3,383.7 MB |
+| `residence_jobs` | 48 | 490.994.834 | 167,165.8 MB |
+| `workplace_jobs` | 58 | 194.030.022 | 68,080.4 MB |
+
 ## us_cfpb
+
+### `us_cfpb_complaints`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `complaint` | 18 | 17.737.752 | 9,136.3 MB |
+| `dicionario` | 5 | 587 | 0.1 MB |
 
 ### `us_cfpb_hmda`
 
@@ -2342,6 +2918,15 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | `loan_application_register_legacy` | 42 | 187.462.446 | 27,667.7 MB |
 
 ## us_cms
+
+### `us_cms_hcris`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `dicionario` | 5 | 40 | 0.0 MB |
+| `hospital_financial` | 76 | 183.444 | 82.4 MB |
+| `report` | 24 | 183.444 | 23.1 MB |
+| `report_value` | 9 | 539.875.459 | 33,025.1 MB |
 
 ### `us_cms_open_payments`
 
@@ -2378,13 +2963,25 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
 | `committee` | 14 | 559 | 0.1 MB |
-| `committee_membership` | 6 | 3.879 | 0.1 MB |
-| `district_office` | 13 | 1.312 | 0.2 MB |
+| `committee_membership` | 6 | 3.895 | 0.1 MB |
+| `district_office` | 13 | 1.306 | 0.2 MB |
 | `executive_term` | 16 | 131 | 0.0 MB |
-| `leadership_role` | 5 | 156 | 0.0 MB |
-| `legislator` | 25 | 12.767 | 1.4 MB |
-| `social_media` | 9 | 519 | 0.0 MB |
-| `term` | 19 | 45.532 | 3.0 MB |
+| `leadership_role` | 5 | 157 | 0.0 MB |
+| `legislator` | 25 | 12.770 | 1.4 MB |
+| `social_media` | 9 | 518 | 0.0 MB |
+| `term` | 19 | 45.535 | 3.0 MB |
+
+## us_dol
+
+### `us_dol_oflc`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `dictionary` | 5 | 861 | 0.1 MB |
+| `h2a` | 58 | 227.725 | 114.6 MB |
+| `h2b` | 57 | 183.837 | 80.3 MB |
+| `lca` | 57 | 9.913.071 | 4,038.5 MB |
+| `perm` | 53 | 1.769.123 | 740.0 MB |
 
 ## us_dot
 
@@ -2392,9 +2989,18 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
-| `airport` | 6 | 6.903 | 0.5 MB |
-| `dicionario` | 5 | 53.175 | 3.6 MB |
-| `flight` | 114 | 234.378.366 | 91,612.5 MB |
+| `airport` | 6 | 6.915 | 0.5 MB |
+| `dicionario` | 5 | 53.247 | 3.6 MB |
+| `flight` | 114 | 235.010.336 | 91,869.7 MB |
+
+### `us_dot_fars`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `crash` | 67 | 1.872.464 | 432.9 MB |
+| `dicionario` | 5 | 54.116 | 3.2 MB |
+| `person` | 111 | 4.854.653 | 1,296.2 MB |
+| `vehicle` | 165 | 2.798.349 | 1,019.9 MB |
 
 ## us_ed
 
@@ -2453,6 +3059,35 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | `school_enrollment` | 8 | 429.227.731 | 21,429.0 MB |
 | `staff` | 5 | 10.215.720 | 497.7 MB |
 
+## us_eia
+
+### `us_eia_consumption`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `dicionario` | 5 | 7 | 0.0 MB |
+| `eia861m` | 10 | 102.172 | 6.7 MB |
+| `retail_sales` | 14 | 276.684 | 30.3 MB |
+| `service_territory` | 7 | 153.649 | 9.2 MB |
+| `utility` | 6 | 64.431 | 3.8 MB |
+
+### `us_eia_electricity`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `dicionario` | 5 | 752 | 0.1 MB |
+| `fuel_receipts_costs` | 34 | 766.262 | 148.6 MB |
+| `generation_fuel` | 28 | 3.592.515 | 690.6 MB |
+| `generator` | 54 | 627.957 | 122.3 MB |
+| `plant` | 46 | 233.162 | 56.5 MB |
+
+### `us_eia_seds`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `dicionario` | 5 | 1.033 | 0.1 MB |
+| `seds_consumption` | 8 | 2.574.644 | 176.2 MB |
+
 ## us_epa
 
 ### `us_epa_ghgrp`
@@ -2474,6 +3109,35 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | `form` | 46 | 3.218.093 | 920.1 MB |
 | `release` | 8 | 7.270.354 | 572.2 MB |
 
+## us_epu
+
+### `us_epu_gpr`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `dicionario` | 5 | 60 | 0.0 MB |
+| `index_daily` | 8 | 61.125 | 3.2 MB |
+| `index_monthly` | 6 | 113.229 | 5.1 MB |
+
+## us_fbi
+
+### `us_fbi_cde`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `agency` | 31 | 1.080.777 | 183.9 MB |
+| `arrestee` | 21 | 60.334.796 | 5,548.5 MB |
+| `dicionario` | 5 | 1.048 | 0.0 MB |
+| `hate_crime` | 26 | 277.135 | 63.0 MB |
+| `incident` | 12 | 169.165.172 | 9,701.4 MB |
+| `offender` | 12 | 190.981.732 | 9,707.9 MB |
+| `offense` | 13 | 189.074.000 | 10,810.6 MB |
+| `property` | 14 | 194.534.748 | 11,378.3 MB |
+| `ucr_summary` | 13 | 52.073.272 | 4,941.9 MB |
+| `victim` | 18 | 188.622.714 | 11,309.1 MB |
+| `victim_offender_relationship` | 5 | 68.916.154 | 2,436.7 MB |
+| `victim_offense` | 4 | 204.913.180 | 6,429.8 MB |
+
 ## us_fdic
 
 ### `us_fdic_bankfind`
@@ -2491,14 +3155,14 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
-| `candidate` | 16 | 130.494 | 14.8 MB |
-| `candidate_committee_link` | 8 | 82.485 | 4.7 MB |
-| `committee` | 16 | 298.177 | 41.0 MB |
-| `committee_transaction` | 22 | 51.435.191 | 10,051.6 MB |
-| `contribution_committee` | 23 | 7.841.621 | 1,454.0 MB |
-| `contribution_individual` | 22 | 288.925.022 | 58,987.7 MB |
+| `candidate` | 16 | 130.719 | 14.8 MB |
+| `candidate_committee_link` | 8 | 82.638 | 4.7 MB |
+| `committee` | 16 | 298.476 | 41.0 MB |
+| `committee_transaction` | 22 | 51.517.367 | 10,068.3 MB |
+| `contribution_committee` | 23 | 7.858.045 | 1,457.0 MB |
+| `contribution_individual` | 22 | 290.486.037 | 59,313.1 MB |
 | `dicionario` | 5 | 842 | 0.1 MB |
-| `disbursement` | 26 | 19.689.405 | 3,917.5 MB |
+| `disbursement` | 26 | 19.751.562 | 3,930.3 MB |
 
 ## us_fed
 
@@ -2506,8 +3170,36 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
-| `observation` | 4 | 171.997 | 5.1 MB |
+| `observation` | 4 | 172.275 | 5.1 MB |
 | `series` | 14 | 50 | 0.0 MB |
+
+## us_fema
+
+### `us_fema_openfema`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `dicionario` | 5 | 784 | 0.1 MB |
+| `disaster_declaration` | 29 | 70.567 | 15.7 MB |
+| `nfip_claim` | 85 | 2.724.656 | 990.5 MB |
+| `nfip_policy` | 90 | 74.739.461 | 27,724.8 MB |
+| `public_assistance_project` | 25 | 850.042 | 210.6 MB |
+
+## us_ffiec
+
+### `us_ffiec_bank_reporting`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `call_report_item` | 7 | 455.716.471 | 24,121.7 MB |
+| `cra_assessment_area_tract` | 13 | 58.852.101 | 5,143.2 MB |
+| `cra_lending` | 18 | 27.436.421 | 3,365.2 MB |
+| `cra_respondent` | 11 | 33.979 | 3.9 MB |
+| `dictionary` | 5 | 121 | 0.0 MB |
+| `holding_company` | 19 | 542.842 | 84.6 MB |
+| `holding_company_item` | 6 | 205.982.137 | 10,018.4 MB |
+| `institution` | 15 | 393.918 | 50.6 MB |
+| `mdrm_item` | 13 | 75.264 | 58.7 MB |
 
 ## us_fhfa
 
@@ -2523,8 +3215,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | `annual_zip3` | 6 | 42.050 | 1.8 MB |
 | `annual_zip5` | 6 | 689.533 | 27.5 MB |
 | `dicionario` | 5 | 18 | 0.0 MB |
-| `monthly_national` | 8 | 4.260 | 0.4 MB |
-| `quarterly_metro` | 10 | 145.480 | 12.6 MB |
+| `monthly_national` | 8 | 4.280 | 0.4 MB |
 | `quarterly_national` | 8 | 5.112 | 0.4 MB |
 | `quarterly_state` | 8 | 31.159 | 2.1 MB |
 
@@ -2559,12 +3250,12 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
 | `dicionario` | 5 | 1.024 | 0.1 MB |
-| `endpoint` | 17 | 587.622 | 85.8 MB |
-| `other_identifier` | 7 | 2.758.928 | 127.4 MB |
-| `other_name` | 5 | 859.461 | 47.6 MB |
-| `practice_location` | 11 | 1.222.294 | 103.3 MB |
-| `provider` | 53 | 9.726.865 | 2,102.4 MB |
-| `taxonomy` | 9 | 12.171.227 | 595.9 MB |
+| `endpoint` | 17 | 592.543 | 86.7 MB |
+| `other_identifier` | 7 | 2.759.057 | 127.4 MB |
+| `other_name` | 5 | 864.775 | 47.9 MB |
+| `practice_location` | 11 | 1.254.791 | 106.1 MB |
+| `provider` | 53 | 9.852.180 | 2,132.6 MB |
+| `taxonomy` | 9 | 12.324.858 | 570.9 MB |
 
 ## us_irs
 
@@ -2588,6 +3279,22 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | `district` | 16 | 33.805 | 3.0 MB |
 | `precinct` | 20 | 68.882.583 | 9,977.7 MB |
 | `state` | 15 | 23.495 | 2.5 MB |
+
+## us_meta
+
+### `us_meta_sci`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `country` | 3 | 31.684 | 0.5 MB |
+| `gadm1` | 5 | 10.036.224 | 335.6 MB |
+| `gadm2` | 5 | 1.380.939.921 | 53,744.0 MB |
+| `geoboundaries_adm1` | 5 | 8.054.244 | 504.0 MB |
+| `geoboundaries_adm2` | 5 | 1.248.350.224 | 77,883.0 MB |
+| `nuts_2024` | 6 | 1.905.449 | 67.0 MB |
+| `region_to_country` | 5 | 18.459.009 | 773.1 MB |
+| `us_county` | 3 | 10.265.616 | 215.4 MB |
+| `us_zcta` | 3 | 407.838.025 | 8,556.8 MB |
 
 ## us_nature
 
@@ -2617,6 +3324,81 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | `state_municipality_harmonized_2023` | 15 | 1.130.469 | 104.5 MB |
 | `state_municipality_harmonized_2025` | 15 | 1.128.742 | 104.3 MB |
 
+## us_nchs
+
+### `us_nchs_vital_statistics`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `birth` | 36 | 199.361.353 | 24,212.6 MB |
+| `death` | 35 | 133.028.085 | 13,286.5 MB |
+| `dicionario` | 5 | 230 | 0.0 MB |
+
+## us_nih
+
+### `us_nih_reporter`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `clinical_study_link` | 4 | 40.001 | 4.6 MB |
+| `dicionario` | 5 | 497 | 0.0 MB |
+| `patent_link` | 4 | 93.626 | 10.7 MB |
+| `project` | 46 | 2.951.523 | 3,728.4 MB |
+| `project_abstract` | 3 | 2.599.720 | 5,693.6 MB |
+| `publication` | 16 | 3.218.880 | 1,404.4 MB |
+| `publication_link` | 3 | 7.582.090 | 222.9 MB |
+
+## us_noaa
+
+### `us_noaa_storm_events`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `dicionario` | 5 | 115 | 0.0 MB |
+| `event` | 49 | 2.063.463 | 1,548.2 MB |
+| `event_location` | 9 | 1.844.535 | 105.9 MB |
+| `fatality` | 8 | 25.082 | 1.4 MB |
+
+## us_nsf
+
+### `us_nsf_ncses`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `dicionario` | 5 | 65 | 0.0 MB |
+| `herd_expenditure` | 12 | 5.379.896 | 639.0 MB |
+| `herd_institution` | 17 | 36.125 | 3.7 MB |
+| `herd_personnel` | 10 | 29.586 | 1.7 MB |
+| `herd_survey_item` | 11 | 67.589 | 7.1 MB |
+| `sed_data_table` | 8 | 192 | 0.0 MB |
+| `sed_estimate` | 12 | 126.639 | 28.2 MB |
+
+## us_nyuad
+
+### `us_nyuad_cora`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `speech` | 25 | 15.215.977 | 15,290.9 MB |
+
+## us_osha
+
+### `us_osha_enforcement`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `accident` | 13 | 165.801 | 26.7 MB |
+| `accident_injury` | 21 | 231.789 | 17.2 MB |
+| `accident_narrative` | 5 | 165.794 | 87.0 MB |
+| `dicionario` | 5 | 1.002 | 0.1 MB |
+| `emphasis_code` | 4 | 2.930.538 | 89.2 MB |
+| `inspection` | 35 | 5.202.096 | 1,043.3 MB |
+| `optional_code_info` | 5 | 1.700.761 | 56.9 MB |
+| `related_activity` | 6 | 2.504.808 | 81.8 MB |
+| `violation` | 29 | 13.273.069 | 1,153.9 MB |
+| `violation_event` | 10 | 11.670.081 | 632.3 MB |
+| `violation_text` | 5 | 1.007.730 | 655.7 MB |
+
 ## us_sec
 
 ### `us_sec_edgar`
@@ -2624,10 +3406,23 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
 | `dicionario` | 5 | 59 | 0.0 MB |
-| `numeric_fact` | 12 | 184.959.880 | 26,591.9 MB |
-| `presentation` | 12 | 45.780.878 | 6,402.5 MB |
-| `submission` | 38 | 433.717 | 136.2 MB |
-| `tag` | 11 | 4.876.740 | 1,185.1 MB |
+| `numeric_fact` | 12 | 188.865.277 | 27,498.6 MB |
+| `presentation` | 12 | 46.512.048 | 6,506.2 MB |
+| `submission` | 38 | 440.233 | 138.3 MB |
+| `tag` | 11 | 4.964.611 | 1,205.0 MB |
+
+## us_ssa
+
+### `us_ssa_beneficiaries`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `dicionario` | 7 | 58 | 0.0 MB |
+| `oasdi_county` | 12 | 956.912 | 76.1 MB |
+| `oasdi_population_share` | 8 | 2.808 | 0.1 MB |
+| `oasdi_state` | 10 | 17.358 | 1.1 MB |
+| `ssi_county` | 12 | 618.009 | 49.9 MB |
+| `ssi_state` | 10 | 10.450 | 0.6 MB |
 
 ## us_stanford
 
@@ -2651,6 +3446,48 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | `dicionario` | 5 | 1.606 | 0.1 MB |
 | `transaction` | 35 | 3.990.705 | 1,909.9 MB |
 
+## us_treasury
+
+### `us_treasury_fiscaldata`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `average_interest_rate` | 7 | 5.025 | 0.4 MB |
+| `debt_outstanding` | 5 | 8.414 | 0.3 MB |
+| `exchange_rate` | 7 | 19.146 | 1.2 MB |
+| `historical_debt_outstanding` | 4 | 238 | 0.0 MB |
+| `mts_means_of_financing` | 15 | 6.808 | 0.9 MB |
+| `mts_outlays` | 18 | 110.969 | 14.0 MB |
+| `mts_receipts` | 18 | 7.661 | 1.0 MB |
+| `mts_summary` | 12 | 3.145 | 0.3 MB |
+
+## us_ucla
+
+### `us_ucla_voteview`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `dictionary` | 5 | 19 | 0.0 MB |
+| `members` | 23 | 51.064 | 7.6 MB |
+| `parties` | 9 | 848 | 0.1 MB |
+| `rollcalls` | 19 | 113.568 | 30.4 MB |
+| `votes` | 7 | 26.401.356 | 1,121.0 MB |
+
+## us_usda
+
+### `us_usda_nass`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `census_of_agriculture_county` | 24 | 2.261.193 | 608.2 MB |
+| `census_of_agriculture_national` | 17 | 52.055 | 13.1 MB |
+| `census_of_agriculture_state` | 20 | 1.441.861 | 381.9 MB |
+| `dicionario` | 5 | 49 | 0.0 MB |
+| `survey_agricultural_district` | 22 | 1.000.373 | 228.7 MB |
+| `survey_county` | 24 | 7.151.484 | 1,737.3 MB |
+| `survey_national` | 17 | 26.709 | 5.5 MB |
+| `survey_state` | 20 | 569.814 | 123.8 MB |
+
 ## world_aiddata
 
 ### `world_aiddata_gcdf`
@@ -2666,6 +3503,31 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
 | `winner_demographics` | 10 | 415 | 0.0 MB |
+
+## world_bis
+
+### `world_bis_property_prices`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `price_index` | 10 | 33.976 | 3.3 MB |
+
+## world_cepii
+
+### `world_cepii_baci`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `complexity_country` | 9 | 12.633 | 0.7 MB |
+| `complexity_product` | 6 | 49.420 | 2.1 MB |
+| `trade_hs02` | 6 | 229.376.229 | 9,103.9 MB |
+| `trade_hs07` | 6 | 187.878.072 | 7,453.0 MB |
+| `trade_hs12` | 6 | 142.112.452 | 5,635.6 MB |
+| `trade_hs17` | 6 | 89.207.221 | 3,537.0 MB |
+| `trade_hs22` | 6 | 33.900.195 | 1,342.8 MB |
+| `trade_hs92` | 6 | 269.894.500 | 10,704.4 MB |
+| `trade_hs96` | 6 | 266.028.708 | 10,553.3 MB |
+| `trade_sitc` | 6 | 184.961.866 | 7,016.9 MB |
 
 ## world_cricsheet
 
@@ -2731,6 +3593,32 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 |---|---:|---:|---:|
 | `global_indicators` | 18 | 0 | — |
 
+## world_iati
+
+### `world_iati_activities`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `activity` | 41 | 901.038 | 312.0 MB |
+| `budget` | 18 | 2.833.973 | 464.4 MB |
+| `document_link` | 13 | 1.694.531 | 433.2 MB |
+| `location` | 21 | 655.418 | 150.1 MB |
+| `organisation` | 15 | 1.774 | 0.3 MB |
+| `participating_org` | 16 | 3.198.699 | 593.8 MB |
+| `planned_disbursement` | 26 | 433.629 | 76.0 MB |
+| `policy_marker` | 15 | 2.269.534 | 470.4 MB |
+| `recipient_country` | 11 | 562.597 | 74.3 MB |
+| `recipient_region` | 14 | 162.640 | 25.9 MB |
+| `registry_dataset` | 7 | 13.901 | 2.4 MB |
+| `related_activity` | 10 | 5.865.694 | 822.9 MB |
+| `result` | 12 | 816.716 | 224.2 MB |
+| `result_indicator` | 14 | 1.174.982 | 333.5 MB |
+| `result_indicator_period` | 14 | 1.681.747 | 306.2 MB |
+| `sector` | 14 | 1.267.420 | 266.7 MB |
+| `transaction` | 45 | 11.555.470 | 3,877.6 MB |
+| `transaction_breakdown` | 22 | 24.598.630 | 5,531.5 MB |
+| `transaction_sector` | 14 | 5.971.703 | 1,256.4 MB |
+
 ## world_iea
 
 ### `world_iea_pirls`
@@ -2770,7 +3658,39 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 |---|---:|---:|---:|
 | `top_movies_per_year` | 23 | 33.600 | 11.6 MB |
 
+## world_noaa
+
+### `world_noaa_ghcn`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `dicionario` | 5 | 358 | 0.0 MB |
+| `observation` | 10 | 3.198.843.242 | 178,583.2 MB |
+| `station` | 13 | 133.039 | 10.5 MB |
+| `station_element_inventory` | 4 | 791.196 | 26.4 MB |
+
 ## world_oecd
+
+### `world_oecd_education`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `dicionario` | 5 | 2.675 | 0.1 MB |
+| `finance` | 27 | 8.055.696 | 1,507.5 MB |
+| `finance_enrolment` | 20 | 120.390 | 19.1 MB |
+| `finance_reference` | 19 | 18.954 | 2.6 MB |
+| `finance_subnational` | 18 | 1.648 | 0.2 MB |
+| `instruction_time` | 17 | 7.821 | 1.0 MB |
+| `labour_market_outcome` | 26 | 2.813.563 | 460.7 MB |
+| `salary_actual` | 21 | 13.489 | 1.9 MB |
+| `salary_statutory` | 21 | 20.676 | 2.8 MB |
+| `salary_trend` | 23 | 12.603 | 1.8 MB |
+| `student` | 30 | 11.551.784 | 1,742.6 MB |
+| `talis_principal` | 21 | 435.446 | 58.2 MB |
+| `talis_teacher` | 21 | 398.542 | 51.3 MB |
+| `teacher` | 30 | 866.848 | 134.4 MB |
+| `working_time` | 16 | 3.786 | 0.4 MB |
+| `working_time_trend` | 15 | 2.467 | 0.3 MB |
 
 ### `world_oecd_piaac`
 
@@ -2790,7 +3710,7 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 |---|---:|---:|---:|
 | `dictionary` | 5 | 0 | — |
 | `school_summary` | 13 | 0 | — |
-| `student` | 250 | 1.745.082 | 2,152.5 MB |
+| `student` | 295 | 2.500.803 | 3,184.4 MB |
 | `student_summary` | 22 | 0 | — |
 
 ### `world_oecd_public_finance`
@@ -2798,6 +3718,20 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
 | `country` | 163 | 2.646 | 1.3 MB |
+
+### `world_oecd_revenue_statistics`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `dicionario` | 5 | 95 | 0.0 MB |
+| `revenue` | 15 | 517.709 | 44.8 MB |
+
+### `world_oecd_socx`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `dicionario` | 5 | 139 | 0.0 MB |
+| `expenditure` | 18 | 1.182.179 | 122.6 MB |
 
 ## world_olympedia
 
@@ -2811,6 +3745,51 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 | `game` | 10 | 64 | 0.0 MB |
 | `game_medal_tally` | 9 | 1.807 | 0.1 MB |
 | `result` | 11 | 7.394 | 9.6 MB |
+
+## world_openalex
+
+### `world_openalex`
+
+| tabela | colunas | linhas | tamanho |
+|---|---:|---:|---:|
+| `author` | 11 | 132.148.629 | 13,403.2 MB |
+| `author_affiliation` | 3 | 310.158.850 | 9,803.5 MB |
+| `author_alternative_name` | 2 | 204.825.922 | 5,950.4 MB |
+| `author_counts_by_year` | 5 | 332.100.840 | 14,252.2 MB |
+| `author_last_known_institution` | 2 | 71.240.121 | 1,710.3 MB |
+| `author_topic` | 4 | 488.465.696 | 16,262.6 MB |
+| `award` | 20 | 17.139.262 | 7,435.0 MB |
+| `award_institution` | 2 | 1.446.558 | 34.7 MB |
+| `award_investigator` | 9 | 6.975.647 | 529.0 MB |
+| `award_topic` | 3 | 1.193.162 | 32.9 MB |
+| `dicionario` | 5 | 27 | 0.0 MB |
+| `domain` | 7 | 4 | 0.0 MB |
+| `field` | 8 | 26 | 0.0 MB |
+| `funder` | 16 | 45.661 | 7.5 MB |
+| `institution` | 21 | 136.136 | 27.2 MB |
+| `institution_association` | 3 | 69.021 | 2.2 MB |
+| `keyword` | 6 | 65.004 | 4.2 MB |
+| `publisher` | 15 | 10.707 | 1.4 MB |
+| `source` | 26 | 256.981 | 43.1 MB |
+| `source_issn` | 2 | 254.981 | 5.8 MB |
+| `subfield` | 9 | 252 | 0.0 MB |
+| `topic` | 12 | 4.516 | 3.0 MB |
+| `work` | 39 | 476.196.327 | 127,322.3 MB |
+| `work_abstract` | 3 | 267.522.210 | 236,428.9 MB |
+| `work_authorship` | 10 | 1.322.384.943 | 115,518.6 MB |
+| `work_authorship_affiliation` | 6 | 915.046.904 | 105,388.6 MB |
+| `work_authorship_country` | 4 | 666.827.053 | 17,866.5 MB |
+| `work_authorship_institution` | 4 | 797.481.560 | 27,650.1 MB |
+| `work_award` | 5 | 59.890.553 | 3,430.2 MB |
+| `work_counts_by_year` | 4 | 468.042.939 | 16,491.5 MB |
+| `work_funder` | 3 | 67.243.105 | 2,178.5 MB |
+| `work_indexed_in` | 3 | 380.053.947 | 11,043.5 MB |
+| `work_keyword` | 4 | 2.939.010.795 | 119,498.0 MB |
+| `work_location` | 17 | 643.676.417 | 113,061.8 MB |
+| `work_mesh` | 7 | 404.955.420 | 22,351.8 MB |
+| `work_reference` | 3 | 3.136.444.178 | 101,446.0 MB |
+| `work_sdg` | 4 | 184.524.605 | 5,649.2 MB |
+| `work_topic` | 5 | 1.001.399.607 | 37,814.3 MB |
 
 ## world_slave
 
@@ -2861,15 +3840,58 @@ O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git c
 
 | tabela | colunas | linhas | tamanho |
 |---|---:|---:|---:|
+| `alteracao_orcamentaria` | 12 | 21.005.690 | 6,176.9 MB |
+| `contrato` | 40 | 1.277.324 | 872.3 MB |
+| `contrato_apostilamento` | 15 | 280.582 | 90.0 MB |
+| `contrato_contabilizacao` | 13 | 1.281.703 | 317.4 MB |
+| `contrato_credito` | 18 | 3.837.045 | 2,069.5 MB |
+| `contrato_item` | 19 | 11.137.054 | 3,024.7 MB |
+| `contrato_rescisao` | 13 | 18.430 | 3.1 MB |
+| `contrato_termo_aditivo` | 21 | 966.014 | 280.1 MB |
+| `contrato_termo_aditivo_item` | 21 | 657.700 | 208.1 MB |
+| `decreto` | 11 | 781.279 | 128.8 MB |
+| `despesa_dotacao` | 25 | 73.997.133 | 48,805.4 MB |
 | `dicionario` | 5 | 961 | 0.1 MB |
-| `empenho` | 25 | 303.323.046 | 80,832.1 MB |
-| `licitacao` | 32 | 2.423.367 | 658.9 MB |
-| `licitacao_item` | 24 | 50.287.199 | 12,781.3 MB |
-| `licitacao_participante` | 17 | 5.305.797 | 694.8 MB |
-| `liquidacao` | 20 | 357.301.758 | 52,717.6 MB |
+| `dispensa` | 25 | 388.546 | 241.6 MB |
+| `dispensa_cotacao` | 12 | 1.867.194 | 468.7 MB |
+| `dispensa_credenciado` | 24 | 1.575.343 | 538.1 MB |
+| `dispensa_dotacao` | 19 | 535.722 | 320.3 MB |
+| `dispensa_fornecedor` | 25 | 1.265.995 | 390.3 MB |
+| `dispensa_item` | 13 | 2.294.354 | 707.4 MB |
+| `dispensa_responsavel` | 12 | 2.630.644 | 777.1 MB |
+| `empenho` | 25 | 359.805.416 | 100,313.0 MB |
+| `empenho_credor` | 12 | 62.128.854 | 12,552.1 MB |
+| `empenho_fonte` | 21 | 138.430.522 | 51,489.5 MB |
+| `lei_decreto` | 16 | 745.227 | 158.8 MB |
+| `licitacao` | 32 | 2.842.166 | 827.1 MB |
+| `licitacao_comissao` | 20 | 2.767.021 | 816.1 MB |
+| `licitacao_cotacao` | 15 | 22.834.862 | 4,583.2 MB |
+| `licitacao_dotacao` | 18 | 1.671.828 | 865.8 MB |
+| `licitacao_homologacao` | 17 | 20.088.279 | 5,204.0 MB |
+| `licitacao_item` | 24 | 55.400.927 | 15,812.6 MB |
+| `licitacao_julgamento` | 22 | 50.382.033 | 19,451.1 MB |
+| `licitacao_parecer` | 13 | 1.010.290 | 230.8 MB |
+| `licitacao_participante` | 17 | 5.782.572 | 800.9 MB |
+| `licitacao_quadro_societario` | 14 | 3.452.909 | 938.8 MB |
+| `licitacao_responsavel` | 12 | 6.126.643 | 1,524.0 MB |
+| `liquidacao` | 20 | 439.636.704 | 74,194.8 MB |
+| `liquidacao_fonte` | 13 | 110.583.054 | 40,568.7 MB |
+| `liquidacao_nota_fiscal` | 14 | 43.353.181 | 6,360.0 MB |
+| `nota_fiscal` | 25 | 42.776.546 | 13,080.8 MB |
+| `nota_fiscal_item` | 14 | 7.650.653 | 3,154.2 MB |
 | `orgao_unidade_gestora` | 8 | 341.573 | 31.3 MB |
-| `pagamento` | 25 | 392.731.053 | 83,716.8 MB |
+| `pagamento` | 25 | 487.390.709 | 118,786.9 MB |
+| `pagamento_movimento` | 20 | 111.190.716 | 41,902.6 MB |
+| `registro_preco_adesao` | 30 | 83.201 | 46.1 MB |
+| `registro_preco_adesao_cotacao` | 13 | 1.259.477 | 271.7 MB |
+| `registro_preco_adesao_item` | 15 | 3.638.561 | 947.8 MB |
+| `registro_preco_adesao_vencedor` | 16 | 1.120.775 | 292.9 MB |
 | `relacionamentos` | 5 | 20.592.522 | 775.4 MB |
+| `restos_pagar` | 18 | 8.158.984 | 1,771.9 MB |
+| `restos_pagar_credor` | 11 | 614.157 | 141.9 MB |
+| `restos_pagar_movimentacao` | 22 | 2.624.515 | 1,324.1 MB |
+| `restos_pagar_movimentacao_credor` | 11 | 265.669 | 109.8 MB |
+| `restos_pagar_movimentacao_fonte` | 12 | 2.623.421 | 1,493.2 MB |
 
 ### `world_wb_wdi`
 

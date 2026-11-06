@@ -86,8 +86,13 @@ def _origem(campo: str, s: Settings, do_env: dict[str, str]) -> str:
 
 
 def _valor_para_push(seg, do_env: dict[str, str], s: Settings) -> str | None:
-    """De onde tirar o valor a subir para o Secret Manager."""
-    direto = do_env.get(seg.chave_env) or os.environ.get(seg.chave_env)
+    """De onde tirar o valor a subir para o Secret Manager.
+
+    Ambiente ANTES do .env, na mesma ordem do Settings (config.py). O contrario --
+    .env primeiro -- fazia um .env velho vencer a variavel exportada na hora do push,
+    e o valor velho ainda virava a fonte da verdade na nuvem.
+    """
+    direto = os.environ.get(seg.chave_env) or do_env.get(seg.chave_env)
     if direto:
         return direto
     # O JSON do cliente OAuth mora num arquivo, nao numa linha do .env.
@@ -322,6 +327,37 @@ def cmd_catalogo(args: argparse.Namespace) -> int:
     saida = Path(args.saida or SAIDA_PADRAO)
     datasets = mapear(args.projeto, progresso=lambda m: print(f"  {m}"))
 
+    total_tabelas = sum(len(d.tabelas) for d in datasets)
+    com_erro = [d for d in datasets if d.erro]
+
+    # O catalogo e versionado: uma varredura que falhou nao pode virar "fato" no git.
+    # Falta de acesso (403) ja esta representada como consultavel=nao; o que bloqueia
+    # aqui e erro de outra natureza -- rede, quota, permissao inesperada.
+    if com_erro and not args.forcar:
+        print(file=sys.stderr)
+        print(
+            f"  {len(com_erro)} dataset(s) falharam com erro que nao e falta de acesso:",
+            file=sys.stderr,
+        )
+        for ds in com_erro[:10]:
+            print(f"    {ds.nome}: {ds.erro}", file=sys.stderr)
+        if len(com_erro) > 10:
+            print(f"    ... e mais {len(com_erro) - 10}", file=sys.stderr)
+        print(
+            "  catalogo NAO foi sobrescrito. repita com --forcar se aceitar o buraco.",
+            file=sys.stderr,
+        )
+        print()
+        return 1
+    if total_tabelas == 0:
+        print(file=sys.stderr)
+        print(
+            "  a varredura nao encontrou nenhuma tabela: catalogo NAO foi sobrescrito.",
+            file=sys.stderr,
+        )
+        print()
+        return 1
+
     csv_ = saida / f"{args.projeto}.csv"
     md = saida / f"{args.projeto}.md"
     n = escrever_csv(datasets, csv_)
@@ -386,7 +422,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     sql = sub.add_parser("sql", help="roda uma query no BigQuery")
     sql.add_argument("query", nargs="?", help="o SQL, entre aspas simples")
-    sql.add_argument("-f", "--arquivo", help="roda um .sql versionado, ex: sql/nomes.sql")
+    sql.add_argument("-f", "--arquivo", help="roda um .sql versionado, ex: sql/ideb_por_uf.sql")
     sql.add_argument(
         "--custo", action="store_true", help="so estima os bytes lidos, sem rodar nem cobrar"
     )
@@ -396,6 +432,9 @@ def build_parser() -> argparse.ArgumentParser:
     cat = sub.add_parser("catalogo", help="mapeia datasets e tabelas de um projeto publico")
     cat.add_argument("--projeto", default="basedosdados", help="projeto a varrer")
     cat.add_argument("--saida", default=None, help="pasta de saida (padrao: catalogo/)")
+    cat.add_argument(
+        "--forcar", action="store_true", help="grava mesmo se algum dataset falhar por erro"
+    )
     cat.set_defaults(fn=cmd_catalogo)
 
     sk = sub.add_parser("skills", help="skills do Google usadas por este projeto")
@@ -404,7 +443,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     chk = sub.add_parser("check", help="confere ADC, Secret Manager, BigQuery e Vertex")
     chk.add_argument("--vertex", action="store_true", help="inclui uma chamada ao Vertex AI")
-    # gemini-2.5-flash se aposenta em 20/10/2026; este e o substituto indicado pela
+    # gemini-2.5-flash se aposentou em 20/10/2026; este e o substituto indicado pela
     # propria tabela de ciclo de vida do Google, e existe em location=global.
     chk.add_argument("--model", default="gemini-3.5-flash-lite", help="modelo do teste --vertex")
     chk.set_defaults(fn=cmd_check)

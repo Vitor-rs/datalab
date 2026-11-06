@@ -177,6 +177,102 @@ def test_para_duckdb_traz_em_lotes_e_nao_de_uma_vez(monkeypatch, tmp_path):
     assert jobs[-1].usou_to_arrow is False, "nao pode materializar tudo de uma vez"
 
 
+def test_para_duckdb_resultado_vazio_cria_tabela_com_esquema(monkeypatch, tmp_path):
+    """`_EmptyRowIterator` (DDL/script, total_rows None) entrega lote de ZERO colunas.
+
+    O DuckDB recusa registrar tabela sem coluna, entao o fallback antigo nem rodava.
+    Com schema no job, a tabela vazia tem que sair com as colunas certas.
+    """
+    import duckdb
+    from google.cloud.bigquery import SchemaField
+
+    class _JobVazio:
+        total_bytes_processed = 0
+        schema = [SchemaField("nome", "STRING"), SchemaField("total", "INTEGER")]
+
+        def result(self):
+            return self
+
+        def to_arrow_iterable(self, bqstorage_client=None):
+            yield pa.record_batch([])
+
+    class _Cli:
+        def query(self, sql, job_config=None):
+            return _JobVazio()
+
+    monkeypatch.setattr(analise, "cliente_bigquery", lambda *a, **k: _Cli())
+
+    destino = tmp_path / "vazio.duckdb"
+    linhas = analise.para_duckdb("SELECT 1 WHERE 1=0", "vazia", caminho=destino)
+
+    assert linhas == 0
+    con = duckdb.connect(str(destino))
+    try:
+        assert con.execute("SELECT COUNT(*) FROM vazia").fetchone()[0] == 0
+        colunas = [r[0] for r in con.execute("DESCRIBE vazia").fetchall()]
+        assert colunas == ["nome", "total"]
+    finally:
+        con.close()
+
+
+def test_para_duckdb_ddl_sem_esquema_da_erro_claro(monkeypatch, tmp_path):
+    """DDL puro nao tem resultado tabular: erro explicito, nao InvalidInputException."""
+
+    class _JobDDL:
+        total_bytes_processed = 0
+        schema: list = []
+
+        def result(self):
+            return self
+
+        def to_arrow_iterable(self, bqstorage_client=None):
+            yield pa.record_batch([])
+
+    class _Cli:
+        def query(self, sql, job_config=None):
+            return _JobDDL()
+
+    monkeypatch.setattr(analise, "cliente_bigquery", lambda *a, **k: _Cli())
+
+    with pytest.raises(ValueError, match="esquema"):
+        analise.para_duckdb("CREATE VIEW x AS SELECT 1", "x", caminho=tmp_path / "x.duckdb")
+
+
+def test_para_duckdb_falha_no_meio_nao_destroi_tabela_anterior(monkeypatch, tmp_path):
+    """A carga inteira roda numa transacao: erro no meio faz rollback."""
+    import duckdb
+
+    destino = tmp_path / "lab.duckdb"
+    con = duckdb.connect(str(destino))
+    con.execute("CREATE TABLE nomes AS SELECT 'antigo' AS nome")
+    con.close()
+
+    class _JobQueCai:
+        total_bytes_processed = 0
+
+        def result(self):
+            return self
+
+        def to_arrow_iterable(self, bqstorage_client=None):
+            yield TABELA.to_batches(max_chunksize=1)[0]
+            raise RuntimeError("a rede caiu no meio do download")
+
+    class _Cli:
+        def query(self, sql, job_config=None):
+            return _JobQueCai()
+
+    monkeypatch.setattr(analise, "cliente_bigquery", lambda *a, **k: _Cli())
+
+    with pytest.raises(RuntimeError, match="rede caiu"):
+        analise.para_duckdb("SELECT 1", "nomes", caminho=destino)
+
+    con = duckdb.connect(str(destino))
+    try:
+        assert con.execute("SELECT nome FROM nomes").fetchall() == [("antigo",)]
+    finally:
+        con.close()
+
+
 def test_caminho_relativo_nao_depende_do_cwd(tmp_path, monkeypatch):
     """A armadilha que so apareceu executando o notebook headless.
 

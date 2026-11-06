@@ -101,6 +101,25 @@ def test_push_dry_run_nao_escreve_na_nuvem(repo, monkeypatch, capsys):
     assert "enviaria" in capsys.readouterr().out
 
 
+def test_push_usa_ambiente_antes_do_dotenv(repo, monkeypatch):
+    """O `.env` nao pode vencer a variavel exportada na hora de subir para a nuvem.
+
+    A ordem errada (dotenv primeiro) fazia o push gravar no Secret Manager o valor
+    velho do arquivo -- e, a partir daí, ele venceria o ambiente em toda maquina.
+    """
+    from datalab.cli import _valor_para_push
+    from datalab.config import Settings
+    from datalab.secrets import POR_CAMPO
+
+    (repo / ".env").write_text("DATALAB_API_KEY=valor-velho-do-dotenv\n", encoding="utf-8")
+    monkeypatch.setenv("DATALAB_API_KEY", "valor-do-ambiente")
+    do_env = {"DATALAB_API_KEY": "valor-velho-do-dotenv"}
+
+    valor = _valor_para_push(POR_CAMPO["datalab_api_key"], do_env, Settings())
+
+    assert valor == "valor-do-ambiente"
+
+
 def test_permissao_negada_vira_mensagem_e_nao_traceback(tmp_path, monkeypatch, capsys):
     """O `check` existe para diagnosticar; nao pode morrer com traceback cru."""
     monkeypatch.chdir(tmp_path)

@@ -92,6 +92,12 @@ class FonteSecretManager(PydanticBaseSettingsSource):
         self._projeto = self._resolver_projeto()
         valores: dict[str, Any] = {}
         for nome, field in self.settings_cls.model_fields.items():
+            # current_state so enxerga as fontes de prioridade MAIOR (init e ambiente).
+            # Se uma delas ja resolveu o campo, consultar a nuvem seria rede jogada
+            # fora -- e, pior, um PermissionDenied no Secret Manager derrubaria um
+            # Settings() que ja tinha o valor completo vindo do ambiente.
+            if self.current_state.get(nome) is not None:
+                continue
             valor, chave, _ = self.get_field_value(field, nome)
             if valor is not None:
                 valores[chave] = valor
@@ -131,7 +137,7 @@ class Settings(BaseSettings):
 
     # Location do Vertex/GenAI -- NAO e a mesma coisa que bigquery_location.
     # "global" e obrigatorio, nao preferencia: southamerica-east1 so serve a familia
-    # Gemini 2.5, que se aposenta em 20/10/2026. Testado contra datalab-io em 03/09/2026:
+    # Gemini 2.5, que se aposentou em 20/10/2026. Testado contra datalab-io em 03/09/2026:
     # gemini-3.5-flash-lite, gemini-3.1-flash-lite e gemini-3.5-flash devolvem 404 em
     # southamerica-east1 e respondem em global. O dado continua no Brasil (ver
     # bigquery_location); o que sai da regiao e so a inferencia.
@@ -141,9 +147,10 @@ class Settings(BaseSettings):
 
     # Teto de bytes faturados, aplicado pelo Google: ele RECUSA a query antes de
     # executar e nao cobra. Nao e a mesma coisa que o teto_gb do analise.py, que e do
-    # lado do cliente e opcional. 100 GiB e folgado de proposito -- todo o acervo do
-    # INEP cabe em 41 GiB, entao isto nunca dispara no trabalho normal; barra so o
-    # SELECT * acidental nas tabelas de centenas de GiB, como br_ms_sia (2,1 TiB).
+    # lado do cliente e opcional. 100 GiB e folgado de proposito -- no trabalho normal
+    # (um dataset por vez) fica em poucos GiB e isto nunca dispara; barra so o SELECT *
+    # acidental nas tabelas de centenas de GiB, como br_ms_sia (2,17 TiB). O prefixo
+    # br_inep inteiro, com ENEM e SAEB, soma ~147 GiB e seria barrado -- de proposito.
     bigquery_maximo_bytes: int = 100 * 1024**3
     datalab_service_account: str | None = None
 

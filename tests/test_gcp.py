@@ -46,12 +46,46 @@ def test_fluxo_oauth_sai_do_segredo_sem_tocar_disco(tmp_path, monkeypatch):
     assert not list(tmp_path.iterdir()), "nao pode ter escrito nada em disco"
 
 
-def test_fluxo_oauth_sem_segredo_da_erro_acionavel(monkeypatch):
-    """Falta de credencial tem que dizer o que fazer, nao estourar um AttributeError."""
+def test_fluxo_oauth_sem_segredo_da_erro_acionavel(tmp_path, monkeypatch):
+    """Falta de credencial tem que dizer o que fazer, nao estourar um AttributeError.
+
+    Roda num diretorio vazio: aqui nao ha `.env` com GOOGLE_OAUTH_CLIENT_SECRETS nem
+    arquivo local, entao a mensagem tem que apontar o caminho de conserto.
+    """
+    monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("DATALAB_SECRETS_BACKEND", "env")
-    s = Settings(oauth_client_secrets_json=None)
+    s = Settings(oauth_client_secrets_json=None, google_oauth_client_secrets=None)
 
     with pytest.raises(RuntimeError, match="secrets pull"):
+        fluxo_oauth(ESCOPO, s)
+
+
+def test_fluxo_oauth_cai_para_o_arquivo_quando_o_segredo_falta(tmp_path, monkeypatch):
+    """O campo `google_oauth_client_secrets` existia mas era ignorado pelo fluxo.
+
+    Offline (ou com backend=env) o JSON do arquivo tem que servir -- e a mensagem de
+    erro antiga mandava rodar `secrets pull` mesmo com o arquivo ja materializado.
+    """
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("DATALAB_SECRETS_BACKEND", "env")
+    caminho = tmp_path / "oauth_client.json"
+    caminho.write_text(json.dumps(CLIENTE_FALSO), encoding="utf-8")
+    s = Settings(oauth_client_secrets_json=None, google_oauth_client_secrets=str(caminho))
+
+    fluxo = fluxo_oauth(ESCOPO, s)
+
+    assert fluxo.client_config["client_id"] == "abc.apps.googleusercontent.com"
+
+
+def test_fluxo_oauth_arquivo_inexistente_explica(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("DATALAB_SECRETS_BACKEND", "env")
+    s = Settings(
+        oauth_client_secrets_json=None,
+        google_oauth_client_secrets=str(tmp_path / "nao-existe.json"),
+    )
+
+    with pytest.raises(RuntimeError, match="nao consegui ler"):
         fluxo_oauth(ESCOPO, s)
 
 

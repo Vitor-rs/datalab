@@ -68,6 +68,11 @@ def fluxo_oauth(scopes: list[str], s: Settings | None = None) -> Any:
     para a memoria e nada e escrito. O arquivo em .secrets/ que o `secrets pull` gera
     existe so para ferramenta de terceiro que insista em caminho.
 
+    Se o segredo nao estiver disponivel (offline, `DATALAB_SECRETS_BACKEND=env`, versao
+    ausente) e `google_oauth_client_secrets` apontar para um arquivo, ele e usado. E a
+    mesma precedencia do Settings: Secret Manager acima do disco, disco acima de nada.
+    Nesse caso o JSON toca o disco -- e a troca consciente para funcionar offline.
+
     Devolve o fluxo CONFIGURADO, nao autenticado: quem chama roda
     `flow.run_local_server(port=0)`, que abre o navegador. Autenticar e ato do usuario,
     nao efeito colateral de montar um objeto.
@@ -81,11 +86,25 @@ def fluxo_oauth(scopes: list[str], s: Settings | None = None) -> Any:
 
     from google_auth_oauthlib.flow import InstalledAppFlow
 
+    from datalab.analise import caminho_do_projeto
+
     s = s or settings()
     bruto = s.oauth_client_secrets_json
-    if bruto is None:
-        raise RuntimeError(
-            "o JSON do cliente OAuth nao esta disponivel.\n"
-            "Rode: uv run datalab secrets pull   (ou confira `datalab config`)"
-        )
-    return InstalledAppFlow.from_client_config(json.loads(bruto.get_secret_value()), scopes)
+    if bruto is not None:
+        config = json.loads(bruto.get_secret_value())
+    else:
+        caminho = s.google_oauth_client_secrets
+        if not caminho:
+            raise RuntimeError(
+                "o JSON do cliente OAuth nao esta disponivel.\n"
+                "Rode: uv run datalab secrets pull   (ou confira `datalab config`)"
+            )
+        alvo = caminho_do_projeto(caminho)
+        try:
+            config = json.loads(alvo.read_text(encoding="utf-8"))
+        except OSError as exc:
+            raise RuntimeError(
+                f"nao consegui ler o cliente OAuth em {alvo}: {exc}\n"
+                "Rode: uv run datalab secrets pull   (ou corrija GOOGLE_OAUTH_CLIENT_SECRETS)"
+            ) from exc
+    return InstalledAppFlow.from_client_config(config, scopes)
