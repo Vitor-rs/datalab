@@ -12,7 +12,8 @@ uv run datalab sql -f sql/ideb_por_uf.sql # primeira consulta
 ```
 
 **Fonte principal:** [Base dos Dados](https://basedosdados.org) — 1.978 tabelas públicas
-catalogadas em [`catalogo/`](catalogo/basedosdados.csv), do INEP ao IBGE.
+catalogadas em [`catalogo/`](catalogo/basedosdados.csv), do INEP ao IBGE. O recorte que
+você favoritou está mapeado em [`catalogo/favoritos.md`](catalogo/favoritos.md).
 
 O trabalho pesado acontece na nuvem; a iteração, no seu computador. 💸 `custo()` estima o
 preço da query **antes** de rodar, de graça.

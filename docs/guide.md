@@ -273,6 +273,33 @@ responderam — o acervo é quase todo aberto. Os 4 que negam leitura ficam sem 
 CSV de propósito: ausência de acesso não é zero. Dataset sem nenhuma tabela não entra no
 catálogo — não há linha para representar, e hoje são 4.
 
+### Favoritos e o mapeamento pessoal
+
+O acervo inteiro é uma coisa; o recorte que **você** usa é outra. O BigQuery não expõe as
+estrelas do Explorer por API, então os prints em [`resources/Captures/`](../resources/Captures/)
+são a fonte da verdade: um pipeline de OCR + leitura dos pixels da estrela monta o mapa,
+que é cruzado com metadados do BigQuery e com o histórico de jobs (coluna
+`ultima_utilizacao` = última consulta executada, não a última visita ao console).
+
+| arquivo | para quê |
+|---|---|
+| `catalogo/favoritos.csv` | uma linha por tabela, com `favorito` (sim/nao/desconhecido), `print`, `ultima_utilizacao`, linhas, bytes e colunas |
+| `catalogo/favoritos-datasets.csv` | uma linha por dataset, com totais |
+| `catalogo/favoritos.json` | o mesmo, aninhado, para código |
+| `catalogo/favoritos.md` | a leitura: favoritos, tabelas de cada um e pendências |
+
+```python
+import polars as pl
+
+favoritos = pl.read_csv("catalogo/favoritos.csv")
+favoritos.filter(pl.col("favorito") == "sim").sort("dataset", "tabela")
+```
+
+O que ficou fora fica explícito: **3** datasets têm a estrela coberta pelo tooltip
+(`desconhecido`) e **53** não entraram em nenhum print — o mapa diz isso em vez de fingir
+que são "não favoritos". Ver o README da pasta de capturas para a metodologia e as
+limitações.
+
 ## Notebooks (marimo) e consultas versionadas
 
 ```
