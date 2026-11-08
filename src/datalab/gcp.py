@@ -1,14 +1,52 @@
 """Clientes do Google Cloud, todos autenticados por ADC.
 
-Nenhuma chave de API aqui: `gcloud auth application-default login` basta para
-BigQuery e Vertex AI. Ver docs/guide.md, secao "Chaves de API".
+Nenhuma chave de API aqui: `gcloud auth application-default login` basta. Ver
+docs/guide.md, secao "Autenticacao".
 """
 
 from __future__ import annotations
 
+import os
+from functools import cache
+from pathlib import Path
 from typing import Any
 
 from datalab.config import Settings, settings
+
+
+def _arquivo_adc() -> Path:
+    """Onde o `gcloud auth application-default login` grava a credencial."""
+    if config := os.environ.get("CLOUDSDK_CONFIG"):
+        return Path(config) / "application_default_credentials.json"
+    raiz = (
+        Path(os.environ.get("APPDATA", Path.home())) if os.name == "nt" else Path.home() / ".config"
+    )
+    return raiz / "gcloud" / "application_default_credentials.json"
+
+
+@cache
+def credencial() -> Any:
+    """Credencial ADC do processo, lida uma vez so.
+
+    Sem `credentials=`, cada cliente do Google chama `google.auth.default()`, e com ADC de
+    usuario isso abre um subprocesso `gcloud` so para descobrir o projeto -- que aqui ja
+    vem do Settings. Medido: ~7,6 s POR CLIENTE; lendo o arquivo direto, 0,001 s.
+
+    `google.auth.load_credentials_from_file` faria o mesmo, mas esta deprecated. Service
+    account, ou ADC de outro tipo, segue o caminho normal do `google.auth.default()`.
+
+    Trocou de conta com o processo aberto (notebook)? Reinicie: a credencial fica em cache.
+    """
+    import google.auth
+    from google.oauth2.credentials import Credentials
+
+    arquivo = _arquivo_adc()
+    if "GOOGLE_APPLICATION_CREDENTIALS" not in os.environ and arquivo.is_file():
+        try:
+            return Credentials.from_authorized_user_file(str(arquivo))
+        except ValueError:  # o arquivo e de outro tipo de ADC
+            pass
+    return google.auth.default()[0]
 
 
 def cliente_bigquery(s: Settings | None = None, location: str | None = None) -> Any:
@@ -22,89 +60,16 @@ def cliente_bigquery(s: Settings | None = None, location: str | None = None) -> 
     None responde.
 
     Sem location, o BigQuery infere a regiao das tabelas referenciadas -- que e o que
-    se quer ao consultar. Passe location explicitamente ao CRIAR dataset seu, ai sim
-    usando settings().bigquery_location.
+    se quer ao consultar. Passe location explicitamente ao CRIAR dataset seu.
     """
     from google.cloud import bigquery
 
     s = s or settings()
     return bigquery.Client(
         project=s.google_cloud_project,
+        credentials=credencial(),
         location=location,
         default_query_job_config=bigquery.QueryJobConfig(
             maximum_bytes_billed=s.bigquery_maximo_bytes
         ),
     )
-
-
-def cliente_genai(s: Settings | None = None) -> Any:
-    """Cliente Gemini apontado para o Vertex AI, autenticado por ADC.
-
-    Com vertexai=True o SDK chama google.auth.default() e ignora chave de API.
-    """
-    from google import genai
-
-    s = s or settings()
-    if not s.google_genai_use_vertexai:
-        raise RuntimeError(
-            "google_genai_use_vertexai=False exige uma chave da Gemini Developer API.\n"
-            "Este projeto usa Vertex AI com ADC; deixe a flag em True."
-        )
-    # enterprise= e o nome atual do parametro; vertexai= continua funcionando, mas o
-    # proprio SDK o documenta como "Legacy flag for enterprise" (google/genai/client.py).
-    return genai.Client(
-        enterprise=True,
-        project=s.google_cloud_project,
-        location=s.google_cloud_location,
-    )
-
-
-def fluxo_oauth(scopes: list[str], s: Settings | None = None) -> Any:
-    """Monta o fluxo OAuth de usuario direto do Secret Manager, sem passar por disco.
-
-    A doc do Secret Manager pede para evitar entregar segredo a aplicacao pelo sistema
-    de arquivos. A API classica (`from_client_secrets_file`) obrigaria a um caminho;
-    `from_client_config` aceita o dict, entao o JSON do cliente vai do Secret Manager
-    para a memoria e nada e escrito. O arquivo em .secrets/ que o `secrets pull` gera
-    existe so para ferramenta de terceiro que insista em caminho.
-
-    Se o segredo nao estiver disponivel (offline, `DATALAB_SECRETS_BACKEND=env`, versao
-    ausente) e `google_oauth_client_secrets` apontar para um arquivo, ele e usado. E a
-    mesma precedencia do Settings: Secret Manager acima do disco, disco acima de nada.
-    Nesse caso o JSON toca o disco -- e a troca consciente para funcionar offline.
-
-    Devolve o fluxo CONFIGURADO, nao autenticado: quem chama roda
-    `flow.run_local_server(port=0)`, que abre o navegador. Autenticar e ato do usuario,
-    nao efeito colateral de montar um objeto.
-
-        from datalab.gcp import fluxo_oauth
-
-        fluxo = fluxo_oauth(["https://www.googleapis.com/auth/drive.readonly"])
-        credenciais = fluxo.run_local_server(port=0)
-    """
-    import json
-
-    from google_auth_oauthlib.flow import InstalledAppFlow
-
-    from datalab.analise import caminho_do_projeto
-
-    s = s or settings()
-    bruto = s.oauth_client_secrets_json
-    if bruto is not None:
-        config = json.loads(bruto.get_secret_value())
-    else:
-        caminho = s.google_oauth_client_secrets
-        if not caminho:
-            raise RuntimeError(
-                "o JSON do cliente OAuth nao esta disponivel.\n"
-                "Rode: uv run datalab secrets pull   (ou confira `datalab config`)"
-            )
-        alvo = caminho_do_projeto(caminho)
-        try:
-            config = json.loads(alvo.read_text(encoding="utf-8"))
-        except OSError as exc:
-            raise RuntimeError(
-                f"nao consegui ler o cliente OAuth em {alvo}: {exc}\n"
-                "Rode: uv run datalab secrets pull   (ou corrija GOOGLE_OAUTH_CLIENT_SECRETS)"
-            ) from exc
-    return InstalledAppFlow.from_client_config(config, scopes)

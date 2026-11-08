@@ -6,18 +6,15 @@ readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     # Google Cloud
-    "google-cloud-bigquery[bqstorage,pandas]>=3.44",
-    "google-genai>=2.22",
+    "google-cloud-bigquery[bqstorage]>=3.44",
     # Dados
     "duckdb>=1.5",
     "polars>=1.44",
-    # API
+    # Windows nao traz banco de fusos: sem isto o polars quebra em coluna TIMESTAMP ao
+    # converter para Python, e o marimo ao exibir. Antes vinha de arrasto com o pandas.
+    "tzdata; sys_platform == 'win32'",
     # Config
     "pydantic-settings>=2.15",
-    "google-cloud-secret-manager>=2.30.0",
-    "google-crc32c>=1.8.0",
-    "python-dotenv>=1.2.3",
-    "google-auth-oauthlib>=1.4.1",
 ]
 
 [project.scripts]
@@ -26,10 +23,11 @@ datalab = "datalab:main"
 [dependency-groups]
 # marimo no sync padrao: os notebooks sao .py que fazem `import marimo`, entao sem ele
 # nem importam. Ele substituiu o Jupyter -- ipykernel e jupyterlab sairam junto.
+# [sql] traz o sqlglot: sem ele o marimo perde, calado, as dependencias das celulas SQL.
 dev = [
     "pytest>=9.1",
     "ruff>=0.16",
-    "marimo>=0.24.0",
+    "marimo[sql]>=0.24.0",
 ]
 
 [build-system]
@@ -43,15 +41,9 @@ build-backend = "uv_build"
 # https://docs.astral.sh/uv/reference/settings/#required-version
 required-version = ">=0.12.3"
 
-# Nao ha [tool.uv.workspace] aqui de proposito -- e o motivo NAO e "so tenho um pacote".
-# Por esse criterio a decisao viraria assim que aparecesse o segundo projeto, e nao vira.
-# O que desqualifica workspace e outra frase da doc: ele nao serve para membros com
-# requisitos conflitantes ou que queiram ambiente separado. Projeto de estudo independente
-# quer as duas coisas. Medido: o workspace tem UM venv so, e `uv sync --package` desinstala
-# as dependencias do outro membro ao trocar de projeto.
-# Para separar dependencia por projeto sem workspace, use [dependency-groups], que este
-# arquivo ja usa (dev).
-# https://docs.astral.sh/uv/concepts/projects/workspaces/#when-not-to-use-workspaces
+# Nao ha [tool.uv.workspace] aqui de proposito: projeto de estudo independente quer
+# requisitos e ambiente separados, e workspace tem UM venv so. Medido e explicado no guia,
+# secao "Por que nao ha workspace do uv". Para separar dependencia, use [dependency-groups].
 #
 # Nao ha [tool.uv.build-backend] aqui de proposito: os defaults do uv_build ja
 # resolvem este layout (module-root = "src", module-name derivado do nome do pacote).
@@ -97,10 +89,3 @@ auto_instantiate = false
 # Saida de celula SQL como relacao preguicosa do DuckDB, em vez de DataFrame pronto:
 # nao materializa o resultado inteiro na RAM. Importa num laptop de 8 GB.
 default_sql_output = "native"
-
-# NAO injetar o .env no ambiente. Medido: sem isto, DATALAB_API_KEY aparece em
-# os.environ durante a execucao do notebook -- e o `datalab config` passa a mostrar
-# "ambiente" na coluna de origem para todo campo, escondendo justamente o que aquele
-# comando existe para revelar. O datalab ja le o .env sozinho, pelo pydantic-settings.
-# E o mesmo motivo pelo qual "python.envFile" esta vazio no .vscode/settings.json.
-dotenv = []

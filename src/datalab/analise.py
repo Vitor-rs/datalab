@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from datalab.config import Settings
-from datalab.gcp import cliente_bigquery
+from datalab.gcp import cliente_bigquery, credencial
 
 GIB = 1024**3
 
@@ -29,11 +29,11 @@ GIB = 1024**3
 def raiz_do_projeto(a_partir_de: Path | None = None) -> Path:
     """Sobe procurando o pyproject.toml. Se nao achar, devolve o diretorio atual.
 
-    Existe porque depender do cwd e uma armadilha silenciosa: o Jupyter roda o
-    notebook a partir da pasta DELE, nao da raiz do repo. Um notebook em notebooks/
-    entao nao acharia sql/ nem data/. Da para consertar isso no VS Code com
-    jupyter.notebookFileRoot, mas so no VS Code -- no navegador e no nbconvert
-    continuava quebrando. Resolver aqui vale em todo lugar.
+    Existe porque depender do cwd e uma armadilha silenciosa: a extensao do marimo
+    roda o notebook a partir da pasta DELE, nao da raiz do repo. Um notebook em
+    notebooks/ entao nao acharia sql/ nem data/. Da para consertar isso no VS Code com
+    marimo.notebookFileRoot, mas so no VS Code -- fora dele continuaria quebrando.
+    Resolver aqui vale em todo lugar.
     """
     inicio = (a_partir_de or Path(__file__)).resolve()
     for pasta in (inicio, *inicio.parents):
@@ -84,14 +84,9 @@ def q_arquivo(caminho: Path | str, s: Settings | None = None, teto_gb: float | N
     Consulta que valeu a pena merece virar arquivo em sql/, com nome e historico no
     git, em vez de morrer numa celula de notebook. Caminho relativo e resolvido contra
     a RAIZ do projeto, nao contra o diretorio atual: assim o mesmo notebook funciona no
-    VS Code, no Jupyter do navegador e no nbconvert, que rodam com cwd diferentes.
+    VS Code, no `marimo edit` e rodando o .py direto, que podem ter cwd diferentes.
     """
     return q(caminho_do_projeto(caminho).read_text(encoding="utf-8"), s, teto_gb)
-
-
-def para_pandas(sql: str, s: Settings | None = None, teto_gb: float | None = None) -> Any:
-    """Mesmo que `q`, mas devolvendo pandas -- util com bibliotecas que so falam pandas."""
-    return _resultado(sql, s, teto_gb).to_dataframe()
 
 
 def _leitor_rapido() -> Any:
@@ -107,7 +102,7 @@ def _leitor_rapido() -> Any:
     try:
         from google.cloud import bigquery_storage
 
-        return bigquery_storage.BigQueryReadClient()
+        return bigquery_storage.BigQueryReadClient(credentials=credencial())
     except Exception:
         return None
 

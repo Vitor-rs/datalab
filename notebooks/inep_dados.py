@@ -1,77 +1,44 @@
 import marimo
 
 __generated_with = "0.24.0"
-app = marimo.App(auto_download=["html", "ipynb"])
+app = marimo.App(auto_download=["html"])
 
 
 @app.cell
 def _():
-    import importlib.util
-
     import marimo as mo
 
-    _basedosdados_disponivel = (
-        importlib.util.find_spec("basedosdados") is not None
-    )
-
-    if _basedosdados_disponivel:
-        import basedosdados as bd
-    else:
-        bd = None
-    return bd, mo
+    from datalab.analise import q
+    return mo, q
 
 
 @app.cell
-def _(bd, mo):
-    _aviso_dependencia = (
-        ""
-        if bd is not None
-        else """
-
-    > **Dependência ausente:** execute `uv pip install basedosdados` no terminal do projeto e reinicie o notebook.
-    """
-    )
-
-    mo.md(f"""
+def _(mo):
+    mo.md("""
     # Consulta à Base dos Dados
 
     Tabela: `basedosdados.br_abrinq_oca.municipio_primeira_infancia`
 
-    Como a tabela é grande, o fluxo abaixo consulta primeiro o **esquema** e depois baixa apenas uma amostra filtrada. É necessário informar um projeto Google Cloud com faturamento do BigQuery habilitado.
-    {_aviso_dependencia}
+    Como a tabela é grande, o fluxo abaixo consulta primeiro o **esquema** e depois baixa apenas uma amostra filtrada.
     """)
     return
 
 
 @app.cell
 def _(mo):
-    projeto_gcp = mo.ui.text(
-        label="Projeto GCP para faturamento",
-        placeholder="meu-projeto-gcp",
-        full_width=True,
-    )
     carregar_esquema = mo.ui.run_button(label="Consultar esquema")
-    mo.vstack([projeto_gcp, carregar_esquema])
-    return carregar_esquema, projeto_gcp
+    carregar_esquema
+    return (carregar_esquema,)
 
 
 @app.cell
-def _(bd, carregar_esquema, mo, projeto_gcp):
-    mo.stop(
-        bd is None,
-        mo.md("Instale `basedosdados` com `uv pip install basedosdados` e reinicie o notebook."),
-    )
+def _(carregar_esquema, mo, q):
     mo.stop(
         not carregar_esquema.value,
         mo.md("Clique em **Consultar esquema** para listar as colunas."),
     )
-    mo.stop(
-        not projeto_gcp.value.strip(),
-        mo.md("Informe o ID do seu projeto GCP antes de consultar."),
-    )
 
-    esquema_primeira_infancia = bd.read_sql(
-        query="""
+    esquema_primeira_infancia = q("""
         SELECT
           ordinal_position,
           column_name,
@@ -80,9 +47,7 @@ def _(bd, carregar_esquema, mo, projeto_gcp):
         FROM `basedosdados.br_abrinq_oca.INFORMATION_SCHEMA.COLUMNS`
         WHERE table_name = 'municipio_primeira_infancia'
         ORDER BY ordinal_position
-        """,
-        billing_project_id=projeto_gcp.value.strip(),
-    )
+    """)
     esquema_primeira_infancia
     return
 
@@ -131,26 +96,10 @@ def _(mo):
 
 
 @app.cell
-def _(
-    bd,
-    executar_amostra,
-    limite_linhas,
-    mo,
-    municipio_ibge,
-    periodo_anos,
-    projeto_gcp,
-):
-    mo.stop(
-        bd is None,
-        mo.md("Instale `basedosdados` com `uv pip install basedosdados` e reinicie o notebook."),
-    )
+def _(executar_amostra, limite_linhas, mo, municipio_ibge, periodo_anos, q):
     mo.stop(
         not executar_amostra.value,
         mo.md("Defina os filtros e clique em **Consultar amostra**."),
-    )
-    mo.stop(
-        not projeto_gcp.value.strip(),
-        mo.md("Informe o ID do seu projeto GCP antes de consultar."),
     )
 
     _codigo_municipio = municipio_ibge.value.strip()
@@ -162,17 +111,14 @@ def _(
     _ano_inicial, _ano_final = (int(ano) for ano in periodo_anos.value)
     _limite = int(limite_linhas.value)
 
-    amostra_primeira_infancia = bd.read_sql(
-        query=f"""
+    amostra_primeira_infancia = q(f"""
         SELECT *
         FROM `basedosdados.br_abrinq_oca.municipio_primeira_infancia`
         WHERE id_municipio = '{_codigo_municipio}'
           AND SAFE_CAST(ano AS INT64) BETWEEN {_ano_inicial} AND {_ano_final}
         ORDER BY SAFE_CAST(ano AS INT64)
         LIMIT {_limite}
-        """,
-        billing_project_id=projeto_gcp.value.strip(),
-    )
+    """)
     amostra_primeira_infancia
     return
 

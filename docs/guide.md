@@ -1,7 +1,12 @@
 # datalab
 
 Laboratório de dados sobre o projeto **`datalab-io`** no Google Cloud.
-Projeto base `uv`, sem exercícios e sem automação — só o ambiente pronto.
+Projeto base `uv`, sem exercícios e sem automação — ambiente pronto, catálogo da Base
+dos Dados e um notebook de partida.
+
+**Para estudar:** [Onde processar](#onde-processar-nuvem-disco-ou-memória) · [Consultando o BigQuery](#consultando-o-bigquery) · [Catálogo](#catálogo-da-base-dos-dados) · [Notebooks](#notebooks-marimo-e-consultas-versionadas)
+
+**Infraestrutura:** [Projeto no GCP](#projeto-no-gcp) · [Autenticação](#autenticação) · [Modal](#gpu-no-modal-quando-precisar) · [MCP](#conectores-mcp) · [Editor](#editor) · [Em outro computador](#em-outro-computador)
 
 ## Começando
 
@@ -16,116 +21,23 @@ gcloud config configurations activate datalab
 gcloud auth application-default login
 ```
 
-Depois, os segredos:
+Depois, confira:
 
 ```bash
-uv run datalab secrets pull
 uv run datalab check
 ```
 
-O `pull` monta o `.env` a partir do Secret Manager; o `check` confere se tudo responde.
+O `check` confirma que a credencial existe e que o BigQuery responde.
 
 ## O que vem instalado
 
 | Área | Pacotes |
 |---|---|
-| Google Cloud | `google-cloud-bigquery[bqstorage,pandas]`, `google-genai`, `google-cloud-secret-manager`, `google-crc32c`, `google-auth-oauthlib` |
-| Dados | `duckdb`, `polars` (+ `pandas`/`pyarrow` via BigQuery) |
-| Config | `pydantic-settings`, `python-dotenv` |
+| Google Cloud | `google-cloud-bigquery[bqstorage]` |
+| Dados | `duckdb`, `polars` (+ `pyarrow` via BigQuery) |
+| Config | `pydantic-settings` |
 | Dev | `pytest`, `ruff` |
-| Notebook | `marimo` |
-
-## Projeto no GCP
-
-| Recurso | Valor |
-|---|---|
-| Project ID | `datalab-io` |
-| Project number | `605860173974` |
-| Região (dados) | `southamerica-east1` |
-| Location (Vertex/Gemini) | `global` — ver abaixo |
-| Service account | `datalab-service-acc@datalab-io.iam.gserviceaccount.com` |
-| Cliente OAuth | `datalab-client` |
-| Chaves de API | `datalab-api`, `datalab-gemini-api`, `datalab-agent_platform-api` — redundantes, ver [Chaves de API](#chaves-de-api) |
-
-## Segredos
-
-O Secret Manager do `datalab-io` é a fonte da verdade; o `.env` local é só o espelho
-offline. Como o ADC já funciona em qualquer máquina onde você rodou
-`gcloud auth application-default login`, **não existe segredo-raiz para transportar** —
-a leitura se autentica sozinha. É o que torna o Secret Manager melhor que os secrets do
-GitHub para este caso: secrets do Actions são *write-only*, você grava e nunca mais lê.
-
-```bash
-uv run datalab secrets push    # .env -> Secret Manager
-uv run datalab secrets pull    # Secret Manager -> .env   (o comando da máquina nova)
-uv run datalab secrets list    # o que existe lá
-uv run datalab config          # o que está valendo agora, e de onde veio cada valor
-```
-
-O `pull` lê tudo antes de escrever qualquer coisa: se algum segredo não vier, ele aborta
-sem tocar no `.env`. Isso não é zelo excessivo — `ler()` devolve `None` tanto para "não
-existe" quanto para "sem rede", então escrever durante a leitura fazia um `pull` offline
-gravar um `.env` vazio por cima do bom. Quando a ausência for legítima (antes do primeiro
-`push`), use `--parcial`. O backup também nunca é sobrescrito: vira `.env.bak`, depois
-`.env.bak.1`, e assim por diante.
-
-| Secret | Conteúdo |
-|---|---|
-| `datalab-api-key` | chave das APIs de ferramentas |
-| `datalab-oauth-client` | JSON do cliente OAuth Desktop |
-
-Para OAuth de usuário (Drive, Sheets), `fluxo_oauth()` monta o fluxo direto do Secret
-Manager, **sem o JSON tocar o disco** — é o que a doc recomenda ao dizer para evitar
-entregar segredo à aplicação pelo sistema de arquivos:
-
-```python
-from datalab.gcp import fluxo_oauth
-
-fluxo = fluxo_oauth(["https://www.googleapis.com/auth/drive.readonly"])
-credenciais = fluxo.run_local_server(port=0)  # abre o navegador
-```
-
-O `.secrets/oauth_client.json` que o `pull` grava é só a saída para ferramenta de
-terceiro que exija caminho de arquivo. Ele fica em pasta própria, e não em `docs/`,
-porque credencial de runtime não deve dividir pasta com print e rascunho — uma faxina
-no `docs/` levaria a credencial junto.
-
-Precedência: **ambiente > Secret Manager > `.env` > default**. O Secret Manager fica
-acima do `.env` de propósito — na ordem inversa, um `.env` velho esquecido numa máquina
-venceria em silêncio a chave que você acabou de rotacionar na nuvem. Variáveis de
-ambiente continuam vencendo tudo, que é o que se quer ao depurar. Para trabalhar sem
-rede: `DATALAB_SECRETS_BACKEND=env` — variável de **ambiente**, não linha do `.env`
-(o `config.py` lê do `os.environ`).
-
-O `secrets pull` materializa um `.env` em disco, o que contraria a recomendação do Google
-de ler a API direto em vez de passar por arquivo. É uma troca deliberada: o `.env` é o
-que mantém o laboratório utilizável offline. Em produção, leia `datalab.config.settings()`
-— aí o valor vem da API, sem passar pelo disco.
-
-**Custo: zero**, com folga. O free tier cobre 6 versões ativas e 10.000 acessos por mês,
-agregados por conta de faturamento — este projeto usa 2 versões. Acima disso são
-US$ 0,06 por versão ativa/mês. A única armadilha é acumular versões antigas: `Enabled`
-**e** `Disabled` contam como ativas, só `Destroyed` é grátis. Ao subir uma versão nova,
-desabilite a anterior e destrua depois de alguns dias.
-
-### Chaves de API
-
-As três chaves do projeto são redundantes aqui, e a razão está escrita na doc do Google:
-se a requisição já leva um access token OAuth 2.0 do mesmo projeto, a chave passada é
-**ignorada**. O ADC entrega exatamente esse token.
-
-- **Vertex AI** (`aiplatform`) — ADC basta. Testado neste projeto, sem chave nenhuma,
-  em `southamerica-east1` e em `global`.
-- **Drive e Sheets** — chave de API só alcança dado público; dado de usuário exige OAuth.
-- **Cloud Storage** — a página de autenticação sequer lista chave de API como método.
-
-Por isso `GOOGLE_GENAI_USE_VERTEXAI=true` é o default: o caminho da Gemini Developer API
-(`generativelanguage`) exigiria chave, o do Vertex não.
-
-O `client_secret.json` do cliente Desktop é outra história e vale guardar — não por
-confidencialidade, já que a RFC 8252 §8.5 diz que segredo de app instalado não é
-confidencial, mas porque desde 2025 o Google o armazena com hash e ele só pode ser
-baixado **uma vez**. Perdeu o arquivo, rotaciona.
+| Notebook | `marimo[sql]` (com `sqlglot`, para as dependências entre células SQL) |
 
 ## Onde processar: nuvem, disco ou memória
 
@@ -179,56 +91,37 @@ cobrem terreno que o DuckDB já cobre.
 Parquet e Arrow são a cola entre as três engines — é por isso que um adaptador caseiro não
 faz falta. O `q()` já faz `pl.from_arrow(...)` e o `para_duckdb()` registra Arrow direto.
 
-## GPU no Modal, quando precisar
+## Consultando o BigQuery
 
-O BigQuery resolve dado grande; ele não resolve GPU. Para treino, inferência ou estatística
-pesada, o caminho é o Modal — e ele entra **sem uma linha no `pyproject.toml`**:
+```python
+from datalab.analise import q, custo, para_duckdb
+
+custo("SELECT * FROM `bigquery-public-data.usa_names.usa_1910_2013`")  # bytes, sem rodar
+q("SELECT name, SUM(number) AS total FROM ... GROUP BY name")  # polars.DataFrame
+para_duckdb("SELECT ...", tabela="nomes")  # baixa para o DuckDB
+```
+
+Pela linha de comando — **aspas simples**, porque o backtick do BigQuery vira substituição
+de comando dentro de aspas duplas no bash:
 
 ```bash
-uv tool install modal    # isolado, fora do projeto
-modal setup              # uma vez, se ~/.modal.toml não existir
-modal run nuvem/exemplo_gpu.py
+uv run datalab sql --custo 'SELECT * FROM `bigquery-public-data.usa_names.usa_1910_2013`'
+uv run datalab sql 'SELECT name, SUM(number) AS t FROM ... GROUP BY name LIMIT 5'
 ```
 
-A imagem remota é declarada dentro do próprio arquivo com `modal.Image`, então `torch` e
-companhia são instalados no container do Modal, **nunca** no seu laptop. Verificado:
+`custo()` usa *dry run*: estima os bytes sem executar e sem cobrar. O teto (`teto_gb`, ou
+`--teto-gb`) é opcional e vem desligado — travar exploração custaria mais do que a conta
+que evitaria. `para_duckdb()` existe para parar de pagar leitura repetida: puxe uma vez,
+itere localmente à vontade.
 
-```
-GPU remota: {'gpu': 'Tesla T4, 15360 MiB'}
-```
+**Nenhum cliente fixa região.** Não é descuido: `bigquery-public-data` e `basedosdados`
+vivem na multirregião `US`, e um cliente preso em `southamerica-east1` responde
+`Forbidden ... or perhaps it does not exist` — que parece falta de permissão e manda você
+caçar IAM à toa. Sem `location`, o BigQuery infere a região das tabelas citadas. Para
+**criar** dataset seu, passe a região: `cliente_bigquery(location="southamerica-east1")`.
 
-A pasta chama-se `nuvem/` e não `modal/` de propósito: uma pasta com esse nome sombrearia
-o pacote `modal` no import.
-
-**No Windows, exporte `PYTHONIOENCODING=utf-8` antes do `modal run`.** O CLI do Modal
-imprime `✓` e o console em cp1252 derruba o comando com `charmap codec can't encode`.
-
-O padrão para este projeto: **agregue no BigQuery, treine no Modal**. O SQL reduz bilhões
-de linhas ao recorte que interessa e só o recorte atravessa a rede. Mandar tabela bruta para
-lá é pagar leitura e transferência para fazer na GPU um filtro que o SQL faz de graça.
-
-### Onde fica o `.mcp.json`
-
-Na **raiz do repositório**, e é lá que deve ficar: é a convenção de MCP com escopo de
-projeto do Claude Code, que o carrega ao abrir a pasta. No VS Code, o Copilot usa um
-arquivo próprio (`.vscode/mcp.json`, quando você o configurar) — ferramenta diferente,
-arquivo diferente. Não duplique.
-
-Só o conector `bigquery` continua registrado. O `cloud-run` saiu: não respondeu uma vez
-sequer, e o Modal ocupou o lugar dele. E o `BIGQUERY_LOCATION` foi removido do bloco — ele
-prendia a região e faria o conector falhar justamente na Base dos Dados, que vive na
-multirregião `US`. Mesma armadilha que o `cliente_bigquery()` já tinha corrigido no código.
-
-### Sobre MCP de Modal e de Colab
-
-**Não existe MCP oficial do Modal** — confirmado na org `modal-labs` no GitHub e no registro
-oficial de MCP (busca na web afirma que existe; é falso). O que eles têm de primeira parte
-para agentes é `modal skills install --claude`, que instala Agent Skills, não MCP.
-
-O [colab-mcp](https://github.com/googlecolab/colab-mcp) é real e oficial do `googlecolab`,
-mas é um *proxy*: expõe uma ferramenta só, e as de notebook chegam pelo frontend do Colab
-por websocket depois que você conecta uma aba à mão. Há falha reportada no Windows
-(`WinError 10013`). Não instalado.
+Custo: o BigQuery cobra pelos **bytes lidos**, não pelas linhas retornadas — `LIMIT` não
+reduz a conta. Use `dry_run` antes de qualquer query grande.
 
 ## Catálogo da Base dos Dados
 
@@ -277,8 +170,8 @@ catálogo — não há linha para representar, e hoje são 4.
 
 O acervo inteiro é uma coisa; o recorte que **você** usa é outra. O BigQuery não expõe as
 estrelas do Explorer por API, então os prints em [`resources/Captures/`](../resources/Captures/)
-são a fonte da verdade: um pipeline de OCR + leitura dos pixels da estrela monta o mapa,
-que é cruzado com metadados do BigQuery e com o histórico de jobs (coluna
+são a fonte da verdade: um OCR + leitura dos pixels da estrela montou o mapa uma vez
+(o script não está no repositório: atualizar agora é editar os CSV), cruzado com metadados do BigQuery e com o histórico de jobs (coluna
 `ultima_utilizacao` = última consulta executada, não a última visita ao console).
 
 | arquivo | para quê |
@@ -295,10 +188,10 @@ favoritos = pl.read_csv("catalogo/favoritos.csv")
 favoritos.filter(pl.col("favorito") == "sim").sort("dataset", "tabela")
 ```
 
-O que ficou fora fica explícito: **3** datasets têm a estrela coberta pelo tooltip
-(`desconhecido`) e **53** não entraram em nenhum print — o mapa diz isso em vez de fingir
-que são "não favoritos". Ver o README da pasta de capturas para a metodologia e as
-limitações.
+O que ficou fora fica explícito: dataset com a estrela coberta pelo tooltip, ou que não
+entrou em nenhum print, vira `desconhecido` — o mapa diz isso em vez de fingir que são
+"não favoritos", e os totais estão em `catalogo/favoritos.md`. Ver o README da pasta de
+capturas para a metodologia e as limitações.
 
 ## Notebooks (marimo) e consultas versionadas
 
@@ -340,24 +233,19 @@ BigQuery — e chama `engine.execute(query)` direto. Lendo o fonte do marimo (`_
 apontada ao BigQuery **não passa pelo `custo()` nem pelo `teto_gb`**. Seria um `SELECT *`
 numa tabela de bilhões de linhas a um Ctrl+Enter de distância, sem estimativa.
 
-### Quatro travas no `pyproject.toml`
+### Três travas no `pyproject.toml`
 
 ```toml
 [tool.marimo.runtime]
 on_cell_change = "lazy"        # não reexecuta célula sozinha
 auto_instantiate = false       # não roda tudo ao abrir
 default_sql_output = "native"  # relação preguiçosa, não materializa na RAM
-dotenv = []                    # não injeta o .env no ambiente (ver abaixo)
 ```
 
 As duas primeiras existem porque o marimo é **reativo**: por padrão, mexer numa célula
 reroda as que dependem dela. Num notebook em que uma célula chama `q()`, isso tem preço em
 bytes lidos. Com `lazy`, a célula fica marcada como desatualizada e espera você mandar
 rodar. A terceira é por causa dos 8 GB de RAM.
-
-`dotenv = []` desliga a injeção do `.env` no ambiente. Medido: sem isso, `DATALAB_API_KEY`
-aparece em `os.environ` durante a execução, e o `datalab config` passa a mostrar `ambiente`
-como origem de todo campo — escondendo exatamente o que aquele comando serve para revelar.
 
 **Atenção a um buraco:** `marimo run` (modo app, só leitura) **força autorun** e ignora o
 `lazy`. No `kernel_lifecycle.py` do marimo o comentário é literal — *"Run mode forces
@@ -392,6 +280,62 @@ fazer.
 - **Create setup cell** — cria a célula do topo, que roda antes de todas e dispensa
   devolver os imports célula a célula. O `00_comeco.py` já usa.
 
+## Projeto no GCP
+
+| Recurso | Valor |
+|---|---|
+| Project ID | `datalab-io` |
+| Project number | `605860173974` |
+| Região (dados) | `southamerica-east1` |
+| Service account | `datalab-service-acc@datalab-io.iam.gserviceaccount.com` |
+
+## Autenticação
+
+Só ADC: `gcloud auth application-default login`, uma vez por máquina. Nenhum segredo viaja
+entre máquinas, porque nenhum código do laboratório lê segredo.
+
+As chaves de API criadas no Console continuam lá, sem uso aqui: se a requisição já leva um
+access token OAuth 2.0 do mesmo projeto, o Google **ignora** a chave, e o ADC entrega
+exatamente esse token.
+
+Os dois segredos antigos (`datalab-api-key` e `datalab-oauth-client`) seguem guardados no
+Secret Manager do projeto. Se um dia precisar do cliente OAuth para Drive ou Sheets:
+
+```bash
+gcloud secrets versions access latest --secret=datalab-oauth-client --project=datalab-io
+```
+
+Vale guardar: desde 2025 o Google armazena o `client_secret.json` com hash e ele só pode
+ser baixado **uma vez** do Console. Perdeu o segredo, rotaciona.
+
+## GPU no Modal, quando precisar
+
+O BigQuery resolve dado grande; ele não resolve GPU. Para treino, inferência ou estatística
+pesada, o caminho é o Modal — e ele entra **sem uma linha no `pyproject.toml`**:
+
+```bash
+uv tool install modal    # isolado, fora do projeto
+modal setup              # uma vez, se ~/.modal.toml não existir
+modal run nuvem/exemplo_gpu.py
+```
+
+A imagem remota é declarada dentro do próprio arquivo com `modal.Image`, então `torch` e
+companhia são instalados no container do Modal, **nunca** no seu laptop. Verificado:
+
+```
+GPU remota: {'gpu': 'Tesla T4, 15360 MiB'}
+```
+
+A pasta chama-se `nuvem/` e não `modal/` de propósito: uma pasta com esse nome sombrearia
+o pacote `modal` no import.
+
+**No Windows, exporte `PYTHONIOENCODING=utf-8` antes do `modal run`.** O CLI do Modal
+imprime `✓` e o console em cp1252 derruba o comando com `charmap codec can't encode`.
+
+O padrão para este projeto: **agregue no BigQuery, treine no Modal**. O SQL reduz bilhões
+de linhas ao recorte que interessa e só o recorte atravessa a rede. Mandar tabela bruta para
+lá é pagar leitura e transferência para fazer na GPU um filtro que o SQL faz de graça.
+
 ## Conectores MCP
 
 `.mcp.json` registra um servidor, autenticado pelo **ADC** (`gcloud auth
@@ -410,57 +354,28 @@ como trava de custo, agora em 100 GiB (era 1 GB, que barraria consulta legítima
 Se um dia quiser apertar: `protected` confina a escrita ao dataset temporário da sessão
 (ainda dá `CREATE TEMP TABLE`), e `blocked` deixa só `SELECT`.
 
-## Consultando o BigQuery
+### Onde fica o `.mcp.json`
 
-```python
-from datalab.analise import q, custo, para_duckdb
+Na **raiz do repositório**, e é lá que deve ficar: é a convenção de MCP com escopo de
+projeto do Claude Code, que o carrega ao abrir a pasta. No VS Code, o Copilot usa um
+arquivo próprio (`.vscode/mcp.json`, quando você o configurar) — ferramenta diferente,
+arquivo diferente. Não duplique.
 
-custo("SELECT * FROM `bigquery-public-data.usa_names.usa_1910_2013`")  # bytes, sem rodar
-q("SELECT name, SUM(number) AS total FROM ... GROUP BY name")  # polars.DataFrame
-para_duckdb("SELECT ...", tabela="nomes")  # baixa para o DuckDB
-```
+Só o conector `bigquery` continua registrado. O `cloud-run` saiu: não respondeu uma vez
+sequer, e o Modal ocupou o lugar dele. E o `BIGQUERY_LOCATION` foi removido do bloco — ele
+prendia a região e faria o conector falhar justamente na Base dos Dados, que vive na
+multirregião `US`. Mesma armadilha que o `cliente_bigquery()` já tinha corrigido no código.
 
-Pela linha de comando — **aspas simples**, porque o backtick do BigQuery vira substituição
-de comando dentro de aspas duplas no bash:
+### Sobre MCP de Modal e de Colab
 
-```bash
-uv run datalab sql --custo 'SELECT * FROM `bigquery-public-data.usa_names.usa_1910_2013`'
-uv run datalab sql 'SELECT name, SUM(number) AS t FROM ... GROUP BY name LIMIT 5'
-```
+**Não existe MCP oficial do Modal** — confirmado na org `modal-labs` no GitHub e no registro
+oficial de MCP (busca na web afirma que existe; é falso). O que eles têm de primeira parte
+para agentes é `modal skills install --claude`, que instala Agent Skills, não MCP.
 
-`custo()` usa *dry run*: estima os bytes sem executar e sem cobrar. O teto (`teto_gb`, ou
-`--teto-gb`) é opcional e vem desligado — travar exploração custaria mais do que a conta
-que evitaria. `para_duckdb()` existe para parar de pagar leitura repetida: puxe uma vez,
-itere localmente à vontade.
-
-**Nenhum cliente fixa região.** Não é descuido: `bigquery-public-data` e `basedosdados`
-vivem na multirregião `US`, e um cliente preso em `southamerica-east1` responde
-`Forbidden ... or perhaps it does not exist` — que parece falta de permissão e manda você
-caçar IAM à toa. Sem `location`, o BigQuery infere a região das tabelas citadas. O
-`bigquery_location` do `Settings` continua valendo para quando você **criar** dataset seu:
-`cliente_bigquery(location=...)`.
-
-Para o Gemini, `cliente_genai()` devolve um cliente apontado ao Vertex AI — sem chave de
-API. Guarde-o numa variável: encadear `cliente_genai().models.generate_content(...)` deixa
-o cliente virar lixo antes da chamada, e o `__del__` dele fecha a conexão por baixo.
-
-### Por que a inferência sai de `southamerica-east1`
-
-Porque São Paulo não serve os modelos atuais. Medido contra o `datalab-io` em 03/09/2026:
-
-| Location | `gemini-2.5-flash` | `gemini-3.5-flash-lite` | `gemini-3.1-flash-lite` | `gemini-3.5-flash` |
-|---|---|---|---|---|
-| `southamerica-east1` | ok | 404 | 404 | 404 |
-| `global` | ok | ok | ok | ok |
-
-A região só alcança a família 2.5, que se aposentou em **20/10/2026**. Daí
-`google_cloud_location = "global"` e o default `gemini-3.5-flash-lite` no `datalab check`.
-`bigquery_location` continua `southamerica-east1`: **o dado fica no Brasil, só a inferência
-sai**. Se residência de dados de prompt for requisito para você, o caminho é a multi-região
-`us` ou `eu` — não `southamerica-east1`, que simplesmente não tem os modelos.
-
-Custo: o BigQuery cobra pelos **bytes lidos**, não pelas linhas retornadas — `LIMIT` não
-reduz a conta. Use `dry_run` antes de qualquer query grande.
+O [colab-mcp](https://github.com/googlecolab/colab-mcp) é real e oficial do `googlecolab`,
+mas é um *proxy*: expõe uma ferramenta só, e as de notebook chegam pelo frontend do Colab
+por websocket depois que você conecta uma aba à mão. Há falha reportada no Windows
+(`WinError 10013`). Não instalado.
 
 ## Editor
 
@@ -481,12 +396,6 @@ tentar executar um diretório, falhar com `ENOENT` e cair no `ruff` de outro pro
 estiver aberto no editor, lintando este repositório com uma versão que não é a do
 `pyproject`. A extensão acha o `.venv` da raiz sozinha.
 
-Uma pegadinha já resolvida: `python.envFile` aponta por padrão para o `.env` e a extensão
-injeta aquilo no processo depurado. Como o `datalab` lê o `.env` por conta própria, a
-injeção faria todo campo chegar como variável de ambiente e o `datalab config` mostraria
-`ambiente` na coluna de origem para tudo — escondendo exatamente o que aquele comando serve
-para mostrar. Por isso o setting está vazio.
-
 ### Por que não há workspace do uv
 
 Porque o workspace não entrega o que ele parece prometer. A doc do uv o define para
@@ -506,7 +415,7 @@ raiz — que precisa entrar na lista, porque o único `.venv` está nela.
 
 ## Em outro computador
 
-O que **não** vem pelo git (e por isso precisa ser refeito): `.env`, `.secrets/`, `.venv/`,
+O que **não** vem pelo git (e por isso precisa ser refeito): `.venv/`,
 `data/`, `notebooks/__marimo__/` e o material de apoio em `docs/`. O guia é a exceção
 versionada de `docs/` (`docs/guide.md`); o resto da pasta é print e rascunho.
 
@@ -546,28 +455,14 @@ gcloud auth application-default set-quota-project datalab-io
 O `set-quota-project` não é opcional: sem ele as bibliotecas Python avisam a cada
 chamada e algumas APIs recusam a requisição.
 
-### 4. Segredos
-
-```bash
-uv run datalab secrets pull
-```
-
-Monta o `.env` e o `.secrets/oauth_client.json` a partir do Secret Manager. Nada para copiar
-à mão, nada para transportar: o ADC do passo 3 já autoriza a leitura.
-
-Só na primeira máquina, quando ainda não há nada na nuvem, o caminho é o inverso —
-`cp .env.example .env`, preencher em **Console > APIs e serviços > Credenciais**, e
-`uv run datalab secrets push`.
-
-### 5. Conferir
+### 4. Conferir
 
 ```bash
 toolbox --version
 uv run datalab check
 ```
 
-O `check` confere ADC, Secret Manager e BigQuery. Acrescente `--vertex` para incluir uma
-chamada real ao Gemini via Vertex — essa é cobrada, por isso fica fora do padrão.
+O `check` confere o ADC e o BigQuery.
 
 Rode o `toolbox --version` **antes** de abrir o Claude: ele confirma que o binário está
 instalado e no PATH (o `npm install -g @toolbox-sdk/server` já traz o binário da

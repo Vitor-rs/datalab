@@ -5,6 +5,8 @@ Sem rede: o cliente BigQuery e dublado. O DuckDB e local e roda de verdade.
 
 from __future__ import annotations
 
+import json
+
 import pyarrow as pa
 import pytest
 
@@ -13,12 +15,16 @@ from datalab.config import Settings
 
 TABELA = pa.table({"nome": ["Michael", "David"], "total": [422555, 364313]})
 
+# Guardada antes do conftest dublar `gcp.credencial`; __wrapped__ pula o cache.
+_credencial_real = gcp.credencial.__wrapped__
+
 
 class _Job:
     def __init__(self, bytes_lidos: int):
         self.total_bytes_processed = bytes_lidos
         self.usou_stream = False
         self.usou_to_arrow = False
+        self.leitor = None
 
     def result(self):
         return self
@@ -30,10 +36,8 @@ class _Job:
     def to_arrow_iterable(self, bqstorage_client=None):
         """Como o cliente real: entrega em lotes, nao de uma vez."""
         self.usou_stream = True
+        self.leitor = bqstorage_client
         yield from TABELA.to_batches(max_chunksize=1)
-
-    def to_dataframe(self):
-        return TABELA.to_pandas()
 
 
 class _ClienteFalso:
@@ -66,7 +70,6 @@ def test_cliente_bigquery_nao_fixa_regiao(monkeypatch):
     southamerica-east1 respondia Forbidden "or perhaps it does not exist" -- que parece
     falta de permissao. Sem location, o BigQuery infere a regiao das tabelas citadas.
     """
-    monkeypatch.setenv("DATALAB_SECRETS_BACKEND", "env")  # Settings() nao vai a nuvem
     capturado = {}
 
     class _BQFalso:
@@ -80,6 +83,51 @@ def test_cliente_bigquery_nao_fixa_regiao(monkeypatch):
 
     assert capturado["location"] is None, "location fixa quebra dataset publico"
     assert capturado["project"] == "datalab-io"
+
+
+def _proibe_default(*args, **kwargs):
+    raise AssertionError("foi pelo google.auth.default, que abre o gcloud")
+
+
+def test_credencial_le_o_arquivo_sem_abrir_o_gcloud(monkeypatch, tmp_path):
+    """`google.auth.default()` abre um subprocesso gcloud: ~7,6 s medidos, por cliente."""
+    (tmp_path / "application_default_credentials.json").write_text(
+        json.dumps(
+            {
+                "type": "authorized_user",
+                "client_id": "id",
+                "client_secret": "segredo",
+                "refresh_token": "token",
+                "quota_project_id": "datalab-io",
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.delenv("GOOGLE_APPLICATION_CREDENTIALS", raising=False)
+    monkeypatch.setenv("CLOUDSDK_CONFIG", str(tmp_path))
+    monkeypatch.setattr("google.auth.default", _proibe_default)
+
+    assert _credencial_real().quota_project_id == "datalab-io"
+
+
+def test_credencial_sem_arquivo_cai_no_default(monkeypatch, tmp_path):
+    esperada = object()
+    monkeypatch.delenv("GOOGLE_APPLICATION_CREDENTIALS", raising=False)
+    monkeypatch.setenv("CLOUDSDK_CONFIG", str(tmp_path))
+    monkeypatch.setattr("google.auth.default", lambda: (esperada, "projeto"))
+
+    assert _credencial_real() is esperada
+
+
+def test_credencial_de_service_account_nao_pega_o_atalho(monkeypatch, tmp_path):
+    """Com GOOGLE_APPLICATION_CREDENTIALS definida, quem resolve e o google.auth.default."""
+    (tmp_path / "application_default_credentials.json").write_text("{}", encoding="utf-8")
+    esperada = object()
+    monkeypatch.setenv("GOOGLE_APPLICATION_CREDENTIALS", str(tmp_path / "sa.json"))
+    monkeypatch.setenv("CLOUDSDK_CONFIG", str(tmp_path))
+    monkeypatch.setattr("google.auth.default", lambda: (esperada, "projeto"))
+
+    assert _credencial_real() is esperada
 
 
 def test_custo_usa_dry_run_e_nao_executa(cliente):
@@ -169,12 +217,15 @@ def test_para_duckdb_traz_em_lotes_e_nao_de_uma_vez(monkeypatch, tmp_path):
             return j
 
     monkeypatch.setattr(analise, "cliente_bigquery", lambda *a, **k: _Cli())
+    leitor = object()
+    monkeypatch.setattr(analise, "_leitor_rapido", lambda: leitor)
 
     linhas = analise.para_duckdb("SELECT 1", "t", caminho=tmp_path / "x.duckdb")
 
     assert linhas == 2
     assert jobs[-1].usou_stream is True, "tem que usar to_arrow_iterable"
     assert jobs[-1].usou_to_arrow is False, "nao pode materializar tudo de uma vez"
+    assert jobs[-1].leitor is leitor, "sem o cliente Storage cai no REST: 302 s contra 19 s"
 
 
 def test_para_duckdb_resultado_vazio_cria_tabela_com_esquema(monkeypatch, tmp_path):
@@ -276,9 +327,9 @@ def test_para_duckdb_falha_no_meio_nao_destroi_tabela_anterior(monkeypatch, tmp_
 def test_caminho_relativo_nao_depende_do_cwd(tmp_path, monkeypatch):
     """A armadilha que so apareceu executando o notebook headless.
 
-    O Jupyter roda o notebook a partir da pasta DELE. Com caminho resolvido pelo cwd,
-    q_arquivo("sql/x.sql") de um notebook em notebooks/ quebrava com FileNotFoundError
-    -- e so o VS Code estava configurado para contornar isso.
+    A extensao do marimo roda o notebook a partir da pasta DELE. Com caminho resolvido
+    pelo cwd, q_arquivo("sql/x.sql") de um notebook em notebooks/ quebra com
+    FileNotFoundError -- e so o VS Code esta configurado para contornar isso.
     """
     monkeypatch.chdir(tmp_path)
 

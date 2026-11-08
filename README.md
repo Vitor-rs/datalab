@@ -6,9 +6,11 @@
 **Stack:** ☁️ BigQuery · 🦆 DuckDB · 🐻‍❄️ Polars · 📓 marimo · 📦 uv
 
 ```bash
-uv sync                                   # ambiente
-uv run datalab check                      # confere credenciais
-uv run datalab sql -f sql/ideb_por_uf.sql # primeira consulta
+uv sync                                           # ambiente
+uv run datalab check                              # confere credenciais
+uv run datalab sql --custo -f sql/ideb_por_uf.sql # estima antes, de graça
+uv run datalab sql -f sql/ideb_por_uf.sql         # primeira consulta
+uv run marimo edit notebooks/00_comeco.py         # ponto de partida do estudo
 ```
 
 **Fonte principal:** [Base dos Dados](https://basedosdados.org) — 1.978 tabelas públicas

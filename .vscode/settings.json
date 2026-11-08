@@ -9,13 +9,6 @@
   // e o unico que funciona igual no Windows e no Linux.
   "python.terminal.activateEnvironment": true,
 
-  // Desligado de proposito. O default e ${workspaceFolder}/.env, e a extensao injeta
-  // essas variaveis no processo depurado -- mas o datalab ja le o .env sozinho, pelo
-  // pydantic-settings. Com a injecao ligada, tudo chegaria como variavel de ambiente e
-  // o `datalab config` mostraria "ambiente" na coluna de origem para todo campo,
-  // escondendo justamente o que aquele comando existe para revelar.
-  "python.envFile": "",
-
   "python.testing.pytestEnabled": true,
   "python.testing.unittestEnabled": false,
   // Vazio de proposito: testpaths ja esta em [tool.pytest.ini_options] no pyproject.

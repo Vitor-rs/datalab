@@ -28,15 +28,11 @@ Adicionar qualquer uma delas é copiar a pasta — nada mais.
 
 ## Atualizar quando o Google publicar versão nova
 
-```bash
-uv run datalab skills --sync
-```
-
-Ou à mão, de onde a extensão instala:
+Copie a pasta da skill de onde a extensão instala:
 
 ```
 %USERPROFILE%\.vscode\extensions\googlecloudtools.datacloud-<versao>\antigravity\skills\
 ```
 
 As cópias aqui são um retrato de uma versão. Elas **não** se atualizam sozinhas quando a
-extensão atualiza — é por isso que o comando de sync existe.
+extensão atualiza.

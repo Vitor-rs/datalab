@@ -1,8 +1,9 @@
 -- IDEB médio por UF e rede, anos finais do ensino fundamental.
 -- Roda com:  uv run datalab sql -f sql/ideb_por_uf.sql
 --
--- Leve de propósito: quatro colunas, filtro de ano. Rode `datalab sql --custo` antes
--- e compare com o que acontece se você trocar as colunas por SELECT *.
+-- Leve de propósito: esta tabela não tem partição, então só as colunas reduzem a conta
+-- (o filtro de ano não muda os bytes). Rode `datalab sql --custo` antes e compare com o
+-- que acontece se você trocar as colunas por SELECT *.
 SELECT
     sigla_uf,
     rede,

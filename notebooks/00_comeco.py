@@ -19,7 +19,7 @@ def _():
     trazem só o resultado. Célula SQL e `para_duckdb()` são **locais**. Polars é local.
 
     Caminhos relativos (`sql/`, `data/`) resolvem contra a raiz do repositório, então
-    valem no VS Code, no navegador e no `nbconvert`.
+    valem no VS Code, no `marimo edit` e rodando o `.py` direto.
     """)
     return
 
