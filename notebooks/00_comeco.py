@@ -4,10 +4,18 @@ __generated_with = "0.24.0"
 app = marimo.App()
 
 with app.setup:
-    # Celula de setup: roda antes de todas as outras, e o que esta aqui fica visivel em
-    # qualquer celula sem precisar ser devolvido. E o lugar dos imports.
+    # Célula de setup: roda antes de todas as outras, e o que está aqui fica visível em
+    # qualquer célula sem precisar ser devolvido. É o lugar dos imports.
     import marimo as mo
-    from datalab.analise import custo, para_duckdb, q, q_arquivo
+
+    from datalab.analise import (
+        caminho_do_projeto,
+        conectar_duckdb,
+        custo,
+        para_duckdb,
+        q,
+        q_arquivo,
+    )
 
 
 @app.cell(hide_code=True)
@@ -37,19 +45,19 @@ def _():
 
 @app.cell
 def _():
-    SQL = """
-    SELECT sigla_uf, rede, ROUND(AVG(ideb), 2) AS ideb_medio
-    FROM `basedosdados.br_inep_ideb.municipio`
-    WHERE ano = 2025 AND anos_escolares = 'finais (6-9)'
-    GROUP BY sigla_uf, rede
-    """
-    f"{custo(SQL) / 1024**2:.1f} MB seriam lidos"
-    return (SQL,)
+    sql_ideb = caminho_do_projeto("sql/ideb_por_uf.sql").read_text(encoding="utf-8-sig")
+    lidos = custo(sql_ideb)
+    (
+        f"{lidos / 1024**2:.1f} MiB seriam lidos"
+        if lidos is not None
+        else "Estimativa indisponível no dry run (RLS ou DDL)"
+    )
+    return (sql_ideb,)
 
 
 @app.cell
-def _(SQL):
-    q(SQL)  # executa no BigQuery, devolve polars
+def _(sql_ideb):
+    q(sql_ideb)  # executa no BigQuery e devolve polars.DataFrame
     return
 
 
@@ -66,27 +74,22 @@ def _():
     ## 2. Materializar e iterar de graça
 
     `para_duckdb()` traz em lotes para `data/datalab.duckdb`. Pagou a leitura uma vez;
-    daqui em diante a iteração é local.
+    daqui em diante a iteração é local (e `conectar_duckdb()` já aplica limite de 2 GB
+    para caber com folga em 8 GB de RAM).
     """)
     return
 
 
 @app.cell
-def _(SQL):
-    para_duckdb(SQL, tabela="ideb_uf")
-    return
+def _(sql_ideb):
+    linhas_ideb = para_duckdb(sql_ideb, tabela="ideb_uf")
+    return (linhas_ideb,)
 
 
 @app.cell
-def _():
-    import duckdb
-
-    from datalab.analise import DUCKDB_PADRAO, caminho_do_projeto
-
-    # DETACH antes: o marimo pode reexecutar a célula, e sem isto o ATTACH falha.
-    local = duckdb.connect()
-    local.execute("DETACH DATABASE IF EXISTS lab")
-    local.execute(f"ATTACH '{caminho_do_projeto(DUCKDB_PADRAO)}' AS lab (READ_ONLY)")
+def _(linhas_ideb):
+    _ = linhas_ideb
+    local = conectar_duckdb()
     return (local,)
 
 
@@ -96,7 +99,7 @@ def _(local):
     resultado = mo.sql(
         f"""
         SELECT rede, COUNT(*) AS ufs, ROUND(AVG(ideb_medio), 2) AS media
-        FROM lab.ideb_uf
+        FROM ideb_uf
         GROUP BY rede
         ORDER BY media DESC
         """,

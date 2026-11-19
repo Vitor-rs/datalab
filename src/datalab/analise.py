@@ -4,8 +4,8 @@ O caminho curto, sem boilerplate:
 
     from datalab.analise import q, custo
 
-    custo("SELECT * FROM `bigquery-public-data.usa_names.usa_1910_2013`")  # bytes, nao roda
-    q("SELECT name, SUM(number) AS total FROM ... GROUP BY name")          # polars.DataFrame
+    custo("SELECT * FROM `basedosdados.br_inep_ideb.municipio`")   # bytes, nao roda
+    q("SELECT sigla_uf, AVG(ideb) AS media FROM ... GROUP BY 1")   # polars.DataFrame
 
 O BigQuery cobra pelos bytes LIDOS, nao pelas linhas devolvidas -- `LIMIT` nao reduz a
 conta. Quem reduz e filtrar a coluna de particao e evitar `SELECT *`. Por isso `custo()`
@@ -17,58 +17,69 @@ exploracao seria pior que a conta que ele evita. Use quando for mexer em tabela 
 
 from __future__ import annotations
 
+import re
+import warnings
 from pathlib import Path
 from typing import Any
 
-from datalab.config import Settings
+from datalab.config import GIB, Settings, caminho_do_projeto, raiz_do_projeto
 from datalab.gcp import cliente_bigquery, credencial
 
-GIB = 1024**3
-
-
-def raiz_do_projeto(a_partir_de: Path | None = None) -> Path:
-    """Sobe procurando o pyproject.toml. Se nao achar, devolve o diretorio atual.
-
-    Existe porque depender do cwd e uma armadilha silenciosa: a extensao do marimo
-    roda o notebook a partir da pasta DELE, nao da raiz do repo. Um notebook em
-    notebooks/ entao nao acharia sql/ nem data/. Da para consertar isso no VS Code com
-    marimo.notebookFileRoot, mas so no VS Code -- fora dele continuaria quebrando.
-    Resolver aqui vale em todo lugar.
-    """
-    inicio = (a_partir_de or Path(__file__)).resolve()
-    for pasta in (inicio, *inicio.parents):
-        if (pasta / "pyproject.toml").is_file():
-            return pasta
-    return Path.cwd()
-
-
-def caminho_do_projeto(caminho: Path | str) -> Path:
-    """Resolve um caminho relativo contra a raiz do projeto; absoluto passa direto."""
-    p = Path(caminho)
-    return p if p.is_absolute() else raiz_do_projeto() / p
-
+__all__ = [
+    "DUCKDB_PADRAO",
+    "GIB",
+    "caminho_do_projeto",
+    "conectar_duckdb",
+    "custo",
+    "para_duckdb",
+    "q",
+    "q_arquivo",
+    "raiz_do_projeto",
+]
 
 DUCKDB_PADRAO = Path("data/datalab.duckdb")
 
+_RE_IDENTIFICADOR = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+_RE_MEMORIA = re.compile(r"^\d+(?:\.\d+)?\s*(?:B|KB|MB|GB|TB|KIB|MIB|GIB|TIB)$", re.IGNORECASE)
 
-def custo(sql: str, s: Settings | None = None) -> int:
-    """Bytes que a query leria. Dry run: nao executa e nao cobra nada."""
+
+def _custo_com_cliente(cli: Any, sql: str) -> int | None:
+    """Dry run com um cliente ja aberto.
+
+    Pode devolver None em DDL/scripts ou em tabelas com Row-Level Access Policy
+    (onde o BigQuery omite `totalBytesProcessed` no dry run).
+    """
     from google.cloud import bigquery
 
-    cli = cliente_bigquery(s)
     cfg = bigquery.QueryJobConfig(dry_run=True, use_query_cache=False)
     return cli.query(sql, job_config=cfg).total_bytes_processed
 
 
+def custo(sql: str, s: Settings | None = None) -> int | None:
+    """Bytes que a query leria, ou None se o BigQuery nao informar (RLS/DDL).
+
+    Usa dry run: nao executa e nao cobra nada.
+    """
+    return _custo_com_cliente(cliente_bigquery(s), sql)
+
+
 def _resultado(sql: str, s: Settings | None, teto_gb: float | None) -> Any:
+    cli = cliente_bigquery(s)
     if teto_gb is not None:
-        lidos = custo(sql, s)
-        if lidos > teto_gb * GIB:
+        if teto_gb <= 0:
+            raise ValueError("teto_gb precisa ser maior que zero")
+        teto_bytes = int(teto_gb * GIB)
+        lidos = _custo_com_cliente(cli, sql)
+        if lidos is not None and lidos > teto_bytes:
             raise ValueError(
                 f"a query leria {lidos / GIB:.2f} GiB, acima do teto de {teto_gb} GiB. "
                 "filtre a coluna de particao, evite SELECT *, ou suba o teto."
             )
-    return cliente_bigquery(s).query(sql).result()
+        from google.cloud import bigquery
+
+        cfg = bigquery.QueryJobConfig(maximum_bytes_billed=teto_bytes)
+        return cli.query(sql, job_config=cfg).result()
+    return cli.query(sql).result()
 
 
 def q(sql: str, s: Settings | None = None, teto_gb: float | None = None) -> Any:
@@ -86,7 +97,7 @@ def q_arquivo(caminho: Path | str, s: Settings | None = None, teto_gb: float | N
     a RAIZ do projeto, nao contra o diretorio atual: assim o mesmo notebook funciona no
     VS Code, no `marimo edit` e rodando o .py direto, que podem ter cwd diferentes.
     """
-    return q(caminho_do_projeto(caminho).read_text(encoding="utf-8"), s, teto_gb)
+    return q(caminho_do_projeto(caminho).read_text(encoding="utf-8-sig"), s, teto_gb)
 
 
 def _leitor_rapido() -> Any:
@@ -103,7 +114,13 @@ def _leitor_rapido() -> Any:
         from google.cloud import bigquery_storage
 
         return bigquery_storage.BigQueryReadClient(credentials=credencial())
-    except Exception:
+    except Exception as exc:
+        warnings.warn(
+            f"BigQuery Storage API indisponivel ({type(exc).__name__}: {exc}); "
+            "usando paginacao REST mais lenta.",
+            RuntimeWarning,
+            stacklevel=2,
+        )
         return None
 
 
@@ -121,12 +138,48 @@ def _tabela_vazia(resultado: Any) -> Any:
     campos = getattr(resultado, "schema", None)
     if not campos:
         return None
-    try:
-        from google.cloud.bigquery import _pandas_helpers
+    from google.cloud.bigquery import _pandas_helpers
 
-        return pa.Table.from_batches([], schema=_pandas_helpers.bq_to_arrow_schema(campos))
-    except Exception:
-        return None
+    arrow_schema = _pandas_helpers.bq_to_arrow_schema(campos)
+    if arrow_schema is None:
+        raise ValueError(
+            "a query devolveu schema no BigQuery, mas algum tipo de coluna nao pode ser "
+            "convertido para Arrow em resultado vazio."
+        )
+    return pa.Table.from_batches([], schema=arrow_schema)
+
+
+def _validar_parametros_duckdb(memoria: str, threads: int) -> tuple[str, int]:
+    mem = memoria.strip() if isinstance(memoria, str) else ""
+    if not _RE_MEMORIA.fullmatch(mem):
+        raise ValueError(f"limite de memoria invalido: {memoria!r}")
+    if isinstance(threads, bool) or not isinstance(threads, int) or threads < 1:
+        raise ValueError(f"numero de threads invalido: {threads!r}")
+    return mem, threads
+
+
+def conectar_duckdb(
+    caminho: Path | str = DUCKDB_PADRAO,
+    *,
+    somente_leitura: bool = False,
+    memoria: str = "2GB",
+    threads: int = 4,
+) -> Any:
+    """Abre o DuckDB local ja com limite de RAM e threads adequado para 8 GB."""
+    import duckdb
+
+    mem, n_threads = _validar_parametros_duckdb(memoria, threads)
+    destino = caminho_do_projeto(caminho)
+    if not somente_leitura:
+        destino.parent.mkdir(parents=True, exist_ok=True)
+    con = duckdb.connect(str(destino), read_only=somente_leitura)
+    try:
+        con.execute(f"SET memory_limit='{mem}'")
+        con.execute(f"SET threads={n_threads}")
+    except BaseException:
+        con.close()
+        raise
+    return con
 
 
 def para_duckdb(
@@ -135,7 +188,7 @@ def para_duckdb(
     caminho: Path | str = DUCKDB_PADRAO,
     s: Settings | None = None,
     teto_gb: float | None = None,
-    memoria: str = "4GB",
+    memoria: str = "2GB",
     threads: int = 4,
 ) -> int:
     """Traz o resultado da nuvem para uma tabela local no DuckDB. Devolve as linhas.
@@ -145,49 +198,43 @@ def para_duckdb(
 
     Traz em LOTES, nao de uma vez. `to_arrow_iterable` devolve RecordBatch aos pedacos,
     entao o resultado pode ser maior que a RAM -- que e justamente o motivo de baixar
-    para o DuckDB numa maquina apertada. A versao anterior fazia `.to_arrow()`, que
-    materializa tudo em memoria antes de gravar: ela so aceitava o que ja cabia, ou
-    seja, nao levava a lugar nenhum que voce ja nao pudesse ir.
+    para o DuckDB numa maquina apertada.
 
     Resultado vazio (0 linhas) cria a tabela com o esquema. DDL/script, que nao tem
     resultado tabular, levanta ValueError em vez de tentar gravar tabela sem coluna.
 
-    `memoria` e `threads` existem porque o default do DuckDB e 80% da RAM, demais para
-    uma maquina de 8 GB; a doc dele recomenda baixar quando ha OOM. E o arquivo precisa
-    estar em SSD -- em HD a doc avisa que o desempenho despenca.
+    `memoria` (padrao 2GB) e `threads` existem porque o default do DuckDB e 80% da RAM,
+    demais para uma maquina Windows 11 de 8 GB compartilhada com editor e navegador.
     """
-    import duckdb
     import pyarrow as pa
 
-    if not tabela.replace("_", "").isalnum():
+    if not _RE_IDENTIFICADOR.fullmatch(tabela):
         raise ValueError(f"nome de tabela invalido: {tabela!r}")
+    mem, n_threads = _validar_parametros_duckdb(memoria, threads)
 
-    caminho = caminho_do_projeto(caminho)
-    caminho.parent.mkdir(parents=True, exist_ok=True)
     resultado = _resultado(sql, s, teto_gb)
-
-    con = duckdb.connect(str(caminho))
+    con = conectar_duckdb(caminho, memoria=mem, threads=n_threads)
+    leitor = _leitor_rapido()
     total = 0
     criada = False
+    tabela_sql = f'"{tabela}"'
     try:
         # Uma transacao para o caso de falha no meio do download: sem ela, o
         # CREATE OR REPLACE ja teria apagado a tabela anterior e o erro deixaria
         # uma tabela parcial. Com ela, o rollback devolve o estado de antes.
         con.execute("BEGIN TRANSACTION")
         try:
-            con.execute(f"SET memory_limit='{memoria}'")
-            con.execute(f"SET threads={threads}")
-            for lote in resultado.to_arrow_iterable(bqstorage_client=_leitor_rapido()):
+            for lote in resultado.to_arrow_iterable(bqstorage_client=leitor):
                 bloco = pa.Table.from_batches([lote])
                 if bloco.num_columns == 0:
                     # _EmptyRowIterator (DDL/script): lote sem esquema, tratado abaixo.
                     continue
                 con.register("_lote", bloco)
                 if not criada:
-                    con.execute(f"CREATE OR REPLACE TABLE {tabela} AS SELECT * FROM _lote")
+                    con.execute(f"CREATE OR REPLACE TABLE {tabela_sql} AS SELECT * FROM _lote")
                     criada = True
                 else:
-                    con.execute(f"INSERT INTO {tabela} SELECT * FROM _lote")
+                    con.execute(f"INSERT INTO {tabela_sql} SELECT * FROM _lote")
                 con.unregister("_lote")
                 total += bloco.num_rows
             if not criada:
@@ -198,7 +245,7 @@ def para_duckdb(
                         f"nada para materializar em {tabela!r}"
                     )
                 con.register("_lote", vazia)
-                con.execute(f"CREATE OR REPLACE TABLE {tabela} AS SELECT * FROM _lote")
+                con.execute(f"CREATE OR REPLACE TABLE {tabela_sql} AS SELECT * FROM _lote")
                 con.unregister("_lote")
             con.execute("COMMIT")
         except BaseException:
@@ -208,5 +255,12 @@ def para_duckdb(
                 pass
             raise
     finally:
+        transport = getattr(leitor, "_transport", None)
+        fechar = getattr(transport, "close", None)
+        if callable(fechar):
+            try:
+                fechar()
+            except Exception:
+                pass
         con.close()
     return total

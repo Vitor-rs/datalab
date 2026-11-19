@@ -42,3 +42,35 @@ docs/*
 data/
 *.duckdb
 *.duckdb.wal
+*.duckdb.tmp/
+*.parquet
+*.arrow
+*.feather
+*.ipc
+*.sqlite
+*.sqlite3
+*.db
+
+# Editor / ferramentas locais
+.obsidian/
+.claude/settings.local.json
+
+# Credenciais adicionais
+*.key
+*.p12
+*.pfx
+.modal.toml
+
+# Build / cobertura
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+dist/
+build/
+
+# Sistema operacional
+Thumbs.db
+desktop.ini
+~$*
+.DS_Store

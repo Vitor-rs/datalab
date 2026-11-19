@@ -6,25 +6,27 @@ ADC que voce ja tem basta.
 
     uv run datalab catalogo
 
-Gera dois arquivos a partir da MESMA varredura:
+Gera os arquivos a partir da MESMA varredura:
 
     catalogo/basedosdados.csv   uma linha por tabela -- e o dado, versionado no git
     catalogo/basedosdados.md    o mesmo, agrupado para leitura
+    catalogo/favoritos.md       cruzamento com catalogo/favoritos.csv (se existir)
 
 O CSV vai para o git de proposito. Quando a Base dos Dados renomeia um dataset ou uma
 tabela -- ainda que por uma letra -- o `git diff` mostra exatamente o que mudou, que e
 justamente o que nao da para perceber olhando o site.
 
-Custo: zero. `list_datasets` e `list_tables` sao chamadas de metadados, o dry run que
-testa acesso nao executa nada, `__TABLES__`, `get_table` e `INFORMATION_SCHEMA` sao
-metadados tambem.
+Custo: `list_datasets`, `list_tables`, `get_table`, `__TABLES__` e dry run sao gratuitos.
+Ja `INFORMATION_SCHEMA.COLUMNS` tem cobranca minima de 10 MiB por consulta (coberta pela
+franquia gratuita mensal de 1 TiB).
 
 Nem todo dataset e consultavel com uma credencial comum: alguns respondem Forbidden.
 A coluna `consultavel` registra isso, medido por dry run em vez de suposto.
 
-Falha que NAO e falta de acesso (503, quota, timeout) nao pode virar "nao consultavel"
-calado: ela e registrada em `Dataset.erro` e o comando se recusa a sobrescrever o
-catalogo versionado, para uma queda de rede nao virar um fato no git.
+Falha que NAO e falta de acesso (401, 503, quota, timeout) nao pode virar
+"nao consultavel" calado: ela e registrada em `Dataset.erro` e o comando se recusa a
+sobrescrever o catalogo versionado, para uma queda de rede ou token expirado nao virar
+um fato falso no git.
 """
 
 from __future__ import annotations
@@ -39,11 +41,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from datalab.config import GIB, Settings
 from datalab.gcp import cliente_bigquery
 
 PROJETO_PADRAO = "basedosdados"
 SAIDA_PADRAO = Path("catalogo")
 PARALELISMO = 8
+_MIB = 1024**2
 
 
 @dataclass
@@ -74,18 +78,20 @@ class Dataset:
     nome: str
     tabelas: list[Tabela] = field(default_factory=list)
     consultavel: bool = False
-    # Falha que NAO e falta de acesso (transiente, quota, permissao inesperada).
+    # Falha que NAO e falta de acesso (401, transiente, quota, erro inesperado).
     # Quando preenchida, o cmd_catalogo aborta antes de regravar os arquivos.
     erro: str | None = None
 
 
 def _e_falta_de_acesso(exc: BaseException) -> bool:
-    """403/401 previstos em acervo publico: e o fato medido, nao defeito do scan."""
-    try:
-        from google.api_core import exceptions as gexc
-    except ImportError:  # pragma: no cover - dependencia sempre presente no projeto
-        return isinstance(exc, PermissionError)
-    return isinstance(exc, gexc.Forbidden | gexc.PermissionDenied | gexc.Unauthorized)
+    """403 previstos em acervo publico: e o fato medido, nao defeito do scan.
+
+    401 Unauthorized NAO entra aqui: token expirado ou revogado deve abortar a
+    varredura em vez de gravar datasets inteiros como 'sem acesso'.
+    """
+    from google.api_core import exceptions as gexc
+
+    return isinstance(exc, gexc.Forbidden | gexc.PermissionDenied)
 
 
 def _listar_datasets(cli: Any, projeto: str) -> list[str]:
@@ -102,7 +108,7 @@ def _consultavel(cli: Any, projeto: str, dataset: str, tabela: str) -> bool:
 
     cfg = bigquery.QueryJobConfig(dry_run=True, use_query_cache=False)
     try:
-        cli.query(f"SELECT * FROM `{projeto}.{dataset}.{tabela}` LIMIT 1", job_config=cfg)
+        cli.query(f"SELECT 1 FROM `{projeto}.{dataset}.{tabela}` LIMIT 0", job_config=cfg)
     except Exception as exc:
         if _e_falta_de_acesso(exc):
             return False
@@ -177,12 +183,16 @@ def _mapear_dataset(cli: Any, projeto: str, dataset: str) -> Dataset:
         return ds
 
     for item in itens:
+        tipo = (item.table_type or "").lower()
         linhas, bytes_ = tamanhos.get(item.table_id, (None, None))
+        # Views no BigQuery devolvem 0 linhas / 0 bytes como marcador sem tamanho proprio.
+        if tipo == "view" and linhas == 0 and bytes_ == 0:
+            linhas, bytes_ = None, None
         ds.tabelas.append(
             Tabela(
                 dataset=dataset,
                 tabela=item.table_id,
-                tipo=(item.table_type or "").lower(),
+                tipo=tipo,
                 consultavel=ds.consultavel,
                 colunas=colunas.get(item.table_id),
                 linhas=linhas,
@@ -196,9 +206,10 @@ def mapear(
     projeto: str = PROJETO_PADRAO,
     paralelismo: int = PARALELISMO,
     progresso: Any = None,
+    s: Settings | None = None,
 ) -> list[Dataset]:
     """Varre o projeto inteiro. Devolve os datasets, cada um com suas tabelas."""
-    cli = cliente_bigquery()
+    cli = cliente_bigquery(s)
     nomes = _listar_datasets(cli, projeto)
     if progresso:
         progresso(f"{len(nomes)} datasets em `{projeto}`")
@@ -235,6 +246,28 @@ def _escrever_atomico(caminho: Path, texto: str) -> None:
         raise
 
 
+def _ptbr(texto_en: str) -> str:
+    return texto_en.replace(",", "_").replace(".", ",").replace("_", ".")
+
+
+def _formatar_inteiro(valor: int | None) -> str:
+    if valor is None:
+        return "—"
+    return f"{valor:,}".replace(",", ".")
+
+
+def _formatar_bytes(valor: int | None) -> str:
+    if valor is None:
+        return "—"
+    if valor == 0:
+        return "0 B"
+    if valor < 0.05 * _MIB:
+        return "< 0,1 MiB"
+    if valor < GIB:
+        return f"{_ptbr(f'{valor / _MIB:,.1f}')} MiB"
+    return f"{_ptbr(f'{valor / GIB:,.2f}')} GiB"
+
+
 def escrever_csv(datasets: list[Dataset], caminho: Path) -> int:
     """Uma linha por tabela. E o formato do dado: o git faz diff, o DuckDB consulta."""
     campos = [
@@ -250,7 +283,7 @@ def escrever_csv(datasets: list[Dataset], caminho: Path) -> int:
     linhas = [t.como_linha() for ds in datasets for t in ds.tabelas]
     linhas.sort(key=lambda linha: (linha["dataset"], linha["tabela"]))
     buffer = io.StringIO(newline="")
-    escritor = csv.DictWriter(buffer, fieldnames=campos)
+    escritor = csv.DictWriter(buffer, fieldnames=campos, lineterminator="\n")
     escritor.writeheader()
     escritor.writerows(linhas)
     _escrever_atomico(caminho, buffer.getvalue())
@@ -265,7 +298,6 @@ def _tema(dataset: str) -> str:
 
 def escrever_markdown(datasets: list[Dataset], caminho: Path, projeto: str) -> None:
     """A mesma varredura, agrupada para leitura humana."""
-    caminho.parent.mkdir(parents=True, exist_ok=True)
     com_tabelas = [ds for ds in datasets if ds.tabelas]
     total_tab = sum(len(ds.tabelas) for ds in com_tabelas)
     abertos = [ds for ds in com_tabelas if ds.consultavel]
@@ -279,7 +311,7 @@ def escrever_markdown(datasets: list[Dataset], caminho: Path, projeto: str) -> N
         f"- **{len(abertos)}** datasets consultáveis com credencial comum; "
         f"{len(com_tabelas) - len(abertos)} negam leitura",
         "",
-        "O dado está em `basedosdados.csv`, ao lado deste arquivo — é ele que o git "
+        f"O dado está em `{projeto}.csv`, ao lado deste arquivo — é ele que o git "
         "compara quando um nome muda.",
         "",
     ]
@@ -298,9 +330,176 @@ def escrever_markdown(datasets: list[Dataset], caminho: Path, projeto: str) -> N
             linhas.append("| tabela | colunas | linhas | tamanho |")
             linhas.append("|---|---:|---:|---:|")
             for t in sorted(ds.tabelas, key=lambda x: x.tabela):
-                n = f"{t.linhas:,}".replace(",", ".") if t.linhas is not None else "—"
-                tam = f"{t.bytes_ / 1024**2:,.1f} MB" if t.bytes_ else "—"
                 col = t.colunas if t.colunas is not None else "—"
-                linhas.append(f"| `{t.tabela}` | {col} | {n} | {tam} |")
+                linhas.append(
+                    f"| `{t.tabela}` | {col} | {_formatar_inteiro(t.linhas)} | "
+                    f"{_formatar_bytes(t.bytes_)} |"
+                )
             linhas.append("")
     _escrever_atomico(caminho, "\n".join(linhas) + "\n")
+
+
+def _carregar_tabelas_csv(catalogo_csv: Path) -> dict[str, list[Tabela]]:
+    por_dataset: dict[str, list[Tabela]] = defaultdict(list)
+    with catalogo_csv.open(encoding="utf-8", newline="") as arquivo:
+        for row in csv.DictReader(arquivo):
+            tipo = (row.get("tipo") or "").lower()
+            colunas = int(row["colunas"]) if row.get("colunas") else None
+            linhas = int(row["linhas"]) if row.get("linhas") else None
+            bytes_ = int(row["bytes"]) if row.get("bytes") else None
+            if tipo == "view" and linhas == 0 and bytes_ == 0:
+                linhas, bytes_ = None, None
+            ds = row["dataset"]
+            por_dataset[ds].append(
+                Tabela(
+                    dataset=ds,
+                    tabela=row["tabela"],
+                    tipo=tipo,
+                    consultavel=row.get("consultavel") == "sim",
+                    colunas=colunas,
+                    linhas=linhas,
+                    bytes_=bytes_,
+                )
+            )
+    for tabs in por_dataset.values():
+        tabs.sort(key=lambda t: t.tabela)
+    return por_dataset
+
+
+def _status_acesso(tabs: list[Tabela]) -> str:
+    if not tabs:
+        return "sem tabelas"
+    if all(t.consultavel for t in tabs):
+        return "ok"
+    if any(t.consultavel for t in tabs):
+        return "parcial"
+    return "🔒 sem acesso"
+
+
+def _somar_opcional(valores: list[int | None]) -> int | None:
+    presentes = [v for v in valores if v is not None]
+    return sum(presentes) if presentes else None
+
+
+def escrever_favoritos_markdown(
+    catalogo_csv: Path,
+    favoritos_csv: Path,
+    saida_md: Path,
+) -> int:
+    """Cruza `favoritos.csv` com `basedosdados.csv` e gera `favoritos.md`."""
+    por_dataset = _carregar_tabelas_csv(catalogo_csv)
+    with favoritos_csv.open(encoding="utf-8", newline="") as arquivo:
+        registros = list(csv.DictReader(arquivo))
+
+    favoritos = sorted(
+        (r for r in registros if r.get("status") == "favorito"),
+        key=lambda r: r["dataset"],
+    )
+    verificar = sorted(
+        (r for r in registros if r.get("status") == "verificar"),
+        key=lambda r: r["dataset"],
+    )
+
+    linhas = [
+        "# Catálogo de favoritos — Base dos Dados",
+        "",
+        "Gerado a partir de `favoritos.csv` + `basedosdados.csv` via `uv run datalab catalogo`.",
+        "",
+        "## Resumo",
+        "",
+        f"- **{len(por_dataset)}** datasets com tabelas em `basedosdados.csv`",
+        f"- **{len(favoritos)}** datasets favoritados em `favoritos.csv`",
+        f"- **{len(verificar)}** datasets pendentes de verificação (`verificar`)",
+        "",
+        "## Favoritos",
+        "",
+        "| dataset | acesso | última consulta | tabelas | linhas | tamanho |",
+        "|---|---|---|---:|---:|---:|",
+    ]
+
+    for reg in favoritos:
+        ds = reg["dataset"]
+        tabs = por_dataset.get(ds, [])
+        acesso = _status_acesso(tabs)
+        ultima = (reg.get("ultima_utilizacao") or "").strip() or "—"
+        n_linhas = _somar_opcional([t.linhas for t in tabs])
+        n_bytes = _somar_opcional([t.bytes_ for t in tabs])
+        linhas.append(
+            f"| `{ds}` | {acesso} | {ultima} | {len(tabs)} | "
+            f"{_formatar_inteiro(n_linhas)} | {_formatar_bytes(n_bytes)} |"
+        )
+
+    linhas.extend(["", "## Tabelas dos favoritos", ""])
+    for reg in favoritos:
+        ds = reg["dataset"]
+        tabs = por_dataset.get(ds, [])
+        ultima = (reg.get("ultima_utilizacao") or "").strip()
+        marca = "  🔒 *sem acesso*" if tabs and not any(t.consultavel for t in tabs) else ""
+        linhas.append(f"### `{ds}`{marca}")
+        if ultima:
+            linhas.append("")
+            linhas.append(f"_Última consulta registrada: {ultima}_")
+        linhas.append("")
+        if not tabs:
+            linhas.append("_Dataset sem tabelas ou views listadas em `basedosdados.csv`._")
+            linhas.append("")
+            continue
+        linhas.append("| tabela | tipo | colunas | linhas | tamanho |")
+        linhas.append("|---|---|---:|---:|---:|")
+        for t in tabs:
+            col = t.colunas if t.colunas is not None else "—"
+            linhas.append(
+                f"| `{t.tabela}` | {t.tipo or '—'} | {col} | "
+                f"{_formatar_inteiro(t.linhas)} | {_formatar_bytes(t.bytes_)} |"
+            )
+        linhas.append("")
+
+    if verificar:
+        linhas.extend(
+            [
+                "## Pendentes de verificação",
+                "",
+                "Datasets com status `verificar` em `favoritos.csv` "
+                "(estrela obstruída nas capturas originais):",
+                "",
+                "| dataset | acesso | tabelas | tamanho |",
+                "|---|---|---:|---:|",
+            ]
+        )
+        for reg in verificar:
+            ds = reg["dataset"]
+            tabs = por_dataset.get(ds, [])
+            n_bytes = _somar_opcional([t.bytes_ for t in tabs])
+            linhas.append(
+                f"| `{ds}` | {_status_acesso(tabs)} | {len(tabs)} | {_formatar_bytes(n_bytes)} |"
+            )
+        linhas.append("")
+
+    linhas.extend(
+        [
+            "## Consultas úteis",
+            "",
+            "```sql",
+            "-- DuckDB: cruzar favoritos com metadados do catálogo",
+            "SELECT f.dataset, f.ultima_utilizacao, COUNT(b.tabela) AS tabelas,",
+            "       SUM(TRY_CAST(b.bytes AS BIGINT)) AS bytes",
+            "FROM read_csv_auto('catalogo/favoritos.csv') f",
+            "LEFT JOIN read_csv_auto('catalogo/basedosdados.csv') b USING (dataset)",
+            "WHERE f.status = 'favorito'",
+            "GROUP BY 1, 2",
+            "ORDER BY bytes DESC NULLS LAST;",
+            "```",
+            "",
+            "```python",
+            "import polars as pl",
+            "",
+            'favs = pl.read_csv("catalogo/favoritos.csv").filter(pl.col("status") == "favorito")',
+            'cat = pl.read_csv("catalogo/basedosdados.csv")',
+            'favs.join(cat, on="dataset", how="left")',
+            "```",
+            "",
+        ]
+    )
+
+    _escrever_atomico(saida_md, "\n".join(linhas))
+    return len(favoritos)

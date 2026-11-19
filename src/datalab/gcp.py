@@ -18,9 +18,11 @@ def _arquivo_adc() -> Path:
     """Onde o `gcloud auth application-default login` grava a credencial."""
     if config := os.environ.get("CLOUDSDK_CONFIG"):
         return Path(config) / "application_default_credentials.json"
-    raiz = (
-        Path(os.environ.get("APPDATA", Path.home())) if os.name == "nt" else Path.home() / ".config"
-    )
+    if os.name == "nt":
+        appdata = os.environ.get("APPDATA")
+        raiz = Path(appdata) if appdata else Path.home() / "AppData" / "Roaming"
+    else:
+        raiz = Path.home() / ".config"
     return raiz / "gcloud" / "application_default_credentials.json"
 
 
@@ -41,7 +43,7 @@ def credencial() -> Any:
     from google.oauth2.credentials import Credentials
 
     arquivo = _arquivo_adc()
-    if "GOOGLE_APPLICATION_CREDENTIALS" not in os.environ and arquivo.is_file():
+    if not os.environ.get("GOOGLE_APPLICATION_CREDENTIALS") and arquivo.is_file():
         try:
             return Credentials.from_authorized_user_file(str(arquivo))
         except ValueError:  # o arquivo e de outro tipo de ADC

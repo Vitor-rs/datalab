@@ -14,7 +14,9 @@ from datalab.config import settings
 
 @pytest.fixture(autouse=True)
 def _sem_nuvem(monkeypatch):
-    monkeypatch.setattr(gcp, "credencial", lambda: object())
+    falso = lambda: object()  # noqa: E731
+    monkeypatch.setattr(gcp, "credencial", falso)
+    monkeypatch.setattr(analise, "credencial", falso)
     monkeypatch.setattr(analise, "_leitor_rapido", lambda: None)
     settings.cache_clear()
     yield

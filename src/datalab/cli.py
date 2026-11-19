@@ -1,12 +1,9 @@
 """CLI do datalab.
 
-    datalab config              mostra a configuracao efetiva
-    datalab sql "SELECT ..."     roda uma query (--custo so estima os bytes)
-    datalab catalogo            mapeia os datasets e tabelas de um projeto publico
-    datalab check               conferencia de ponta a ponta do ADC e do BigQuery
-
-Os caminhos sao relativos ao diretorio atual, igual ao que o pydantic-settings faz
-com o env_file: rode a partir da raiz do repositorio.
+datalab config              mostra a configuracao efetiva
+datalab sql "SELECT ..."     roda uma query (--custo so estima os bytes)
+datalab catalogo            mapeia os datasets e tabelas de um projeto publico
+datalab check               conferencia de ponta a ponta do ADC e do BigQuery
 """
 
 from __future__ import annotations
@@ -15,15 +12,18 @@ import argparse
 import sys
 from pathlib import Path
 
-from datalab.config import settings
+from datalab.catalogo import PROJETO_PADRAO, SAIDA_PADRAO
+from datalab.config import GIB, caminho_do_projeto, settings
 
 # ------------------------------------------------------------------------ comandos
 
 
 def cmd_config(args: argparse.Namespace) -> int:
     s = settings()
+    limite_gib = s.bigquery_maximo_bytes / GIB
+    texto_gib = f"{limite_gib:.2f}" if s.bigquery_maximo_bytes < GIB else f"{limite_gib:.0f}"
     print(f"\n  projeto: {s.google_cloud_project}")
-    print(f"  teto por query: {s.bigquery_maximo_bytes / 1024**3:.0f} GiB\n")
+    print(f"  teto por query: {texto_gib} GiB\n")
     return 0
 
 
@@ -31,13 +31,16 @@ def cmd_check(args: argparse.Namespace) -> int:
     s = settings()
     falhas = 0
 
-    def passo(nome: str, fn) -> None:
+    def passo(nome: str, fn) -> bool:
         nonlocal falhas
         try:
             print(f"  ok    {nome:<18} {fn()}")
+            return True
         except Exception as exc:
             falhas += 1
-            print(f"  FALHA {nome:<18} {type(exc).__name__}: {str(exc)[:90]}")
+            msg = str(exc).replace("\n", " ")[:200]
+            print(f"  FALHA {nome:<18} {type(exc).__name__}: {msg}")
+            return False
 
     def adc() -> str:
         from datalab.gcp import credencial
@@ -52,42 +55,62 @@ def cmd_check(args: argparse.Namespace) -> int:
         return f"SELECT 1 -> {linhas[0][0]}"
 
     print()
-    passo("ADC", adc)
-    passo("BigQuery", bq)
+    if passo("ADC", adc):
+        passo("BigQuery", bq)
     print()
     return 1 if falhas else 0
 
 
 def cmd_sql(args: argparse.Namespace) -> int:
-    from datalab.analise import GIB, custo, q
+    from google.api_core.exceptions import BadRequest
+
+    from datalab.analise import custo, q
 
     if args.arquivo:
-        sql_texto = Path(args.arquivo).read_text(encoding="utf-8")
+        caminho = Path(args.arquivo)
+        if not caminho.is_file():
+            candidato = caminho_do_projeto(args.arquivo)
+            if candidato.is_file():
+                caminho = candidato
+            else:
+                print(f"arquivo nao encontrado: {args.arquivo}", file=sys.stderr)
+                return 1
+        sql_texto = caminho.read_text(encoding="utf-8-sig")
     elif args.query:
         sql_texto = args.query
     else:
         print("informe o SQL entre aspas, ou -f caminho/para/arquivo.sql", file=sys.stderr)
         return 1
-    args.query = sql_texto
 
     if args.custo:
-        lidos = custo(args.query)
-        print(f"\n  {lidos:,} bytes  ({lidos / GIB:.3f} GiB)")
-        print("  estimativa por dry run: a query nao rodou e nada foi cobrado.\n")
+        lidos = custo(sql_texto)
+        if lidos is None:
+            print(
+                "\n  dry run nao devolveu estimativa de bytes "
+                "(tabela com row-level security ou DDL)."
+            )
+            print("  o teto maximum_bytes_billed continua ativo na execucao.\n")
+        else:
+            print(f"\n  {lidos:,} bytes  ({lidos / GIB:.3f} GiB)")
+            print("  estimativa por dry run: a query nao rodou e nada foi cobrado.\n")
         return 0
     try:
-        print(q(args.query, teto_gb=args.teto_gb))
-    except ValueError as exc:
-        # Recusa do teto de bytes: e resposta esperada do comando, nao defeito.
+        print(q(sql_texto, teto_gb=args.teto_gb))
+    except (ValueError, BadRequest) as exc:
         print(f"\n  {exc}\n", file=sys.stderr)
         return 1
     return 0
 
 
 def cmd_catalogo(args: argparse.Namespace) -> int:
-    from datalab.catalogo import SAIDA_PADRAO, escrever_csv, escrever_markdown, mapear
+    from datalab.catalogo import (
+        escrever_csv,
+        escrever_favoritos_markdown,
+        escrever_markdown,
+        mapear,
+    )
 
-    saida = Path(args.saida or SAIDA_PADRAO)
+    saida = Path(args.saida) if args.saida else caminho_do_projeto(SAIDA_PADRAO)
     datasets = mapear(args.projeto, progresso=lambda m: print(f"  {m}"))
 
     total_tabelas = sum(len(d.tabelas) for d in datasets)
@@ -95,7 +118,7 @@ def cmd_catalogo(args: argparse.Namespace) -> int:
 
     # O catalogo e versionado: uma varredura que falhou nao pode virar "fato" no git.
     # Falta de acesso (403) ja esta representada como consultavel=nao; o que bloqueia
-    # aqui e erro de outra natureza -- rede, quota, permissao inesperada.
+    # aqui e erro de outra natureza -- 401, rede, quota, permissao inesperada.
     if com_erro and not args.forcar:
         print(file=sys.stderr)
         print(
@@ -110,7 +133,7 @@ def cmd_catalogo(args: argparse.Namespace) -> int:
             "  catalogo NAO foi sobrescrito. repita com --forcar se aceitar o buraco.",
             file=sys.stderr,
         )
-        print()
+        print(file=sys.stderr)
         return 1
     if total_tabelas == 0:
         print(file=sys.stderr)
@@ -118,19 +141,27 @@ def cmd_catalogo(args: argparse.Namespace) -> int:
             "  a varredura nao encontrou nenhuma tabela: catalogo NAO foi sobrescrito.",
             file=sys.stderr,
         )
-        print()
+        print(file=sys.stderr)
         return 1
 
-    csv_ = saida / f"{args.projeto}.csv"
-    md = saida / f"{args.projeto}.md"
+    prefixo = args.projeto.replace(":", "_")
+    csv_ = saida / f"{prefixo}.csv"
+    md = saida / f"{prefixo}.md"
     n = escrever_csv(datasets, csv_)
     escrever_markdown(datasets, md, args.projeto)
 
     abertos = sum(1 for d in datasets if d.consultavel)
-    print(f"\n  {n} tabelas em {len([d for d in datasets if d.tabelas])} datasets")
+    com_tabelas = sum(1 for d in datasets if d.tabelas)
+    print(f"\n  {n} tabelas em {com_tabelas} datasets")
     print(f"  {abertos} datasets consultaveis com a sua credencial")
     print(f"  {csv_}  (o dado, versionado)")
-    print(f"  {md}  (a leitura)\n")
+    print(f"  {md}  (a leitura)")
+    fav_csv = saida / "favoritos.csv"
+    fav_md = saida / "favoritos.md"
+    if args.projeto == PROJETO_PADRAO and fav_csv.is_file():
+        n_fav = escrever_favoritos_markdown(csv_, fav_csv, fav_md)
+        print(f"  {fav_md}  ({n_fav} favoritos cruzados com o catalogo)")
+    print()
     return 0
 
 
@@ -144,8 +175,9 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("config", help="mostra a configuracao efetiva").set_defaults(fn=cmd_config)
 
     sql = sub.add_parser("sql", help="roda uma query no BigQuery")
-    sql.add_argument("query", nargs="?", help="o SQL, entre aspas simples")
-    sql.add_argument("-f", "--arquivo", help="roda um .sql versionado, ex: sql/ideb_por_uf.sql")
+    origem = sql.add_mutually_exclusive_group()
+    origem.add_argument("query", nargs="?", help="o SQL, entre aspas simples")
+    origem.add_argument("-f", "--arquivo", help="roda um .sql versionado, ex: sql/ideb_por_uf.sql")
     sql.add_argument(
         "--custo", action="store_true", help="so estima os bytes lidos, sem rodar nem cobrar"
     )
@@ -153,7 +185,7 @@ def build_parser() -> argparse.ArgumentParser:
     sql.set_defaults(fn=cmd_sql)
 
     cat = sub.add_parser("catalogo", help="mapeia datasets e tabelas de um projeto publico")
-    cat.add_argument("--projeto", default="basedosdados", help="projeto a varrer")
+    cat.add_argument("--projeto", default=PROJETO_PADRAO, help="projeto a varrer")
     cat.add_argument("--saida", default=None, help="pasta de saida (padrao: catalogo/)")
     cat.add_argument(
         "--forcar", action="store_true", help="grava mesmo se algum dataset falhar por erro"

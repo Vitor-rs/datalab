@@ -5,7 +5,7 @@
 
 **Stack:** ☁️ BigQuery · 🦆 DuckDB · 🐻‍❄️ Polars · 📓 marimo · 📦 uv
 
-```bash
+```powershell
 uv sync                                           # ambiente
 uv run datalab check                              # confere credenciais
 uv run datalab sql --custo -f sql/ideb_por_uf.sql # estima antes, de graça
@@ -14,10 +14,10 @@ uv run marimo edit notebooks/00_comeco.py         # ponto de partida do estudo
 ```
 
 **Fonte principal:** [Base dos Dados](https://basedosdados.org) — 1.978 tabelas públicas
-catalogadas em [`catalogo/`](catalogo/basedosdados.csv), do INEP ao IBGE. O recorte que
-você favoritou está mapeado em [`catalogo/favoritos.md`](catalogo/favoritos.md).
+catalogadas em [`catalogo/basedosdados.csv`](catalogo/basedosdados.csv), do INEP ao IBGE. O
+recorte que você favoritou está em [`catalogo/favoritos.md`](catalogo/favoritos.md).
 
-O trabalho pesado acontece na nuvem; a iteração, no seu computador. 💸 `custo()` estima o
+O trabalho pesado acontece na nuvem; a iteração, no seu computador. `custo()` estima o
 preço da query **antes** de rodar, de graça.
 
 📖 **[Guia completo →](docs/guide.md)**

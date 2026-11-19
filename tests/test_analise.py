@@ -6,6 +6,8 @@ Sem rede: o cliente BigQuery e dublado. O DuckDB e local e roda de verdade.
 from __future__ import annotations
 
 import json
+import os
+from pathlib import Path
 
 import pyarrow as pa
 import pytest
@@ -20,7 +22,7 @@ _credencial_real = gcp.credencial.__wrapped__
 
 
 class _Job:
-    def __init__(self, bytes_lidos: int):
+    def __init__(self, bytes_lidos: int | None):
         self.total_bytes_processed = bytes_lidos
         self.usou_stream = False
         self.usou_to_arrow = False
@@ -41,18 +43,22 @@ class _Job:
 
 
 class _ClienteFalso:
-    """Guarda o que foi pedido, para o teste conferir dry run e location."""
+    """Guarda o que foi pedido, para o teste conferir dry run, location e job_config."""
 
-    def __init__(self, bytes_lidos: int = 1024):
+    def __init__(self, bytes_lidos: int | None = 1024):
         self.bytes_lidos = bytes_lidos
         self.dry_runs = 0
         self.execucoes = 0
+        self.ultimo_sql: str | None = None
+        self.ultimo_job_config = None
 
     def query(self, sql, job_config=None):
+        self.ultimo_sql = sql
         if job_config is not None and getattr(job_config, "dry_run", False):
             self.dry_runs += 1
         else:
             self.execucoes += 1
+            self.ultimo_job_config = job_config
         return _Job(self.bytes_lidos)
 
 
@@ -63,13 +69,16 @@ def cliente(monkeypatch):
     return falso
 
 
-def test_cliente_bigquery_nao_fixa_regiao(monkeypatch):
+def test_cliente_bigquery_nao_fixa_regiao(tmp_path, monkeypatch):
     """O bug que impedia consultar qualquer dataset publico.
 
     bigquery-public-data e basedosdados vivem na multirregiao US; um cliente preso em
     southamerica-east1 respondia Forbidden "or perhaps it does not exist" -- que parece
     falta de permissao. Sem location, o BigQuery infere a regiao das tabelas citadas.
     """
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("GOOGLE_CLOUD_PROJECT", raising=False)
+    monkeypatch.delenv("BIGQUERY_MAXIMO_BYTES", raising=False)
     capturado = {}
 
     class _BQFalso:
@@ -103,7 +112,7 @@ def test_credencial_le_o_arquivo_sem_abrir_o_gcloud(monkeypatch, tmp_path):
         ),
         encoding="utf-8",
     )
-    monkeypatch.delenv("GOOGLE_APPLICATION_CREDENTIALS", raising=False)
+    monkeypatch.setenv("GOOGLE_APPLICATION_CREDENTIALS", "")
     monkeypatch.setenv("CLOUDSDK_CONFIG", str(tmp_path))
     monkeypatch.setattr("google.auth.default", _proibe_default)
 
@@ -111,6 +120,18 @@ def test_credencial_le_o_arquivo_sem_abrir_o_gcloud(monkeypatch, tmp_path):
 
 
 def test_credencial_sem_arquivo_cai_no_default(monkeypatch, tmp_path):
+    esperada = object()
+    monkeypatch.delenv("GOOGLE_APPLICATION_CREDENTIALS", raising=False)
+    monkeypatch.setenv("CLOUDSDK_CONFIG", str(tmp_path))
+    monkeypatch.setattr("google.auth.default", lambda: (esperada, "projeto"))
+
+    assert _credencial_real() is esperada
+
+
+def test_credencial_arquivo_nao_authorized_user_cai_no_default(monkeypatch, tmp_path):
+    (tmp_path / "application_default_credentials.json").write_text(
+        '{"type": "service_account"}', encoding="utf-8"
+    )
     esperada = object()
     monkeypatch.delenv("GOOGLE_APPLICATION_CREDENTIALS", raising=False)
     monkeypatch.setenv("CLOUDSDK_CONFIG", str(tmp_path))
@@ -130,12 +151,31 @@ def test_credencial_de_service_account_nao_pega_o_atalho(monkeypatch, tmp_path):
     assert _credencial_real() is esperada
 
 
+def test_arquivo_adc_windows_com_appdata_vazio(monkeypatch):
+    if os.name != "nt":
+        pytest.skip("caminho especifico do Windows")
+    monkeypatch.delenv("CLOUDSDK_CONFIG", raising=False)
+    monkeypatch.setenv("APPDATA", "")
+
+    assert (
+        gcp._arquivo_adc()
+        == Path.home() / "AppData" / "Roaming" / "gcloud" / "application_default_credentials.json"
+    )
+
+
 def test_custo_usa_dry_run_e_nao_executa(cliente):
     lidos = analise.custo("SELECT 1")
 
     assert lidos == 1024
     assert cliente.dry_runs == 1
     assert cliente.execucoes == 0, "dry run nao pode rodar a query"
+
+
+def test_custo_devolve_none_em_rls_ou_ddl(monkeypatch):
+    falso = _ClienteFalso(bytes_lidos=None)
+    monkeypatch.setattr(analise, "cliente_bigquery", lambda *a, **k: falso)
+
+    assert analise.custo("SELECT * FROM tabela_com_rls") is None
 
 
 def test_q_devolve_polars(cliente):
@@ -166,6 +206,30 @@ def test_teto_recusa_antes_de_rodar(monkeypatch):
     assert caro.execucoes == 0, "recusou depois de rodar, o que ja teria custado"
 
 
+def test_teto_invalido_recusa_antes_de_rodar(cliente):
+    for invalido in (0, -1.5):
+        with pytest.raises(ValueError, match="maior que zero"):
+            analise.q("SELECT 1", teto_gb=invalido)
+    assert cliente.execucoes == 0
+
+
+def test_teto_com_dry_run_none_aplica_limite_no_servidor(monkeypatch):
+    falso = _ClienteFalso(bytes_lidos=None)
+    monkeypatch.setattr(analise, "cliente_bigquery", lambda *a, **k: falso)
+
+    df = analise.q("SELECT * FROM rls", teto_gb=2.0)
+
+    assert df.shape == (2, 2)
+    assert falso.ultimo_job_config.maximum_bytes_billed == 2 * analise.GIB
+
+
+def test_teto_acima_de_100gb_repassa_maximum_bytes_billed(cliente):
+    analise.q("SELECT 1", teto_gb=200.0)
+
+    assert cliente.execucoes == 1
+    assert cliente.ultimo_job_config.maximum_bytes_billed == 200 * analise.GIB
+
+
 def test_teto_deixa_passar_query_barata(cliente):
     assert analise.q("SELECT 1", teto_gb=1.0).shape == (2, 2)
     assert cliente.execucoes == 1
@@ -185,24 +249,59 @@ def test_para_duckdb_grava_tabela_local(cliente, tmp_path):
         con.close()
 
 
-def test_para_duckdb_recusa_nome_de_tabela_estranho(cliente, tmp_path):
-    """O nome vai para dentro de um CREATE TABLE: nao da para parametrizar."""
-    with pytest.raises(ValueError, match="invalido"):
-        analise.para_duckdb("SELECT 1", "nomes; DROP TABLE x", caminho=tmp_path / "x.duckdb")
+def test_para_duckdb_aceita_palavra_reservada_entre_aspas(cliente, tmp_path):
+    import duckdb
+
+    destino = tmp_path / "lab.duckdb"
+    linhas = analise.para_duckdb("SELECT 1", "select", caminho=destino)
+
+    assert linhas == 2
+    con = duckdb.connect(str(destino))
+    try:
+        assert con.execute('SELECT COUNT(*) FROM "select"').fetchone()[0] == 2
+    finally:
+        con.close()
 
 
-def test_q_arquivo_roda_sql_versionado(cliente, tmp_path):
+def test_para_duckdb_recusa_nomes_e_parametros_invalidos(cliente, tmp_path):
+    destino = tmp_path / "x.duckdb"
+    for nome in ("nomes; DROP TABLE x", "123abc", "2025_ideb", "tabela²", ""):
+        with pytest.raises(ValueError, match="invalido"):
+            analise.para_duckdb("SELECT 1", nome, caminho=destino)
+
+    with pytest.raises(ValueError, match="memoria"):
+        analise.para_duckdb("SELECT 1", "ok", caminho=destino, memoria="4XB")
+
+    for threads in (0, -1, True):
+        with pytest.raises(ValueError, match="threads"):
+            analise.para_duckdb("SELECT 1", "ok", caminho=destino, threads=threads)
+
+
+def test_conectar_duckdb_aplica_memoria_e_threads(tmp_path):
+    destino = tmp_path / "local.duckdb"
+    con = analise.conectar_duckdb(destino, memoria="512MB", threads=2)
+    try:
+        threads = con.execute("SELECT current_setting('threads')").fetchone()[0]
+        assert int(threads) == 2
+        mem = str(con.execute("SELECT current_setting('memory_limit')").fetchone()[0])
+        assert mem
+    finally:
+        con.close()
+
+
+def test_q_arquivo_roda_sql_versionado_e_remove_bom(cliente, tmp_path):
     """Consulta que vale a pena vira arquivo em sql/, com historico no git."""
     alvo = tmp_path / "consulta.sql"
-    alvo.write_text("-- comentario\nSELECT 1\n", encoding="utf-8")
+    alvo.write_bytes("\ufeff-- comentario\nSELECT 1\n".encode())
 
     df = analise.q_arquivo(alvo)
 
     assert df.shape == (2, 2)
     assert cliente.execucoes == 1
+    assert not cliente.ultimo_sql.startswith("\ufeff")
 
 
-def test_para_duckdb_traz_em_lotes_e_nao_de_uma_vez(monkeypatch, tmp_path):
+def test_para_duckdb_traz_em_lotes_e_fecha_transport(monkeypatch, tmp_path):
     """O furo que a revisao achou: materializar tudo em RAM anula a funcao.
 
     para_duckdb existe para trazer o que NAO cabe na memoria. Se ela chamasse
@@ -216,8 +315,19 @@ def test_para_duckdb_traz_em_lotes_e_nao_de_uma_vez(monkeypatch, tmp_path):
             jobs.append(j)
             return j
 
+    class _Transport:
+        def __init__(self):
+            self.fechado = False
+
+        def close(self):
+            self.fechado = True
+
+    class _Leitor:
+        def __init__(self):
+            self._transport = _Transport()
+
     monkeypatch.setattr(analise, "cliente_bigquery", lambda *a, **k: _Cli())
-    leitor = object()
+    leitor = _Leitor()
     monkeypatch.setattr(analise, "_leitor_rapido", lambda: leitor)
 
     linhas = analise.para_duckdb("SELECT 1", "t", caminho=tmp_path / "x.duckdb")
@@ -226,6 +336,7 @@ def test_para_duckdb_traz_em_lotes_e_nao_de_uma_vez(monkeypatch, tmp_path):
     assert jobs[-1].usou_stream is True, "tem que usar to_arrow_iterable"
     assert jobs[-1].usou_to_arrow is False, "nao pode materializar tudo de uma vez"
     assert jobs[-1].leitor is leitor, "sem o cliente Storage cai no REST: 302 s contra 19 s"
+    assert leitor._transport.fechado is True, "canal gRPC do BigQueryReadClient deve ser fechado"
 
 
 def test_para_duckdb_resultado_vazio_cria_tabela_com_esquema(monkeypatch, tmp_path):
@@ -285,8 +396,32 @@ def test_para_duckdb_ddl_sem_esquema_da_erro_claro(monkeypatch, tmp_path):
 
     monkeypatch.setattr(analise, "cliente_bigquery", lambda *a, **k: _Cli())
 
-    with pytest.raises(ValueError, match="esquema"):
+    with pytest.raises(ValueError, match="DDL ou script"):
         analise.para_duckdb("CREATE VIEW x AS SELECT 1", "x", caminho=tmp_path / "x.duckdb")
+
+
+def test_tabela_vazia_schema_incompativel_levanta_erro_proprio(monkeypatch, tmp_path):
+    from google.cloud.bigquery import SchemaField, _pandas_helpers
+
+    class _JobSchema:
+        total_bytes_processed = 0
+        schema = [SchemaField("estranho", "STRING")]
+
+        def result(self):
+            return self
+
+        def to_arrow_iterable(self, bqstorage_client=None):
+            yield pa.record_batch([])
+
+    class _Cli:
+        def query(self, sql, job_config=None):
+            return _JobSchema()
+
+    monkeypatch.setattr(analise, "cliente_bigquery", lambda *a, **k: _Cli())
+    monkeypatch.setattr(_pandas_helpers, "bq_to_arrow_schema", lambda campos: None)
+
+    with pytest.raises(ValueError, match="convertido para Arrow"):
+        analise.para_duckdb("SELECT estranho FROM t WHERE 1=0", "x", caminho=tmp_path / "x.duckdb")
 
 
 def test_para_duckdb_falha_no_meio_nao_destroi_tabela_anterior(monkeypatch, tmp_path):
@@ -328,12 +463,12 @@ def test_caminho_relativo_nao_depende_do_cwd(tmp_path, monkeypatch):
     """A armadilha que so apareceu executando o notebook headless.
 
     A extensao do marimo roda o notebook a partir da pasta DELE. Com caminho resolvido
-    pelo cwd, q_arquivo("sql/x.sql") de um notebook em notebooks/ quebra com
-    FileNotFoundError -- e so o VS Code esta configurado para contornar isso.
+    pelo cwd, caminho relativo de um notebook em notebooks/ quebraria com
+    FileNotFoundError -- e so o VS Code estava configurado para contornar isso.
     """
     monkeypatch.chdir(tmp_path)
 
-    resolvido = analise.caminho_do_projeto("sql/ideb_por_uf.sql")
+    resolvido = analise.caminho_do_projeto("pyproject.toml")
 
     assert resolvido.is_absolute()
     assert resolvido.exists(), "tem que achar o arquivo do repo, nao do cwd"

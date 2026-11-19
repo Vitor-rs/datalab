@@ -9,30 +9,28 @@ frontmatter YAML. Por isso elas funcionam aqui sem adaptação nenhuma. Ficam em
 `.claude/skills/` do projeto, e não em `~/.claude/skills/`, para viajarem no `git pull`
 entre as máquinas.
 
-## Por que só 5 das 36
+## Skills mantidas neste laboratório
 
-A extensão traz 36. As 31 que ficaram de fora não são ruins — são para outro projeto:
+Mantivemos apenas as 2 skills diretamente úteis para consulta exploratória e segurança no
+BigQuery:
 
-| Grupo | Skills | Por que ficou fora |
-|---|---|---|
-| Orquestração | `gcp-composer-*`, `gcp-managed-airflow-*`, `gcp-managed-spark-upgrades`, `gcp-pipeline-*`, `gcp-data-pipelines`, `gcp-dataflow`, `gcp-spark`, `gcp-spark-troubleshooting` | Airflow, Composer e Dataproc são cerimônia de time. A pesquisa dos links de data engineering foi explícita: o orquestrador entra na quarta rodada, não na primeira |
-| Transformação | `dataform-bigquery`, `dbt-bigquery`, `data-autocleaning` | Pressupõem Dataform ou dbt, que este projeto não usa |
-| Front-end | `building-data-apps` | React e Streamlit; a decisão foi não ter front-end enquanto não houver outra pessoa para usar |
-| Storage | `google-cloud-storage-basics`, `google-cloud-storage-bucket-architect`, `google-cloud-storage-fuse`, `gcs-security-assessment` | `google-cloud-storage` saiu das dependências por não ter uso |
-| Governança/custos | `enforcing-resource-attribution` | Atribuição de custo de recursos é tema de time; aqui há uma conta de faturamento só |
-| Conflito | `managing-python-dependencies` | Este projeto usa `uv` com regras próprias; guia genérico de dependência pode brigar |
-| Fora de escopo | `bigquery-graph-author`, `bigquery-graph-query`, `bigquery-data-transfer-service`, `federate-lakehouse-catalog`, `bigquery-bigframes`, `bigtable-basics`, `notebook-guidance`, `skill-repair` | Grafos, DTS, Iceberg, bigframes (avaliado e recusado), Bigtable e Jupyter (migramos para marimo) |
-| Depois | `bigquery-ai-ml`, `ml-best-practices` | Valem quando o trabalho de ML começar, provavelmente no Modal |
+- `accidental-data-loss-prevention`: exige confirmação explícita antes de operações destrutivas.
+- `bigquery-sql`: boas práticas de otimização e poda de colunas no BigQuery.
 
-Adicionar qualquer uma delas é copiar a pasta — nada mais.
+Ficaram de fora todas as skills voltadas a pipelines corporativos (Composer, Airflow,
+Dataproc, Dataflow, Dataform, dbt, Spark), serviços não usados no projeto (Bigtable, Spanner,
+Cloud Storage, DTS, Iceberg), descoberta via Dataplex (o `.mcp.json` expõe apenas o
+conector `bigquery`, e o acervo local está em `catalogo/basedosdados.csv`), mapeamento ETL
+multi-tabela (`schema-mapping`) e guias de autenticação genéricos que divergem do fluxo
+Windows/`uv run datalab check` do repositório.
 
 ## Atualizar quando o Google publicar versão nova
 
-Copie a pasta da skill de onde a extensão instala:
+Copie a pasta da skill de onde a extensão instala no Windows:
 
-```
+```text
 %USERPROFILE%\.vscode\extensions\googlecloudtools.datacloud-<versao>\antigravity\skills\
 ```
 
-As cópias aqui são um retrato de uma versão. Elas **não** se atualizam sozinhas quando a
-extensão atualiza.
+As cópias aqui são um retrato da versão instalada quando foram copiadas. Elas **não** se
+atualizam sozinhas quando a extensão atualiza.

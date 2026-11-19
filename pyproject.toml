@@ -6,10 +6,13 @@ readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     # Google Cloud
+    "google-api-core>=2.24",
+    "google-auth>=2.38",
     "google-cloud-bigquery[bqstorage]>=3.44",
     # Dados
     "duckdb>=1.5",
     "polars>=1.44",
+    "pyarrow>=18.0",
     # Windows nao traz banco de fusos: sem isto o polars quebra em coluna TIMESTAMP ao
     # converter para Python, e o marimo ao exibir. Antes vinha de arrasto com o pandas.
     "tzdata; sys_platform == 'win32'",
@@ -18,7 +21,7 @@ dependencies = [
 ]
 
 [project.scripts]
-datalab = "datalab:main"
+datalab = "datalab.cli:main"
 
 [dependency-groups]
 # marimo no sync padrao: os notebooks sao .py que fazem `import marimo`, entao sem ele
@@ -31,15 +34,14 @@ dev = [
 ]
 
 [build-system]
-requires = ["uv_build>=0.12.3,<0.13.0"]
+requires = ["uv_build>=0.11.0,<1.0.0"]
 build-backend = "uv_build"
 
 [tool.uv]
-# Trava a versao do uv: "If the version of uv does not meet the requirement at
-# runtime, uv will exit with an error." Sem isto, um uv antigo numa outra maquina
-# reescreve o uv.lock em silencio e o lock versionado deixa de significar algo.
+# Trava a linha minima do uv compativel com o lock (v1 rev 3) sem quebrar uma das
+# maquinas a cada minor release do uv. Evita que um uv muito antigo reescreva o uv.lock.
 # https://docs.astral.sh/uv/reference/settings/#required-version
-required-version = ">=0.12.3"
+required-version = ">=0.11.0"
 
 # Nao ha [tool.uv.workspace] aqui de proposito: projeto de estudo independente quer
 # requisitos e ambiente separados, e workspace tem UM venv so. Medido e explicado no guia,
@@ -52,11 +54,11 @@ required-version = ">=0.12.3"
 line-length = 100
 
 [tool.ruff.format]
-# Notebook do marimo fica fora do FORMATADOR (o lint continua valendo, menos as tres
+# Notebook do marimo fica fora do FORMATADOR (o lint continua valendo, menos as quatro
 # regras abaixo). Motivo concreto: o marimo serializa `engine=local` sem virgula final
 # e o ruff format quer `engine=local,`. Formatar aqui cria um laco -- o marimo desfaz
 # no save seguinte. Ele ja formata o proprio arquivo.
-exclude = ["notebooks/*.py"]
+exclude = ["notebooks/**/*.py"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP"]
@@ -70,7 +72,7 @@ select = ["E", "F", "I", "UP"]
 # serializacao -- o texto e markdown, nao codigo, e quebrar a linha a mao nao sobrevive
 # ao proximo save. Nenhuma das quatro esconde defeito em codigo que nos escrevemos.
 [tool.ruff.lint.per-file-ignores]
-"notebooks/*.py" = ["E501", "F541", "F841", "I001"]
+"notebooks/**/*.py" = ["E501", "F541", "F841", "I001"]
 
 
 [tool.pytest.ini_options]

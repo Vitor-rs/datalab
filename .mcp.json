@@ -10,7 +10,7 @@
       ],
       "env": {
         "BIGQUERY_PROJECT": "datalab-io",
-        "BIGQUERY_WRITE_MODE": "allowed",
+        "BIGQUERY_WRITE_MODE": "protected",
         "BIGQUERY_MAXIMUM_BYTES_BILLED": "107374182400"
       }
     }

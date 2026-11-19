@@ -7,27 +7,39 @@
   // A extensao Python acha o .venv da raiz sozinha, e o proprio setting so vale ate
   // voce escolher um interpretador na paleta. Deixar de fora e o comportamento certo
   // e o unico que funciona igual no Windows e no Linux.
-  "python.terminal.activateEnvironment": true,
-
   "python.testing.pytestEnabled": true,
-  "python.testing.unittestEnabled": false,
-  // Vazio de proposito: testpaths ja esta em [tool.pytest.ini_options] no pyproject.
-  // Repetir "tests" aqui criaria duas fontes de verdade para divergir depois.
-  "python.testing.pytestArgs": [],
-
   "python.analysis.typeCheckingMode": "basic",
-  "ruff.importStrategy": "fromEnvironment",
 
   // A extensao do marimo tem o MESMO default do Jupyter: ${fileDirname}, a pasta do
   // proprio notebook. Sem isto, um notebook em notebooks/ roda com o cwd errado e o
   // pydantic-settings nao acha o .env da raiz. Os caminhos de sql/ e data/ ja estao
   // protegidos por caminho_do_projeto(), que vale tambem fora do VS Code -- este
-  // setting cobre o que sobra, que e o .env.
+  // setting cobre o que sobra.
   "marimo.notebookFileRoot": "${workspaceFolder}",
 
-  // Nao ha mais settings de Jupyter: os notebooks viraram marimo, que sao .py puros,
-  // entao o bloco [python] abaixo ja cobre lint e formatacao deles.
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/*.egg-info": true,
+    ".pytest_cache": true,
+    ".ruff_cache": true,
+    "**/__marimo__": true,
+    ".obsidian": true
+  },
+  "search.exclude": {
+    ".venv": true,
+    "**/__pycache__": true,
+    ".pytest_cache": true,
+    ".ruff_cache": true,
+    "**/__marimo__": true,
+    ".obsidian": true,
+    "uv.lock": true
+  },
+  "files.insertFinalNewline": true,
+  "files.trimTrailingWhitespace": true,
 
+  "[markdown]": {
+    "files.trimTrailingWhitespace": false
+  },
   "[python]": {
     "editor.defaultFormatter": "charliermarsh.ruff",
     "editor.formatOnSave": true,
