@@ -478,3 +478,96 @@ def test_caminho_relativo_nao_depende_do_cwd(tmp_path, monkeypatch):
 def test_caminho_absoluto_passa_intacto(tmp_path):
     alvo = tmp_path / "outro.sql"
     assert analise.caminho_do_projeto(alvo) == alvo
+
+
+@pytest.mark.parametrize(
+    "invalido",
+    [0, -1.5, float("nan"), float("inf"), float("-inf"), True, False, 1e-12],
+)
+def test_teto_invalido_recusa_antes_de_chamar_bigquery(monkeypatch, invalido):
+    def nao_chama_bq(*a, **k):
+        raise AssertionError("nao deve abrir cliente BigQuery com teto_gb invalido")
+
+    monkeypatch.setattr(analise, "cliente_bigquery", nao_chama_bq)
+
+    with pytest.raises(ValueError, match="maior que zero"):
+        analise.q("SELECT 1", teto_gb=invalido)
+
+
+def test_teto_sub_byte_informa_limite_minimo(monkeypatch):
+    def nao_chama_bq(*a, **k):
+        raise AssertionError("nao deve abrir cliente BigQuery com teto_gb menor que 1 byte")
+
+    monkeypatch.setattr(analise, "cliente_bigquery", nao_chama_bq)
+
+    with pytest.raises(ValueError, match="ao menos 1 byte"):
+        analise.q("SELECT 1", teto_gb=1e-12)
+
+
+def test_para_duckdb_falha_no_lock_antes_de_consultar_bigquery(monkeypatch, tmp_path):
+    def bq_proibido(*a, **k):
+        raise AssertionError("nao deve consultar BigQuery se o DuckDB nao abriu")
+
+    def duck_travado(*a, **k):
+        raise OSError("arquivo .duckdb travado por outro processo")
+
+    monkeypatch.setattr(analise, "cliente_bigquery", bq_proibido)
+    monkeypatch.setattr(analise, "conectar_duckdb", duck_travado)
+
+    with pytest.raises(OSError, match="travado"):
+        analise.para_duckdb("SELECT 1", "nomes", caminho=tmp_path / "travado.duckdb")
+
+
+@pytest.mark.parametrize(
+    "invalido",
+    [0, -1.0, float("nan"), float("inf"), float("-inf"), True, 1e-12],
+)
+def test_para_duckdb_teto_invalido_nao_abre_duckdb_nem_bigquery(monkeypatch, tmp_path, invalido):
+    destino = tmp_path / "nao_criado.duckdb"
+
+    def proibido(*a, **k):
+        raise AssertionError("nao deve abrir DuckDB nem BigQuery com teto_gb invalido")
+
+    monkeypatch.setattr(analise, "conectar_duckdb", proibido)
+    monkeypatch.setattr(analise, "cliente_bigquery", proibido)
+
+    with pytest.raises(ValueError, match="maior que zero"):
+        analise.para_duckdb("SELECT 1", "nomes", caminho=destino, teto_gb=invalido)
+
+    assert not destino.exists()
+
+
+def test_para_duckdb_fecha_duckdb_quando_resultado_falha(monkeypatch, tmp_path):
+    fechada = False
+
+    class _ConFalsa:
+        def close(self):
+            nonlocal fechada
+            fechada = True
+
+    monkeypatch.setattr(analise, "conectar_duckdb", lambda *a, **k: _ConFalsa())
+
+    def resultado_falha(*a, **k):
+        raise RuntimeError("falha no BigQuery")
+
+    monkeypatch.setattr(analise, "_resultado", resultado_falha)
+
+    with pytest.raises(RuntimeError, match="falha no BigQuery"):
+        analise.para_duckdb("SELECT 1", "nomes", caminho=tmp_path / "x.duckdb")
+
+    assert fechada is True
+
+
+def test_para_duckdb_nao_vaza_lock_quando_teto_recusa(monkeypatch, tmp_path):
+    import duckdb
+
+    caro = _ClienteFalso(bytes_lidos=5 * analise.GIB)
+    monkeypatch.setattr(analise, "cliente_bigquery", lambda *a, **k: caro)
+    destino = tmp_path / "liberado.duckdb"
+
+    with pytest.raises(ValueError, match="acima do teto"):
+        analise.para_duckdb("SELECT *", "nomes", caminho=destino, teto_gb=1.0)
+
+    assert caro.execucoes == 0
+    con = duckdb.connect(str(destino))
+    con.close()

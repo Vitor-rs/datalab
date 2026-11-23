@@ -175,12 +175,13 @@ def _mapear_dataset(cli: Any, projeto: str, dataset: str) -> Dataset:
 
     # Uma sonda por dataset basta: o acesso e concedido no nivel do dataset.
     try:
-        ds.consultavel = _consultavel(cli, projeto, dataset, itens[0].table_id)
-        tamanhos = _tamanhos(cli, projeto, dataset, itens) if ds.consultavel else {}
+        consultavel = _consultavel(cli, projeto, dataset, itens[0].table_id)
+        tamanhos = _tamanhos(cli, projeto, dataset, itens) if consultavel else {}
         colunas = _colunas(cli, projeto, dataset)
     except Exception as exc:
         ds.erro = f"{type(exc).__name__}: {str(exc)[:120]}"
         return ds
+    ds.consultavel = consultavel
 
     for item in itens:
         tipo = (item.table_type or "").lower()
@@ -302,6 +303,7 @@ def escrever_markdown(datasets: list[Dataset], caminho: Path, projeto: str) -> N
     total_tab = sum(len(ds.tabelas) for ds in com_tabelas)
     abertos = [ds for ds in com_tabelas if ds.consultavel]
 
+    nome_csv = f"{projeto.replace(':', '_')}.csv"
     linhas = [
         f"# Catálogo `{projeto}`",
         "",
@@ -311,7 +313,7 @@ def escrever_markdown(datasets: list[Dataset], caminho: Path, projeto: str) -> N
         f"- **{len(abertos)}** datasets consultáveis com credencial comum; "
         f"{len(com_tabelas) - len(abertos)} negam leitura",
         "",
-        f"O dado está em `{projeto}.csv`, ao lado deste arquivo — é ele que o git "
+        f"O dado está em `{nome_csv}`, ao lado deste arquivo — é ele que o git "
         "compara quando um nome muda.",
         "",
     ]
@@ -336,12 +338,12 @@ def escrever_markdown(datasets: list[Dataset], caminho: Path, projeto: str) -> N
                     f"{_formatar_bytes(t.bytes_)} |"
                 )
             linhas.append("")
-    _escrever_atomico(caminho, "\n".join(linhas) + "\n")
+    _escrever_atomico(caminho, "\n".join(linhas))
 
 
 def _carregar_tabelas_csv(catalogo_csv: Path) -> dict[str, list[Tabela]]:
     por_dataset: dict[str, list[Tabela]] = defaultdict(list)
-    with catalogo_csv.open(encoding="utf-8", newline="") as arquivo:
+    with catalogo_csv.open(encoding="utf-8-sig", newline="") as arquivo:
         for row in csv.DictReader(arquivo):
             tipo = (row.get("tipo") or "").lower()
             colunas = int(row["colunas"]) if row.get("colunas") else None
@@ -388,7 +390,7 @@ def escrever_favoritos_markdown(
 ) -> int:
     """Cruza `favoritos.csv` com `basedosdados.csv` e gera `favoritos.md`."""
     por_dataset = _carregar_tabelas_csv(catalogo_csv)
-    with favoritos_csv.open(encoding="utf-8", newline="") as arquivo:
+    with favoritos_csv.open(encoding="utf-8-sig", newline="") as arquivo:
         registros = list(csv.DictReader(arquivo))
 
     favoritos = sorted(

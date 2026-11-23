@@ -17,6 +17,7 @@ site_dir: site
 # Defesa em profundidade caso algum arquivo local apareca dentro de `site_docs/`.
 exclude_docs: |
   .env*
+  .modal.toml
   *.key
   *.pem
   *.p12

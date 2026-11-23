@@ -69,7 +69,7 @@ O BigQuery cobra pelos **bytes das colunas lidas**, não pelas linhas devolvidas
 |---|---:|
 | `SELECT *` ou `SELECT * LIMIT 1000` | 10,148 GiB |
 | 4 colunas, todos os anos | 1,044 GiB |
-| 4 colunas + `WHERE ano = 2023` | 0,042 GiB (**243x menor**) |
+| 4 colunas + `WHERE ano = 2023` | 0,042 GiB (**241,6x menor**) |
 | `COUNT(*)` | 0 bytes (metadado) |
 
 - **`custo()` / `--custo`:** usa *dry run* gratuito antes de executar. Em tabelas com **Row-Level Security (RLS)** ou DDL (como `basedosdados.br_ms_sia.producao_ambulatorial`), o BigQuery pode devolver `None` em `total_bytes_processed` no dry run — nesse caso o comando avisa sem quebrar.
@@ -127,7 +127,7 @@ uv run --group docs mkdocs serve      # previa local em http://127.0.0.1:8000/da
 uv run --group docs mkdocs build --strict
 ```
 
-- **Segurança de `docs/`:** `docs_dir` aponta para `site_docs/` (e `pymdownx.snippets` fica restrito a `sql/` e `catalogo/`) — nunca para `docs/` nem `.`, que guardam arquivos locais sensíveis ignorados pelo Git (`docs/*`). O hook [`src/datalab/mkdocs_hooks.py`](../src/datalab/mkdocs_hooks.py) bloqueia qualquer tentativa de apontar `docs_dir`, `pymdownx.snippets`, `!marimo_file` ou `marimo-embed-file` para `docs/`, `.` ou credenciais, além de corrigir a leitura UTF-8 no Windows (`cp1252`), aceitar `show_source` booleano com destaque Python, desembrulhar `<p><marimo-island>` para HTML5 válido e remover o bundle CDN do `@marimo-team/islands` de páginas puramente Markdown.
+- **Segurança de `docs/`:** `docs_dir` aponta para `site_docs/` (e `pymdownx.snippets` fica restrito a `sql/` e `catalogo/`) — nunca para `docs/` nem `.`, que guardam arquivos locais sensíveis ignorados pelo Git (`docs/*`). O hook [`src/datalab/mkdocs_hooks.py`](../src/datalab/mkdocs_hooks.py) bloqueia qualquer tentativa de apontar `docs_dir` ou `pymdownx.snippets` para `docs/`, `.` ou pastas sensíveis (falhando fechado se `pymdownx.snippets.base_path` for omitido ou vazio) e confina `!marimo_file` e `marimo-embed-file` a uma lista explícita de pastas públicas (`notebooks/publicos/` e `site_docs/`), barrando credenciais e arquivos sensíveis (`.env`, `.secrets/`, `.modal.toml`, etc.), além de corrigir a leitura UTF-8 no Windows (`cp1252`), aceitar `show_source` booleano com destaque Python, desembrulhar `<p><marimo-island>` para HTML5 válido e remover o bundle CDN do `@marimo-team/islands` de páginas puramente Markdown.
 - **Notebooks com BigQuery vs. WebAssembly:** blocos `{marimo}` e arquivos em `notebooks/publicos/` rodam no navegador (WASM) sem credenciais GCP; notebooks que consultam o BigQuery (`notebooks/00_comeco.py`, `notebooks/primeira_infancia.py`) continuam rodando localmente com ADC e podem ser publicados como snapshot estático (`uv run marimo export html ... -o site_docs/relatorios/...html`), artigo Markdown (`marimo export md`) ou a partir de um recorte agregado pequeno.
 - **Ativação no GitHub:** em **Settings → Pages → Source**, escolha **GitHub Actions**. Como `Vitor-rs/datalab` está privado, lembre-se de que no plano GitHub Free o Pages exige repositório público (repositórios privados exigem Pro/Team/Enterprise).
 
@@ -178,13 +178,13 @@ Defina `$env:PYTHONIOENCODING = "utf-8"` no PowerShell para o CLI do Modal não 
 
 ## Linting e qualidade automáticos
 
-O repositório é **Python + SQL (BigQuery)** — sem JS/TS nem `package.json`. Por isso, **ESLint e Prettier não são necessários aqui**: no Python, o **Ruff** já acumula lint (papel do ESLint) e formatação (papel do Prettier) em um único binário Rust; no SQL, o **sqruff** faz o mesmo para BigQuery; e o **prek** (também em Rust, compatível com `.pre-commit-config.yaml`) automatiza os ganchos do Git sem criar ambientes virtuais extras.
+O repositório é **Python + SQL (BigQuery)** — sem toolchain Node/JS nem `package.json` (há apenas um pequeno script estático de sincronização de tema do site em [`site_docs/assets/javascripts/marimo-theme.js`](../site_docs/assets/javascripts/marimo-theme.js)). Por isso, **ESLint e Prettier não são necessários aqui**: no Python, o **Ruff** já acumula lint (papel do ESLint) e formatação (papel do Prettier) em um único binário Rust; no SQL, o **sqruff** faz o mesmo para BigQuery; e o **prek** (também em Rust, compatível com `.pre-commit-config.yaml`) automatiza os ganchos do Git sem criar ambientes virtuais extras.
 
 As verificações rodam automaticamente em **três camadas**:
 
 1. **No VS Code (tempo real e ao salvar com `Ctrl+S`):** Ruff formata, organiza imports e corrige `.py` (com `force-exclude = true` no `pyproject.toml`, preservando a serialização própria do marimo em `notebooks/`); `Quary.sqruff` formata `.sql`; `even-better-toml` formata `.toml` (alinhado a 4 espaços e 100 colunas); `redhat.vscode-yaml` valida e formata `.yml`/`.yaml`; JSON/JSONC usam o formatador nativo do VS Code; e [`.editorconfig`](../.editorconfig) padroniza `LF` e indentação. `eslint.enable` e `prettier.enable` ficam `false` **apenas neste workspace** para poupar RAM nos PCs de 8 GB sem afetar seus outros projetos JS/TS.
 2. **No `git commit` (`prek`):** [`.pre-commit-config.yaml`](../.pre-commit-config.yaml) executa checagens de higiene/segurança nativas em Rust (`check-merge-conflict`, `check-toml`, `check-yaml`, `check-json`, `check-added-large-files`, `detect-private-key`, `check-case-conflict`, `check-illegal-windows-names`, `fix-byte-order-marker`, `mixed-line-ending`, `trailing-whitespace`, `end-of-file-fixer`) seguidas de `ruff check --fix`, `ruff format`, `sqruff fix` e `sqruff lint` (para barrar também violações SQL não auto-corrigíveis antes do push) usando exatamente as versões travadas em `uv.lock`. Ative uma vez por computador com `uv run prek install`.
-3. **No GitHub (CI):** [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) valida `ruff check`, `ruff format --check`, `sqruff lint`, higiene do `prek` e `pytest` em todo push ou pull request para `main`.
+3. **No GitHub (CI):** [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) valida `ruff check`, `ruff format --check`, `sqruff lint`, `marimo check`, higiene do `prek` e `pytest` em todo push ou pull request para `main`.
 
 Para rodar manualmente a qualquer momento:
 
@@ -192,6 +192,7 @@ Para rodar manualmente a qualquer momento:
 uv run ruff check .
 uv run ruff format --check .
 uv run sqruff lint sql/
+uv run marimo check notebooks/
 uv run prek run --all-files
 uv run pytest -q
 ```

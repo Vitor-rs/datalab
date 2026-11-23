@@ -21,7 +21,8 @@ from datalab.config import GIB, caminho_do_projeto, settings
 def cmd_config(args: argparse.Namespace) -> int:
     s = settings()
     limite_gib = s.bigquery_maximo_bytes / GIB
-    texto_gib = f"{limite_gib:.2f}" if s.bigquery_maximo_bytes < GIB else f"{limite_gib:.0f}"
+    eh_gib_exato = s.bigquery_maximo_bytes >= GIB and s.bigquery_maximo_bytes % GIB == 0
+    texto_gib = f"{limite_gib:.0f}" if eh_gib_exato else f"{limite_gib:.2f}"
     print(f"\n  projeto: {s.google_cloud_project}")
     print(f"  teto por query: {texto_gib} GiB\n")
     return 0
@@ -62,7 +63,7 @@ def cmd_check(args: argparse.Namespace) -> int:
 
 
 def cmd_sql(args: argparse.Namespace) -> int:
-    from google.api_core.exceptions import BadRequest
+    from google.api_core.exceptions import BadRequest, Forbidden, NotFound
 
     from datalab.analise import custo, q
 
@@ -82,21 +83,21 @@ def cmd_sql(args: argparse.Namespace) -> int:
         print("informe o SQL entre aspas, ou -f caminho/para/arquivo.sql", file=sys.stderr)
         return 1
 
-    if args.custo:
-        lidos = custo(sql_texto)
-        if lidos is None:
-            print(
-                "\n  dry run nao devolveu estimativa de bytes "
-                "(tabela com row-level security ou DDL)."
-            )
-            print("  o teto maximum_bytes_billed continua ativo na execucao.\n")
-        else:
-            print(f"\n  {lidos:,} bytes  ({lidos / GIB:.3f} GiB)")
-            print("  estimativa por dry run: a query nao rodou e nada foi cobrado.\n")
-        return 0
     try:
+        if args.custo:
+            lidos = custo(sql_texto)
+            if lidos is None:
+                print(
+                    "\n  dry run nao devolveu estimativa de bytes "
+                    "(tabela com row-level security ou DDL)."
+                )
+                print("  o teto maximum_bytes_billed continua ativo na execucao.\n")
+            else:
+                print(f"\n  {lidos:,} bytes  ({lidos / GIB:.3f} GiB)")
+                print("  estimativa por dry run: a query nao rodou e nada foi cobrado.\n")
+            return 0
         print(q(sql_texto, teto_gb=args.teto_gb))
-    except (ValueError, BadRequest) as exc:
+    except (ValueError, BadRequest, Forbidden, NotFound) as exc:
         print(f"\n  {exc}\n", file=sys.stderr)
         return 1
     return 0
@@ -150,7 +151,7 @@ def cmd_catalogo(args: argparse.Namespace) -> int:
     n = escrever_csv(datasets, csv_)
     escrever_markdown(datasets, md, args.projeto)
 
-    abertos = sum(1 for d in datasets if d.consultavel)
+    abertos = sum(1 for d in datasets if d.tabelas and d.consultavel)
     com_tabelas = sum(1 for d in datasets if d.tabelas)
     print(f"\n  {n} tabelas em {com_tabelas} datasets")
     print(f"  {abertos} datasets consultaveis com a sua credencial")

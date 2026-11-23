@@ -14,7 +14,7 @@ uv run marimo edit notebooks/00_comeco.py         # ponto de partida do estudo
 uv run --group docs mkdocs serve                  # prévia local do site (MkDocs + Material + marimo)
 ```
 
-**Fonte principal:** [Base dos Dados](https://basedosdados.org) — 1.978 tabelas públicas
+**Fonte principal:** [Base dos Dados](https://basedosdados.org) — 1.980 tabelas públicas
 catalogadas em [`catalogo/basedosdados.csv`](catalogo/basedosdados.csv), do INEP ao IBGE. O
 recorte que você favoritou está em [`catalogo/favoritos.md`](catalogo/favoritos.md).
 

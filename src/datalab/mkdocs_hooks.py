@@ -6,16 +6,19 @@ Resolve sete pontos concretos observados em `mkdocs-marimo==0.2.1` + Material fo
 1. Trava contra apontar `docs_dir` para `docs/`, subpasta de `docs/` ou qualquer
    ancestral que contenha `docs/` (como a raiz `.`), protegendo arquivos locais
    sensiveis ignorados pelo Git (`docs/APIs.txt`, `docs/client_secret_*.json`).
-2. Trava em `pymdownx.snippets` para impedir `base_path: ["."]` ou pastas sensiveis
-   (evitando vazamento via `--8<-- "docs/APIs.txt"` ou `--8<-- ".env"`).
-3. Confinamento de `!marimo_file` e `marimo-embed-file` (bloqueando traversal e pastas
-   sensiveis) + leitura UTF-8 (`utf-8-sig`) no Windows sob `cp1252`.
+2. Trava fail-closed em `pymdownx.snippets` para exigir `base_path` explicito e
+   impedir `base_path: ["."]` ou pastas sensiveis (evitando vazamento via
+   `--8<-- "docs/APIs.txt"` ou `--8<-- ".env"`).
+3. Confinamento de `!marimo_file` e `marimo-embed-file` por allowlist de subpastas
+   publicas (`notebooks/publicos/` e `site_docs/`), bloqueio de arquivos/diretorios
+   sensiveis e leitura UTF-8 (`utf-8-sig`) no Windows sob `cp1252`.
 4. `MarimoEmbedFileBlock` aceita booleano YAML em `show_source` (`true`/`false`) e
    destaca o codigo Python via Pygments (`language-python`) em vez de `language-text`.
 5. `MarimoEmbedBlock` corrige `app_width` (upstream usa padrao `"wide"`, que quebra no
-   `marimo.app` com `msgspec.ValidationError: Invalid enum value 'wide'`) e escapa `%`
-   para `%25` nos URLs `marimo.app/?code=...` (o endpoint `/e` faz `decodeURIComponent`
-   duas vezes e descarta qualquer notebook contendo `%` literal como `100%` ou `:.1f%`).
+   `marimo.app` com `msgspec.ValidationError: Invalid enum value 'wide'`), remove cercas
+   Markdown de forma segura e escapa `%` para `%25` nos URLs `marimo.app/?code=...`
+   (o endpoint `/e` faz `decodeURIComponent` duas vezes e descarta qualquer notebook
+   contendo `%` literal como `100%` ou `:.1f%`).
 6. Desembrulha `<p><marimo-island>...</marimo-island></p>` gerado pelo Python-Markdown:
    em HTML5, qualquer `<div>` dentro de `<p>` fecha `<p>` e `<marimo-island>` antes da
    hora, esvaziando a ilha e derrubando a hidratacao do `@marimo-team/islands`.
@@ -34,19 +37,39 @@ from typing import Any, cast
 
 from datalab.config import raiz_do_projeto
 
+_PREFIXOS_PERMITIDOS_EMBED = (
+    ("notebooks", "publicos"),
+    ("site_docs",),
+)
 _DIRETORIOS_PROIBIDOS_EMBED = frozenset(
     {
         ".git",
         ".obsidian",
         ".secrets",
         ".venv",
+        "__marimo__",
         "data",
         "docs",
     }
 )
-_SUFIXOS_PROIBIDOS_EMBED = frozenset({".key", ".p12", ".pem", ".pfx"})
+_SUFIXOS_PROIBIDOS_EMBED = frozenset(
+    {
+        ".duckdb",
+        ".duckdb.wal",
+        ".key",
+        ".p12",
+        ".pem",
+        ".pfx",
+    }
+)
 _LARGURAS_MARIMO_VALIDAS = frozenset({"normal", "compact", "medium", "full", "columns"})
 _RE_ILHA_EM_PARAGRAFO = re.compile(r"<p>\s*((?:<marimo-island\b[\s\S]*?</marimo-island>\s*)+)</p>")
+_RE_CERCA_CODIGO_EMBED = re.compile(
+    r"^(?P<cerca>`{3,})(?:python|py)?[ \t]*\r?\n"
+    r"(?:(?P<codigo>[\s\S]*?)\r?\n)?"
+    r"[ \t]*(?P=cerca)[ \t]*$",
+    re.IGNORECASE,
+)
 
 
 def _resolver_relativo_a_raiz(caminho: str | Path, base: Path) -> Path:
@@ -71,12 +94,34 @@ def _validar_docs_dir_seguro(docs_dir: str | Path, raiz: Path | None = None) -> 
         )
 
 
+def _obter_config_snippets_se_ativo(config: Any) -> tuple[bool, Any]:
+    """Identifica se `pymdownx.snippets` esta ativo e devolve sua configuracao."""
+    mdx_configs = getattr(config, "mdx_configs", None) or {}
+    if isinstance(mdx_configs, dict) and "pymdownx.snippets" in mdx_configs:
+        return True, mdx_configs["pymdownx.snippets"]
+
+    extensoes = getattr(config, "markdown_extensions", None) or []
+    for ext in extensoes:
+        if ext == "pymdownx.snippets":
+            return True, None
+        if isinstance(ext, dict) and "pymdownx.snippets" in ext:
+            return True, ext["pymdownx.snippets"]
+
+    return False, None
+
+
 def _validar_snippets_seguro(config: Any, raiz: Path | None = None) -> None:
     """Garante que `pymdownx.snippets` fique restrito a subpastas publicas seguras."""
-    mdx_configs = getattr(config, "mdx_configs", None) or {}
-    snippets_cfg = mdx_configs.get("pymdownx.snippets")
-    if not isinstance(snippets_cfg, dict):
+    ativo, snippets_cfg = _obter_config_snippets_se_ativo(config)
+    if not ativo:
         return
+
+    if not isinstance(snippets_cfg, dict):
+        raise ValueError(
+            "pymdownx.snippets exige configuracao explicita com 'base_path' nao vazio: "
+            "omitir 'pymdownx.snippets.base_path' usa '.' por padrao e expoe a raiz do "
+            "repositorio e 'docs/'."
+        )
 
     if snippets_cfg.get("restrict_base_path") is False:
         raise ValueError(
@@ -85,15 +130,28 @@ def _validar_snippets_seguro(config: Any, raiz: Path | None = None) -> None:
         )
 
     base_paths = snippets_cfg.get("base_path")
-    if not base_paths:
-        return
-    if isinstance(base_paths, str | Path):
+    if isinstance(base_paths, str):
+        base_paths = [base_paths] if base_paths.strip() else []
+    elif isinstance(base_paths, Path):
         base_paths = [base_paths]
+
+    if not base_paths or not isinstance(base_paths, list | tuple | set):
+        raise ValueError(
+            "pymdownx.snippets exige 'base_path' explicito e nao vazio: "
+            "omitir 'pymdownx.snippets.base_path' usa '.' por padrao e expoe a raiz do "
+            "repositorio e 'docs/'."
+        )
 
     base = (raiz or raiz_do_projeto()).resolve()
     pasta_docs_privada = (base / "docs").resolve()
 
     for entrada in base_paths:
+        if not isinstance(entrada, str | Path) or not str(entrada).strip():
+            raise ValueError(
+                "pymdownx.snippets.base_path contem entrada vazia ou invalida: "
+                f"use apenas subpastas publicas explicitas (recebido: {entrada!r})."
+            )
+
         alvo = _resolver_relativo_a_raiz(entrada, base)
         try:
             relativo = alvo.relative_to(base)
@@ -119,7 +177,7 @@ def _validar_snippets_seguro(config: Any, raiz: Path | None = None) -> None:
 
 
 def _resolver_caminho_embed_seguro(filepath: str, raiz: Path | None = None) -> Path:
-    """Resolve caminho de embed garantindo confinamento seguro no repositorio."""
+    """Resolve caminho de embed garantindo allowlist de subpastas publicas e confinamento."""
     if not filepath or not filepath.strip():
         raise ValueError("File path must be provided")
 
@@ -131,8 +189,17 @@ def _resolver_caminho_embed_seguro(filepath: str, raiz: Path | None = None) -> P
     except ValueError as exc:
         raise ValueError(f"Caminho fora da raiz do repositorio nao permitido: {filepath}") from exc
 
-    partes_lower = [parte.lower() for parte in relativo.parts]
-    if any(parte in _DIRETORIOS_PROIBIDOS_EMBED for parte in partes_lower[:-1]):
+    partes_lower = tuple(parte.lower() for parte in relativo.parts)
+    diretorios_lower = partes_lower[:-1]
+    if not any(
+        diretorios_lower[: len(prefixo)] == prefixo for prefixo in _PREFIXOS_PERMITIDOS_EMBED
+    ):
+        raise ValueError(
+            "Caminho fora das pastas publicas (notebooks/publicos/ ou site_docs/) "
+            f"nao pode ser embutido no site via marimo-embed-file: {filepath}"
+        )
+
+    if any(parte in _DIRETORIOS_PROIBIDOS_EMBED for parte in diretorios_lower):
         raise ValueError(
             f"Diretorio restrito nao pode ser embutido no site via marimo-embed-file: {filepath}"
         )
@@ -141,9 +208,10 @@ def _resolver_caminho_embed_seguro(filepath: str, raiz: Path | None = None) -> P
     if (
         nome_lower == ".env"
         or nome_lower.startswith(".env.")
+        or nome_lower == ".modal.toml"
         or "secret" in nome_lower
         or "credentials" in nome_lower
-        or candidato.suffix.lower() in _SUFIXOS_PROIBIDOS_EMBED
+        or any(nome_lower.endswith(sufixo) for sufixo in _SUFIXOS_PROIBIDOS_EMBED)
     ):
         raise ValueError(
             f"Arquivo sensivel nao pode ser embutido no site via marimo-embed-file: {filepath}"
@@ -181,6 +249,20 @@ def _coercionar_app_width(valor: Any) -> str:
         f"Valor invalido para app_width: {valor!r}. "
         f"Use um de: {', '.join(sorted(_LARGURAS_MARIMO_VALIDAS))}."
     )
+
+
+def _extrair_codigo_bloco_embed(texto: str | None) -> str:
+    """Extrai codigo Python de um bloco `marimo-embed`, removendo apenas cercas pareadas."""
+    if not texto:
+        return ""
+    bruto = textwrap.dedent(texto).strip()
+    if not bruto:
+        return ""
+    correspondencia = _RE_CERCA_CODIGO_EMBED.match(bruto)
+    if correspondencia is not None:
+        codigo = correspondencia.group("codigo") or ""
+        return textwrap.dedent(codigo).strip("\r\n")
+    return bruto
 
 
 def _preparar_codigo_para_marimo_app(code: str) -> str:
@@ -251,11 +333,7 @@ def _patch_marimo_embed_file() -> None:
     if not getattr(embed_cls, "_datalab_patched", False):
 
         def _on_end_embed_seguro(self: Any, block: ET.Element) -> None:
-            code = block.text.strip() if block.text else ""
-            if code.startswith("```python"):
-                code = code[9:]
-                code = code[:-3]
-            code = textwrap.dedent(code)
+            code = _extrair_codigo_bloco_embed(block.text)
 
             app_width = _coercionar_app_width(self.options.get("app_width", "medium"))
             mode: str = cast(str, self.options["mode"])
@@ -361,7 +439,11 @@ def _limpar_cabecalho_ilhas_sem_uso(html: str, cabecalho: str) -> str:
     """Remove o cabecalho CDN do marimo-islands de paginas que nao contem `<marimo-island`."""
     if "<marimo-island" in html or not cabecalho:
         return html
-    return html.replace(f"{cabecalho}\n</head>", "</head>", 1)
+    if f"{cabecalho}\n</head>" in html:
+        return html.replace(f"{cabecalho}\n</head>", "</head>", 1)
+    if f"{cabecalho}\n" in html:
+        return html.replace(f"{cabecalho}\n", "", 1)
+    return html.replace(cabecalho, "", 1)
 
 
 def _versao_marimo_no_config(config: Any) -> str | None:

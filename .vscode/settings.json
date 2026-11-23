@@ -17,12 +17,14 @@
   // setting cobre o que sobra.
   "marimo.notebookFileRoot": "${workspaceFolder}",
 
-  // Este repo e Python + SQL (sem JS/TS nem package.json). No Python, o Ruff faz o
-  // papel do ESLint (lint) e do Prettier (formatacao) juntos; no SQL, o sqruff faz o
-  // mesmo para BigQuery. Desligar ESLint e Prettier apenas NESTE workspace evita
-  // abrir processos Node extras nos PCs de 8 GB de RAM e impede reformatacao acidental
-  // dos catalogos gerados e das skills upstream, mantendo ambas as extensoes ativas
-  // normalmente nos seus outros projetos JS/TS.
+  // Este repo e Python + SQL, sem toolchain Node/JS nem package.json (ha apenas um
+  // pequeno script estatico de sincronizacao de tema do site em
+  // site_docs/assets/javascripts/marimo-theme.js). No Python, o Ruff faz o papel do
+  // ESLint (lint) e do Prettier (formatacao) juntos; no SQL, o sqruff faz o mesmo para
+  // BigQuery. Desligar ESLint e Prettier apenas NESTE workspace evita abrir processos
+  // Node extras nos PCs de 8 GB de RAM e impede reformatacao acidental dos catalogos
+  // gerados e das skills upstream, mantendo ambas as extensoes ativas normalmente nos
+  // seus outros projetos JS/TS.
   "eslint.enable": false,
   "prettier.enable": false,
 
@@ -43,7 +45,8 @@
     "!**/.venv",
     "!**/vendor",
     "!catalogo/**",
-    "!.claude/skills/**"
+    "!.claude/skills/**",
+    "!site/**"
   ],
 
   // Alinha o Even Better TOML ao estilo do pyproject.toml (4 espacos, 100 colunas, LF,
@@ -60,16 +63,20 @@
     "**/*.egg-info": true,
     ".pytest_cache": true,
     ".ruff_cache": true,
+    ".cache": true,
     "**/__marimo__": true,
-    ".obsidian": true
+    ".obsidian": true,
+    "site": true
   },
   "search.exclude": {
     ".venv": true,
     "**/__pycache__": true,
     ".pytest_cache": true,
     ".ruff_cache": true,
+    ".cache": true,
     "**/__marimo__": true,
     ".obsidian": true,
+    "site": true,
     "uv.lock": true
   },
   "files.eol": "\n",

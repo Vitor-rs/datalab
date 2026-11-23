@@ -18,6 +18,7 @@ exploracao seria pior que a conta que ele evita. Use quando for mexer em tabela 
 from __future__ import annotations
 
 import contextlib
+import math
 import re
 import warnings
 from pathlib import Path
@@ -64,12 +65,24 @@ def custo(sql: str, s: Settings | None = None) -> int | None:
     return _custo_com_cliente(cliente_bigquery(s), sql)
 
 
+def _teto_em_bytes(teto_gb: float) -> int:
+    if (
+        isinstance(teto_gb, bool)
+        or not isinstance(teto_gb, int | float)
+        or not math.isfinite(teto_gb)
+        or teto_gb <= 0
+    ):
+        raise ValueError("teto_gb precisa ser maior que zero")
+    teto_bytes = int(teto_gb * GIB)
+    if teto_bytes < 1:
+        raise ValueError("teto_gb precisa ser maior que zero (ao menos 1 byte)")
+    return teto_bytes
+
+
 def _resultado(sql: str, s: Settings | None, teto_gb: float | None) -> Any:
+    teto_bytes = _teto_em_bytes(teto_gb) if teto_gb is not None else None
     cli = cliente_bigquery(s)
-    if teto_gb is not None:
-        if teto_gb <= 0:
-            raise ValueError("teto_gb precisa ser maior que zero")
-        teto_bytes = int(teto_gb * GIB)
+    if teto_bytes is not None:
         lidos = _custo_com_cliente(cli, sql)
         if lidos is not None and lidos > teto_bytes:
             raise ValueError(
@@ -212,14 +225,17 @@ def para_duckdb(
     if not _RE_IDENTIFICADOR.fullmatch(tabela):
         raise ValueError(f"nome de tabela invalido: {tabela!r}")
     mem, n_threads = _validar_parametros_duckdb(memoria, threads)
+    if teto_gb is not None:
+        _teto_em_bytes(teto_gb)
 
-    resultado = _resultado(sql, s, teto_gb)
     con = conectar_duckdb(caminho, memoria=mem, threads=n_threads)
-    leitor = _leitor_rapido()
+    leitor: Any = None
     total = 0
     criada = False
     tabela_sql = f'"{tabela}"'
     try:
+        resultado = _resultado(sql, s, teto_gb)
+        leitor = _leitor_rapido()
         # Uma transacao para o caso de falha no meio do download: sem ela, o
         # CREATE OR REPLACE ja teria apagado a tabela anterior e o erro deixaria
         # uma tabela parcial. Com ela, o rollback devolve o estado de antes.

@@ -39,6 +39,7 @@ def test_validar_snippets_seguro_rejeita_raiz_e_pastas_restritas(tmp_path):
         {"base_path": ["."], "restrict_base_path": True},
         {"base_path": ["docs"], "restrict_base_path": True},
         {"base_path": [".secrets"], "restrict_base_path": True},
+        {"base_path": ["__marimo__"], "restrict_base_path": True},
         {"base_path": [".."], "restrict_base_path": True},
         {"base_path": ["sql"], "restrict_base_path": False},
     ]:
@@ -55,6 +56,44 @@ def test_validar_snippets_seguro_rejeita_raiz_e_pastas_restritas(tmp_path):
         }
     )
     mkdocs_hooks._validar_snippets_seguro(fake_ok, raiz=tmp_path)
+
+
+@pytest.mark.parametrize(
+    "fake_cfg",
+    [
+        SimpleNamespace(mdx_configs={"pymdownx.snippets": {}}, markdown_extensions=[]),
+        SimpleNamespace(
+            mdx_configs={"pymdownx.snippets": {"restrict_base_path": True}},
+            markdown_extensions=["pymdownx.snippets"],
+        ),
+        SimpleNamespace(
+            mdx_configs={"pymdownx.snippets": {"base_path": []}},
+            markdown_extensions=["pymdownx.snippets"],
+        ),
+        SimpleNamespace(
+            mdx_configs={"pymdownx.snippets": {"base_path": None}},
+            markdown_extensions=["pymdownx.snippets"],
+        ),
+        SimpleNamespace(
+            mdx_configs={"pymdownx.snippets": {"base_path": ""}},
+            markdown_extensions=["pymdownx.snippets"],
+        ),
+        SimpleNamespace(mdx_configs={"pymdownx.snippets": None}, markdown_extensions=[]),
+        SimpleNamespace(mdx_configs={}, markdown_extensions=["pymdownx.snippets"]),
+        SimpleNamespace(mdx_configs={}, markdown_extensions=[{"pymdownx.snippets": None}]),
+        SimpleNamespace(mdx_configs={}, markdown_extensions=[{"pymdownx.snippets": {}}]),
+    ],
+)
+def test_validar_snippets_seguro_falha_fechado_sem_base_path(tmp_path, fake_cfg):
+    with pytest.raises(ValueError, match=r"pymdownx\.snippets"):
+        mkdocs_hooks._validar_snippets_seguro(fake_cfg, raiz=tmp_path)
+
+
+def test_validar_snippets_seguro_ignora_quando_extensao_desativada(tmp_path):
+    fake_sem_snippets = SimpleNamespace(
+        mdx_configs={}, markdown_extensions=["tables", "admonition"]
+    )
+    mkdocs_hooks._validar_snippets_seguro(fake_sem_snippets, raiz=tmp_path)
 
 
 def test_snippets_config_real_bloqueia_docs_e_env():
@@ -118,11 +157,21 @@ def test_marimo_file_directive_bloqueia_traversal_para_docs_e_env():
         "docs/guide.md",
         ".env",
         ".env.local",
+        ".modal.toml",
+        ".claude/settings.local.json",
         ".secrets/token.json",
         ".obsidian/workspace.json",
+        "data/datalab.duckdb",
+        "notebooks/00_comeco.py",
+        "src/datalab/gcp.py",
         "notebooks/publicos/client_secret.py",
         "notebooks/publicos/credentials.py",
         "notebooks/publicos/chave.pem",
+        "notebooks/publicos/.modal.toml",
+        "notebooks/publicos/teste.duckdb",
+        "notebooks/publicos/teste.duckdb.wal",
+        "notebooks/publicos/__marimo__/session.json",
+        "site_docs/.obsidian/workspace.json",
         "../fora_do_repo.py",
     ],
 )
@@ -133,28 +182,52 @@ def test_resolver_caminho_embed_bloqueia_sensiveis_e_traversal(tmp_path, caminho
     (tmp_path / "docs" / "guide.md").write_text("# guia", encoding="utf-8")
     (tmp_path / ".env").write_text("SECRET=1", encoding="utf-8")
     (tmp_path / ".env.local").write_text("SECRET=1", encoding="utf-8")
+    (tmp_path / ".modal.toml").write_text("token_secret = 'x'", encoding="utf-8")
+    (tmp_path / ".claude").mkdir(exist_ok=True)
+    (tmp_path / ".claude" / "settings.local.json").write_text("{}", encoding="utf-8")
     (tmp_path / ".secrets").mkdir(exist_ok=True)
     (tmp_path / ".secrets" / "token.json").write_text("{}", encoding="utf-8")
     (tmp_path / ".obsidian").mkdir(exist_ok=True)
     (tmp_path / ".obsidian" / "workspace.json").write_text("{}", encoding="utf-8")
-    (tmp_path / "notebooks" / "publicos").mkdir(parents=True, exist_ok=True)
+    (tmp_path / "data").mkdir(exist_ok=True)
+    (tmp_path / "data" / "datalab.duckdb").write_text("", encoding="utf-8")
+    (tmp_path / "src" / "datalab").mkdir(parents=True, exist_ok=True)
+    (tmp_path / "src" / "datalab" / "gcp.py").write_text("", encoding="utf-8")
+    (tmp_path / "notebooks" / "publicos" / "__marimo__").mkdir(parents=True, exist_ok=True)
+    (tmp_path / "notebooks" / "00_comeco.py").write_text("", encoding="utf-8")
     (tmp_path / "notebooks" / "publicos" / "client_secret.py").write_text("", encoding="utf-8")
     (tmp_path / "notebooks" / "publicos" / "credentials.py").write_text("", encoding="utf-8")
     (tmp_path / "notebooks" / "publicos" / "chave.pem").write_text("", encoding="utf-8")
+    (tmp_path / "notebooks" / "publicos" / ".modal.toml").write_text("", encoding="utf-8")
+    (tmp_path / "notebooks" / "publicos" / "teste.duckdb").write_text("", encoding="utf-8")
+    (tmp_path / "notebooks" / "publicos" / "teste.duckdb.wal").write_text("", encoding="utf-8")
+    (tmp_path / "notebooks" / "publicos" / "__marimo__" / "session.json").write_text(
+        "{}", encoding="utf-8"
+    )
+    (tmp_path / "site_docs" / ".obsidian").mkdir(parents=True, exist_ok=True)
+    (tmp_path / "site_docs" / ".obsidian" / "workspace.json").write_text("{}", encoding="utf-8")
 
     with pytest.raises(ValueError, match=r"(File path|nao permitido|nao pode ser embutido)"):
         mkdocs_hooks._resolver_caminho_embed_seguro(caminho_proibido, raiz=tmp_path)
 
 
-def test_resolver_caminho_embed_aceita_notebook_publico_e_rejeita_inexistente(tmp_path):
-    alvo = tmp_path / "notebooks" / "publicos" / "demo.py"
-    alvo.parent.mkdir(parents=True)
-    alvo.write_text("import marimo\n", encoding="utf-8")
+def test_resolver_caminho_embed_aceita_pastas_publicas_e_rejeita_inexistente(tmp_path):
+    alvo_nb = tmp_path / "notebooks" / "publicos" / "demo.py"
+    alvo_nb.parent.mkdir(parents=True)
+    alvo_nb.write_text("import marimo\n", encoding="utf-8")
 
-    resolvido = mkdocs_hooks._resolver_caminho_embed_seguro(
-        "notebooks/publicos/demo.py", raiz=tmp_path
+    alvo_site = tmp_path / "site_docs" / "estudos" / "demo.py"
+    alvo_site.parent.mkdir(parents=True)
+    alvo_site.write_text("import marimo\n", encoding="utf-8")
+
+    assert (
+        mkdocs_hooks._resolver_caminho_embed_seguro("notebooks/publicos/demo.py", raiz=tmp_path)
+        == alvo_nb.resolve()
     )
-    assert resolvido == alvo.resolve()
+    assert (
+        mkdocs_hooks._resolver_caminho_embed_seguro("site_docs/estudos/demo.py", raiz=tmp_path)
+        == alvo_site.resolve()
+    )
 
     with pytest.raises(ValueError, match="File not found"):
         mkdocs_hooks._resolver_caminho_embed_seguro(
@@ -203,6 +276,28 @@ def test_coercionar_app_width_rejeita_invalido():
         mkdocs_hooks._coercionar_app_width("enorme")
 
 
+@pytest.mark.parametrize(
+    ("entrada", "esperado"),
+    [
+        ("```python\nimport marimo as mo\nmo.md('ok')\n```", "import marimo as mo\nmo.md('ok')"),
+        ("```py\n    x = 1\n    y = x + 2\n```", "x = 1\ny = x + 2"),
+        (
+            "````python\ntexto = '''\n```sql\nSELECT 1\n```\n'''\n````",
+            "texto = '''\n```sql\nSELECT 1\n```\n'''",
+        ),
+        ("    x = 1\n    if x:\n        y = 2\n", "x = 1\nif x:\n    y = 2"),
+        ("```python\n```", ""),
+        ("```python\n\n```", ""),
+        ("", ""),
+        (None, ""),
+        ("```python\nx = 1\ny = 123", "```python\nx = 1\ny = 123"),
+        ("````python\nx = 123\n```", "````python\nx = 123\n```"),
+    ],
+)
+def test_extrair_codigo_bloco_embed_trata_cercas_com_seguranca(entrada, esperado):
+    assert mkdocs_hooks._extrair_codigo_bloco_embed(entrada) == esperado
+
+
 def test_preparar_codigo_para_marimo_app_escapa_percentual():
     codigo = 'mo.md(f"100% -> {x:.1f}%")'
     preparado = mkdocs_hooks._preparar_codigo_para_marimo_app(codigo)
@@ -213,6 +308,15 @@ def test_preparar_codigo_para_marimo_app_escapa_percentual():
 def test_limpar_cabecalho_ilhas_preserva_so_paginas_com_marimo_island():
     cabecalho = '<script src="https://cdn.jsdelivr.net/npm/@marimo-team/islands@0.24.0"></script>'
     pagina_markdown = f"<html><head><title>Doc</title>{cabecalho}\n</head><body>Oi</body></html>"
+    pagina_com_tags_extras = (
+        f"<html><head><title>Doc</title>{cabecalho}\n"
+        '<meta name="custom" content="1">\n'
+        '<link rel="stylesheet" href="extra.css">\n'
+        "</head><body>Oi</body></html>"
+    )
+    pagina_sem_quebra = (
+        f'<html><head>{cabecalho}<link rel="stylesheet" href="extra.css"></head></html>'
+    )
     pagina_ilha = (
         f"<html><head><title>Ilha</title>{cabecalho}\n</head>"
         "<body><marimo-island data-app-id='main'></marimo-island></body></html>"
@@ -221,6 +325,16 @@ def test_limpar_cabecalho_ilhas_preserva_so_paginas_com_marimo_island():
     limpa = mkdocs_hooks._limpar_cabecalho_ilhas_sem_uso(pagina_markdown, cabecalho)
     assert "@marimo-team/islands" not in limpa
     assert "</head>" in limpa
+
+    limpa_com_tags = mkdocs_hooks._limpar_cabecalho_ilhas_sem_uso(pagina_com_tags_extras, cabecalho)
+    assert "@marimo-team/islands" not in limpa_com_tags
+    assert '<meta name="custom" content="1">' in limpa_com_tags
+    assert '<link rel="stylesheet" href="extra.css">' in limpa_com_tags
+    assert "</head>" in limpa_com_tags
+
+    limpa_sem_quebra = mkdocs_hooks._limpar_cabecalho_ilhas_sem_uso(pagina_sem_quebra, cabecalho)
+    assert "@marimo-team/islands" not in limpa_sem_quebra
+    assert '<link rel="stylesheet" href="extra.css"></head>' in limpa_sem_quebra
 
     preservada = mkdocs_hooks._limpar_cabecalho_ilhas_sem_uso(pagina_ilha, cabecalho)
     assert preservada == pagina_ilha
@@ -292,7 +406,15 @@ def test_mkdocs_build_strict_completo_em_cp1252_e_sem_vazamento(tmp_path):
 
     # Nenhum arquivo local/sensivel de docs/ ou da raiz pode aparecer no artefato publicado.
     arquivos_site = [p.relative_to(site_saida).as_posix().lower() for p in site_saida.rglob("*")]
-    padroes_proibidos = ("apis.txt", "client_secret", ".env", ".obsidian", "credentials", ".duckdb")
+    padroes_proibidos = (
+        "apis.txt",
+        "client_secret",
+        ".env",
+        ".modal.toml",
+        ".obsidian",
+        "credentials",
+        ".duckdb",
+    )
     vazados = [a for a in arquivos_site if any(p in a for p in padroes_proibidos)]
     assert vazados == [], f"Arquivos sensiveis encontrados no build: {vazados}"
 

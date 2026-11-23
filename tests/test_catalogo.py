@@ -259,3 +259,73 @@ def test_escrever_favoritos_markdown_cruza_catalogo_e_marca_bloqueado(tmp_path):
     assert "| `v` | view | 6 | — | — |" in texto
     assert "## Pendentes de verificação" in texto
     assert "`br_me_siconfi`" in texto
+
+
+def test_erro_parcial_em_tamanhos_deixa_consultavel_falso():
+    class _CliFalhaTamanhos(_ClienteFalso):
+        def query(self, sql, job_config=None):
+            if "__TABLES__" in sql:
+                raise gexc.ServiceUnavailable("timeout em __TABLES__")
+            return _Resultado([])
+
+    ds = catalogo._mapear_dataset(_CliFalhaTamanhos(), "basedosdados", "br_parcial")
+
+    assert ds.consultavel is False
+    assert ds.erro is not None
+    assert "ServiceUnavailable" in ds.erro
+    assert ds.tabelas == []
+
+
+def test_erro_parcial_em_colunas_deixa_consultavel_falso():
+    class _CliFalhaColunas(_ClienteFalso):
+        def query(self, sql, job_config=None):
+            if "INFORMATION_SCHEMA.COLUMNS" in sql:
+                raise gexc.ServiceUnavailable("timeout em INFORMATION_SCHEMA")
+            return super().query(sql, job_config=job_config)
+
+    ds = catalogo._mapear_dataset(_CliFalhaColunas(), "basedosdados", "br_inep_ideb")
+
+    assert ds.consultavel is False
+    assert ds.erro is not None
+    assert "ServiceUnavailable" in ds.erro
+    assert ds.tabelas == []
+
+
+def test_markdown_sanitiza_dois_pontos_no_csv_e_termina_com_lf_unico(tmp_path):
+    datasets = [
+        Dataset("ds_a", [Tabela("ds_a", "t", "table", True, 1, 10, 100)], True),
+    ]
+    alvo = tmp_path / "dominio.com_proj.md"
+
+    escrever_markdown(datasets, alvo, "dominio.com:proj")
+
+    texto = alvo.read_text(encoding="utf-8")
+    assert "# Catálogo `dominio.com:proj`" in texto
+    assert "`dominio.com_proj.csv`" in texto
+    assert "`dominio.com:proj.csv`" not in texto
+    assert texto.endswith("\n")
+    assert not texto.endswith("\n\n")
+    assert "\r" not in texto
+
+
+def test_carregar_csv_e_favoritos_com_bom_utf8(tmp_path):
+    cat_csv = tmp_path / "basedosdados.csv"
+    fav_csv = tmp_path / "favoritos.csv"
+    fav_md = tmp_path / "favoritos.md"
+
+    cat_csv.write_bytes(
+        "\ufeffdataset,tabela,tipo,consultavel,colunas,linhas,bytes,referencia\n"
+        "br_inep_ideb,municipio,table,sim,12,5570,1048576,br_inep_ideb.municipio\n".encode()
+    )
+    fav_csv.write_bytes(
+        "\ufeffdataset,status,ultima_utilizacao\nbr_inep_ideb,favorito,2026-10-01\n".encode()
+    )
+
+    por_dataset = catalogo._carregar_tabelas_csv(cat_csv)
+    assert list(por_dataset) == ["br_inep_ideb"]
+    assert por_dataset["br_inep_ideb"][0].tabela == "municipio"
+
+    n = escrever_favoritos_markdown(cat_csv, fav_csv, fav_md)
+    texto = fav_md.read_text(encoding="utf-8")
+    assert n == 1
+    assert "`br_inep_ideb` | ok | 2026-10-01 | 1 |" in texto

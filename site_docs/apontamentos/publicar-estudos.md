@@ -33,7 +33,7 @@ Escreva sempre dentro de **`site_docs/`** e registre a página em `nav:` no [`mk
     A pasta `docs/` possui `docs/*` no `.gitignore` (exceto `!docs/guide.md`) porque guarda arquivos locais sensíveis (chaves, credenciais, capturas). Por segurança:
 
     1. `mkdocs.yml` fixa `docs_dir: site_docs` (nunca `docs/` nem `.`) e restringe `pymdownx.snippets` apenas a `sql/` e `catalogo/`.
-    2. `src/datalab/mkdocs_hooks.py` aborta o build se alguém apontar `docs_dir`, `pymdownx.snippets`, `!marimo_file` ou `marimo-embed-file` para `docs/`, `.`, `.env` ou `.secrets/`.
+    2. `src/datalab/mkdocs_hooks.py` aborta o build se `docs_dir` apontar para `docs/` ou `.`, exige `base_path` explícito e seguro em `pymdownx.snippets` (falhando fechado se omitido ou vazio) e confina `!marimo_file` e `marimo-embed-file` a uma lista explícita de pastas públicas (`notebooks/publicos/` e `site_docs/`), bloqueando `docs/`, `.`, `.env`, `.secrets/`, `.modal.toml` e outros arquivos sensíveis.
     3. A pasta gerada `site/` fica no `.gitignore` e só é publicada pelo GitHub Actions a partir de arquivos versionados no Git.
 
 ## 3. Como integrar notebooks marimo (3 caminhos)

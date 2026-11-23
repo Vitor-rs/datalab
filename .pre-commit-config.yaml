@@ -34,6 +34,8 @@ repos:
       - id: check-case-conflict
       - id: check-illegal-windows-names
       - id: fix-byte-order-marker
+        # Skills upstream de terceiros podem ter atributo ReadOnly no Windows; catalogo/ segue verificado.
+        exclude: ^\.claude/skills/
       - id: mixed-line-ending
         args: [--fix=lf]
         exclude: \.ps1$

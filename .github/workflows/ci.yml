@@ -40,6 +40,9 @@ jobs:
       - name: Lint SQL BigQuery (sqruff)
         run: uv run --no-sync sqruff lint sql/
 
+      - name: Verificar notebooks (marimo check)
+        run: uv run --no-sync marimo check notebooks/
+
       - name: Higiene e seguranca do repositorio (prek)
         run: >-
           uv run --no-sync prek run --all-files
