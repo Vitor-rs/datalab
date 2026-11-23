@@ -4,7 +4,7 @@ Gerado a partir de `favoritos.csv` + `basedosdados.csv` via `uv run datalab cata
 
 ## Resumo
 
-- **321** datasets com tabelas em `basedosdados.csv`
+- **322** datasets com tabelas em `basedosdados.csv`
 - **27** datasets favoritados em `favoritos.csv`
 - **3** datasets pendentes de verificação (`verificar`)
 
@@ -15,10 +15,10 @@ Gerado a partir de `favoritos.csv` + `basedosdados.csv` via `uv run datalab cata
 | `br_abrinq_oca` | ok | 2026-09-07 16:34:24 | 1 | — | — |
 | `br_bcb_taxa_cambio` | 🔒 sem acesso | — | 1 | — | — |
 | `br_bd_diretorios_brasil` | ok | — | 23 | 74.822.809 | 14,72 GiB |
-| `br_camara_dados_abertos` | ok | — | 29 | 15.169.364 | 3,80 GiB |
+| `br_camara_dados_abertos` | ok | — | 29 | 15.195.534 | 3,81 GiB |
 | `br_capes_bolsas` | ok | — | 1 | — | — |
-| `br_cgu_beneficios_cidadao` | ok | — | 6 | 3.670.882.250 | 407,01 GiB |
-| `br_cgu_emendas_parlamentares` | ok | — | 1 | 94.769 | 38,4 MiB |
+| `br_cgu_beneficios_cidadao` | ok | — | 6 | 3.689.613.145 | 408,85 GiB |
+| `br_cgu_emendas_parlamentares` | ok | — | 1 | 94.881 | 38,5 MiB |
 | `br_ibge_censo_2022` | ok | — | 16 | 138.805.409 | 29,58 GiB |
 | `br_ibge_munic` | ok | — | 7 | 278.346 | 78,7 MiB |
 | `br_ibge_pnadc` | ok | — | 13 | 33.018.534 | 59,75 GiB |
@@ -88,35 +88,35 @@ _Última consulta registrada: 2026-09-07 16:34:24_
 
 | tabela | tipo | colunas | linhas | tamanho |
 |---|---|---:|---:|---:|
-| `deputado` | table | 12 | 7.889 | 0,7 MiB |
-| `deputado_ocupacao` | table | 6 | 37.745 | 2,3 MiB |
-| `deputado_profissao` | table | 5 | 12.655 | 0,4 MiB |
-| `despesa` | table | 25 | 5.225.743 | 1,26 GiB |
-| `evento` | table | 11 | 62.725 | 32,7 MiB |
-| `evento_orgao` | table | 3 | 62.861 | 1,2 MiB |
-| `evento_presenca_deputado` | table | 4 | 2.804.708 | 81,3 MiB |
-| `evento_requerimento` | table | 3 | 21.634 | 0,8 MiB |
+| `deputado` | table | 12 | 7.890 | 0,7 MiB |
+| `deputado_ocupacao` | table | 6 | 37.838 | 2,3 MiB |
+| `deputado_profissao` | table | 5 | 12.684 | 0,4 MiB |
+| `despesa` | table | 25 | 5.231.327 | 1,27 GiB |
+| `evento` | table | 11 | 62.877 | 32,8 MiB |
+| `evento_orgao` | table | 3 | 63.013 | 1,2 MiB |
+| `evento_presenca_deputado` | table | 4 | 2.809.524 | 81,5 MiB |
+| `evento_requerimento` | table | 3 | 21.709 | 0,8 MiB |
 | `frente` | table | 10 | 1.443 | 1,1 MiB |
-| `frente_deputado` | table | 5 | 262.268 | 40,3 MiB |
-| `funcionario` | table | 10 | 15.115 | 2,1 MiB |
+| `frente_deputado` | table | 5 | 262.269 | 40,3 MiB |
+| `funcionario` | table | 10 | 15.173 | 2,1 MiB |
 | `legislatura` | table | 5 | 57 | < 0,1 MiB |
 | `legislatura_mesa` | table | 13 | 155 | < 0,1 MiB |
-| `licitacao` | table | 18 | 4.841 | 1,4 MiB |
-| `licitacao_contrato` | table | 19 | 2.165 | 0,8 MiB |
-| `licitacao_item` | table | 21 | 64.115 | 47,3 MiB |
-| `licitacao_pedido` | table | 11 | 5.169 | 5,5 MiB |
-| `licitacao_proposta` | table | 13 | 41.854 | 5,1 MiB |
-| `orgao` | table | 11 | 3.887 | 1,1 MiB |
-| `orgao_deputado` | table | 9 | 94.566 | 19,3 MiB |
-| `proposicao_autor` | table | 8 | 1.917.841 | 112,0 MiB |
-| `proposicao_microdados` | table | 25 | 991.876 | 717,5 MiB |
-| `proposicao_tema` | table | 6 | 334.410 | 19,4 MiB |
+| `licitacao` | table | 18 | 4.849 | 1,4 MiB |
+| `licitacao_contrato` | table | 19 | 2.197 | 0,8 MiB |
+| `licitacao_item` | table | 21 | 64.137 | 47,3 MiB |
+| `licitacao_pedido` | table | 11 | 5.177 | 5,5 MiB |
+| `licitacao_proposta` | table | 13 | 41.899 | 5,1 MiB |
+| `orgao` | table | 11 | 3.888 | 1,1 MiB |
+| `orgao_deputado` | table | 9 | 94.630 | 19,3 MiB |
+| `proposicao_autor` | table | 8 | 1.923.291 | 112,4 MiB |
+| `proposicao_microdados` | table | 25 | 996.194 | 720,5 MiB |
+| `proposicao_tema` | table | 6 | 335.355 | 19,5 MiB |
 | `sigla_partido` | view | 2 | — | — |
-| `votacao` | table | 17 | 194.549 | 68,1 MiB |
-| `votacao_objeto` | table | 10 | 825.382 | 1,15 GiB |
-| `votacao_orientacao_bancada` | table | 5 | 101.331 | 12,6 MiB |
-| `votacao_parlamentar` | table | 9 | 1.927.199 | 129,3 MiB |
-| `votacao_proposicao` | table | 10 | 145.181 | 116,0 MiB |
+| `votacao` | table | 17 | 195.687 | 68,5 MiB |
+| `votacao_objeto` | table | 10 | 827.836 | 1,15 GiB |
+| `votacao_orientacao_bancada` | table | 5 | 101.336 | 12,6 MiB |
+| `votacao_parlamentar` | table | 9 | 1.927.218 | 129,3 MiB |
+| `votacao_proposicao` | table | 10 | 145.881 | 116,5 MiB |
 
 ### `br_capes_bolsas`
 
@@ -133,13 +133,13 @@ _Última consulta registrada: 2026-09-07 16:34:24_
 | `bolsa_familia_pagamento` | table | 10 | 1.495.223.596 | 151,78 GiB |
 | `bpc` | table | 15 | 509.788.824 | 83,31 GiB |
 | `garantia_safra` | table | 7 | 32.878.218 | 2,36 GiB |
-| `novo_bolsa_familia` | table | 10 | 847.900.929 | 84,11 GiB |
+| `novo_bolsa_familia` | table | 10 | 866.631.824 | 85,96 GiB |
 
 ### `br_cgu_emendas_parlamentares`
 
 | tabela | tipo | colunas | linhas | tamanho |
 |---|---|---:|---:|---:|
-| `microdados` | table | 25 | 94.769 | 38,4 MiB |
+| `microdados` | table | 25 | 94.881 | 38,5 MiB |
 
 ### `br_ibge_censo_2022`
 

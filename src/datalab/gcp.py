@@ -1,7 +1,7 @@
 """Clientes do Google Cloud, todos autenticados por ADC.
 
 Nenhuma chave de API aqui: `gcloud auth application-default login` basta. Ver
-docs/guide.md, secao "Autenticacao".
+docs/guide.md, secoes "Começando" e "Segredos e chaves de API entre dois PCs".
 """
 
 from __future__ import annotations

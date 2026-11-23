@@ -20,12 +20,14 @@ O `set-quota-project` é obrigatório para que as bibliotecas Python atribuam co
 
 ### O que vem instalado
 
+Requisitos mínimos do ambiente: `Python >= 3.13` (fixado em [`.python-version`](../.python-version)), `uv >= 0.11.0` e build backend `uv_build` (`>=0.11.0,<1.0.0`).
+
 | Área | Pacotes |
 |---|---|
 | Google Cloud | `google-cloud-bigquery[bqstorage]`, `google-auth`, `google-api-core` |
 | Dados locais | `duckdb`, `polars`, `pyarrow`, `tzdata` (Windows) |
-| Config | `pydantic-settings` |
-| Dev e notebooks | `pytest`, `ruff`, `marimo[sql]` (com `sqlglot`) |
+| Config | `pydantic`, `pydantic-settings` |
+| Dev e notebooks | `pytest`, `ruff`, `marimo[sql]` (traz `sqlglot[c]`) |
 
 ## Onde processar: nuvem, disco ou memória
 
@@ -160,7 +162,11 @@ Defina `$env:PYTHONIOENCODING = "utf-8"` no PowerShell para o CLI do Modal não 
 
 ## Editor
 
-As configurações do VS Code moram unificadas em [`.vscode/settings.json`](../.vscode/settings.json) (sem `.code-workspace` redundante): Ruff no save, `pytest` ativo, `marimo.notebookFileRoot` na raiz e exclusão de caches/artifacts locais. Não declaramos `python.defaultInterpreterPath` para que a extensão encontre o `.venv` da raiz de forma portátil.
+As configurações do VS Code ficam unificadas em `.vscode/` (sem `.code-workspace` redundante):
+
+- [`.vscode/settings.json`](../.vscode/settings.json): Ruff no save, `pytest` ativo, `marimo.notebookFileRoot` na raiz e exclusão de caches/artifacts locais. Não declaramos `python.defaultInterpreterPath` para que a extensão encontre o `.venv` da raiz de forma portátil.
+- [`.vscode/extensions.json`](../.vscode/extensions.json): 6 extensões recomendadas (`Python`, `debugpy`, `marimo`, `Ruff`, `Even Better TOML` e `DotENV`).
+- [`.vscode/launch.json`](../.vscode/launch.json): 4 perfis `debugpy` (`datalab: config`, `datalab: escolher argumentos`, `pytest: suite inteira` e `pytest: teste selecionado`).
 
 ## Em outro computador
 

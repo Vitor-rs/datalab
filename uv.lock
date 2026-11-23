@@ -308,6 +308,7 @@ dependencies = [
     { name = "google-cloud-bigquery", extra = ["bqstorage"] },
     { name = "polars" },
     { name = "pyarrow" },
+    { name = "pydantic" },
     { name = "pydantic-settings" },
     { name = "tzdata", marker = "sys_platform == 'win32'" },
 ]
@@ -327,6 +328,7 @@ requires-dist = [
     { name = "google-cloud-bigquery", extras = ["bqstorage"], specifier = ">=3.44" },
     { name = "polars", specifier = ">=1.44" },
     { name = "pyarrow", specifier = ">=18.0" },
+    { name = "pydantic", specifier = ">=2.10" },
     { name = "pydantic-settings", specifier = ">=2.15" },
     { name = "tzdata", marker = "sys_platform == 'win32'" },
 ]
