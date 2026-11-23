@@ -240,7 +240,7 @@ def _escrever_atomico(caminho: Path, texto: str) -> None:
     try:
         with os.fdopen(descritor, "w", encoding="utf-8", newline="") as arquivo:
             arquivo.write(texto)
-        os.replace(temporario, caminho)
+        Path(temporario).replace(caminho)
     except BaseException:
         Path(temporario).unlink(missing_ok=True)
         raise

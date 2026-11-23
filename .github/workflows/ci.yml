@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qualidade:
+    name: Lint, formato e testes
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Instalar uv
+        uses: astral-sh/setup-uv@v10.4.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Instalar Python e dependencias travadas
+        run: uv sync --locked
+
+      - name: Lint e formatacao Python (Ruff)
+        run: |
+          uv run --no-sync ruff check .
+          uv run --no-sync ruff format --check .
+
+      - name: Lint SQL BigQuery (sqruff)
+        run: uv run --no-sync sqruff lint sql/
+
+      - name: Higiene e seguranca do repositorio (prek)
+        run: >-
+          uv run --no-sync prek run --all-files
+          --skip ruff-check --skip ruff-format --skip sqruff-fix --skip sqruff-lint
+          --show-diff-on-failure
+
+      - name: Testes (pytest)
+        run: uv run --no-sync pytest -q

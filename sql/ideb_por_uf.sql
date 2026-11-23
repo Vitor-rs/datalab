@@ -10,8 +10,9 @@ SELECT
     ROUND(AVG(ideb), 2) AS ideb_medio,
     COUNT(DISTINCT id_municipio) AS municipios
 FROM `basedosdados.br_inep_ideb.municipio`
-WHERE ano = 2025
-  AND anos_escolares = 'finais (6-9)'
-  AND rede IN ('estadual', 'municipal')
+WHERE
+    ano = 2025
+    AND anos_escolares = 'finais (6-9)'
+    AND rede IN ('estadual', 'municipal')
 GROUP BY sigla_uf, rede
 ORDER BY ideb_medio DESC

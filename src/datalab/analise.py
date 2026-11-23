@@ -17,6 +17,7 @@ exploracao seria pior que a conta que ele evita. Use quando for mexer em tabela 
 
 from __future__ import annotations
 
+import contextlib
 import re
 import warnings
 from pathlib import Path
@@ -249,18 +250,14 @@ def para_duckdb(
                 con.unregister("_lote")
             con.execute("COMMIT")
         except BaseException:
-            try:
+            with contextlib.suppress(Exception):
                 con.execute("ROLLBACK")
-            except Exception:
-                pass
             raise
     finally:
         transport = getattr(leitor, "_transport", None)
         fechar = getattr(transport, "close", None)
         if callable(fechar):
-            try:
+            with contextlib.suppress(Exception):
                 fechar()
-            except Exception:
-                pass
         con.close()
     return total

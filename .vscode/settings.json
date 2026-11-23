@@ -17,6 +17,44 @@
   // setting cobre o que sobra.
   "marimo.notebookFileRoot": "${workspaceFolder}",
 
+  // Este repo e Python + SQL (sem JS/TS nem package.json). No Python, o Ruff faz o
+  // papel do ESLint (lint) e do Prettier (formatacao) juntos; no SQL, o sqruff faz o
+  // mesmo para BigQuery. Desligar ESLint e Prettier apenas NESTE workspace evita
+  // abrir processos Node extras nos PCs de 8 GB de RAM e impede reformatacao acidental
+  // dos catalogos gerados e das skills upstream, mantendo ambas as extensoes ativas
+  // normalmente nos seus outros projetos JS/TS.
+  "eslint.enable": false,
+  "prettier.enable": false,
+
+  // Garante que pyproject.toml tenha precedencia sobre configuracoes globais do
+  // VS Code nos dois PCs (Vitor-pc e ASUS-Wizard-Navirai).
+  "ruff.configurationPreference": "filesystemFirst",
+
+  // Se markdownlint estiver instalado, le [tool.markdownlint-cli2] no pyproject.toml
+  // para ignorar catalogos gerados e skills upstream (em arquivo avulso e no workspace).
+  "markdownlint.configFile": "pyproject.toml",
+  "markdownlint.configPointer": "/tool/markdownlint-cli2",
+  "markdownlint.lintWorkspaceGlobs": [
+    "**/*.{md,mkd,mdwn,mdown,markdown,markdn,mdtxt,mdtext,workbook}",
+    "!**/*.code-search",
+    "!**/bower_components",
+    "!**/node_modules",
+    "!**/.git",
+    "!**/.venv",
+    "!**/vendor",
+    "!catalogo/**",
+    "!.claude/skills/**"
+  ],
+
+  // Alinha o Even Better TOML ao estilo do pyproject.toml (4 espacos, 100 colunas, LF,
+  // sem colapsar listas multilinhas nem reescrever o arquivo no Ctrl+S).
+  "evenBetterToml.formatter.columnWidth": 100,
+  "evenBetterToml.formatter.indentString": "    ",
+  "evenBetterToml.formatter.arrayAutoCollapse": false,
+  "evenBetterToml.formatter.allowedBlankLines": 1,
+  "evenBetterToml.formatter.crlf": false,
+  "yaml.format.printWidth": 100,
+
   "files.exclude": {
     "**/__pycache__": true,
     "**/*.egg-info": true,
@@ -34,6 +72,7 @@
     ".obsidian": true,
     "uv.lock": true
   },
+  "files.eol": "\n",
   "files.insertFinalNewline": true,
   "files.trimTrailingWhitespace": true,
 
@@ -48,7 +87,24 @@
       "source.organizeImports.ruff": "explicit"
     }
   },
+  "[sql]": {
+    "editor.defaultFormatter": "Quary.sqruff",
+    "editor.formatOnSave": true
+  },
   "[toml]": {
-    "editor.defaultFormatter": "tamasfe.even-better-toml"
+    "editor.defaultFormatter": "tamasfe.even-better-toml",
+    "editor.formatOnSave": true
+  },
+  "[yaml]": {
+    "editor.defaultFormatter": "redhat.vscode-yaml",
+    "editor.formatOnSave": true
+  },
+  "[json]": {
+    "editor.defaultFormatter": "vscode.json-language-features",
+    "editor.formatOnSave": true
+  },
+  "[jsonc]": {
+    "editor.defaultFormatter": "vscode.json-language-features",
+    "editor.formatOnSave": true
   }
 }

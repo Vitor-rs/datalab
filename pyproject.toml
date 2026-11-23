@@ -31,6 +31,8 @@ datalab = "datalab.cli:main"
 dev = [
     "pytest>=9.1",
     "ruff>=0.16",
+    "sqruff>=0.44",
+    "prek>=0.5",
     "marimo[sql]>=0.24.0",
 ]
 
@@ -53,28 +55,67 @@ required-version = ">=0.11.0"
 
 [tool.ruff]
 line-length = 100
+# Garante que `exclude` (especialmente notebooks/ no formatador) seja respeitado mesmo
+# quando arquivos sao passados explicitamente pelo prek/pre-commit ou pelo VS Code.
+force-exclude = true
 
 [tool.ruff.format]
-# Notebook do marimo fica fora do FORMATADOR (o lint continua valendo, menos as quatro
-# regras abaixo). Motivo concreto: o marimo serializa `engine=local` sem virgula final
+# Alinha com .gitattributes (LF puro) para evitar vai-e-vem de CRLF nos dois Windows 11.
+line-ending = "lf"
+# Notebook do marimo fica fora do FORMATADOR (o lint continua valendo, menos as regras
+# abaixo). Motivo concreto: o marimo serializa `engine=local` sem virgula final
 # e o ruff format quer `engine=local,`. Formatar aqui cria um laco -- o marimo desfaz
 # no save seguinte. Ele ja formata o proprio arquivo.
 exclude = ["notebooks/**/*.py"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP"]
+# Nucleo de alto sinal e baixo ruido:
+# E/W (pycodestyle), F (pyflakes), I (isort), UP (pyupgrade/Py3.13),
+# B (flake8-bugbear), SIM (flake8-simplify), C4 (comprehensions),
+# PIE (misc bugs), PTH (pathlib), PT (pytest), PERF (performance/RAM),
+# N (pep8-naming), RUF (regras nativas do Ruff, incl. RUF100 noqa sem uso).
+select = ["E", "W", "F", "I", "UP", "B", "SIM", "C4", "PIE", "PTH", "PT", "PERF", "N", "RUF"]
+# RUF001-003 sinalizam caracteres tipograficos comuns em prosa PT-BR (ex: meia-risca).
+ignore = ["RUF001", "RUF002", "RUF003"]
 
 # Quem manda no formato de um arquivo .py de notebook e o serializador do marimo, nao
-# nos: ele reescreve o arquivo a cada save, entao corrigir estas quatro a mao so faz
+# nos: ele reescreve o arquivo a cada save, entao corrigir estas regras a mao so faz
 # elas voltarem. F541: ele sempre escreve a celula SQL como f-string, com ou sem
 # interpolacao. F841: ele atribui o resultado da celula SQL a uma variavel e nao a
 # devolve quando nenhuma outra celula a consome. I001: ele agrupa os imports da celula
 # de setup a maneira dele. E501: celula de prosa (mo.md) vira uma linha so na
 # serializacao -- o texto e markdown, nao codigo, e quebrar a linha a mao nao sobrevive
-# ao proximo save. Nenhuma das quatro esconde defeito em codigo que nos escrevemos.
+# ao proximo save. B018: expressao solta no fim da celula e o mecanismo de exibicao do
+# marimo (widgets/DataFrame). Nenhuma delas esconde defeito em codigo que nos escrevemos.
 [tool.ruff.lint.per-file-ignores]
-"notebooks/**/*.py" = ["E501", "F541", "F841", "I001"]
+"notebooks/**/*.py" = ["B018", "E501", "F541", "F841", "I001"]
+# Classes dubles locais de teste definem atributos de classe por concisao.
+"tests/**/*.py" = ["RUF012"]
 
+[tool.sqruff.core]
+# Linter e formatador SQL em Rust para os arquivos em sql/ (BigQuery).
+# Mesmo limite de 100 colunas do Ruff para manter consistencia entre .py e .sql.
+dialect = "bigquery"
+max_line_length = 100
+ignore_paths = [".venv/", ".git/", "data/"]
+
+[tool.sqruff.indentation]
+tab_space_size = 4
+indent_unit = "space"
+
+[tool.markdownlint-cli2]
+# Usado pela extensao vscode-markdownlint via markdownlint.configFile/configPointer
+# para nao varrer os catalogos gerados (~4 mil linhas) nem as skills upstream.
+ignores = ["catalogo/**", ".claude/skills/**"]
+
+[tool.markdownlint-cli2.config]
+# MD013: prosa e tabelas PT-BR passam de 80 colunas (default do vscode-markdownlint).
+# MD060: permite separadores GFM compactos (`|---|---|`) sem ruido.
+MD013 = false
+MD060 = false
+
+[tool.markdownlint-cli2.config.MD031]
+list_items = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

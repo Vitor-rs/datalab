@@ -1,0 +1,34 @@
+# Consistencia de fim de linha e indentacao entre editores nos dois Windows 11.
+# Alinhado com .gitattributes (LF) e pyproject.toml (100 colunas em Python e SQL).
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{py,sql,toml}]
+max_line_length = 100
+
+[*.{json,jsonc,yml,yaml}]
+indent_size = 2
+
+[*.md]
+indent_size = 2
+trim_trailing_whitespace = false
+
+# Catalogos gerados por `uv run datalab catalogo` e skills upstream do Google:
+# nao reescrever automaticamente no editor.
+[catalogo/**]
+insert_final_newline = unset
+trim_trailing_whitespace = unset
+
+[.claude/skills/**]
+insert_final_newline = unset
+trim_trailing_whitespace = unset
+
+[*.ps1]
+end_of_line = crlf

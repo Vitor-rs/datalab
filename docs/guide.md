@@ -4,12 +4,13 @@ Laboratório pessoal de engenharia, análise e ciência de dados sobre o projeto
 
 **Estudo:** [Onde processar](#onde-processar-nuvem-disco-ou-memória) · [Consultando o BigQuery](#consultando-o-bigquery) · [Catálogo e favoritos](#catálogo-e-favoritos) · [Notebooks e SQL](#notebooks-marimo-e-consultas-versionadas)
 
-**Infraestrutura:** [Começando](#começando) · [Segredos entre PCs](#segredos-e-chaves-de-api-entre-dois-pcs) · [GPU no Modal](#gpu-no-modal-quando-precisar) · [MCP](#conectores-mcp) · [Editor](#editor) · [Em outro computador](#em-outro-computador)
+**Infraestrutura:** [Começando](#começando) · [Segredos entre PCs](#segredos-e-chaves-de-api-entre-dois-pcs) · [GPU no Modal](#gpu-no-modal-quando-precisar) · [MCP](#conectores-mcp) · [Linting](#linting-e-qualidade-automáticos) · [Editor](#editor) · [Em outro computador](#em-outro-computador)
 
 ## Começando
 
 ```powershell
 uv sync
+uv run prek install
 gcloud config configurations activate datalab
 gcloud auth application-default login
 gcloud auth application-default set-quota-project datalab-io
@@ -27,7 +28,7 @@ Requisitos mínimos do ambiente: `Python >= 3.13` (fixado em [`.python-version`]
 | Google Cloud | `google-cloud-bigquery[bqstorage]`, `google-auth`, `google-api-core` |
 | Dados locais | `duckdb`, `polars`, `pyarrow`, `tzdata` (Windows) |
 | Config | `pydantic`, `pydantic-settings` |
-| Dev e notebooks | `pytest`, `ruff`, `marimo[sql]` (traz `sqlglot[c]`) |
+| Dev e notebooks | `pytest`, `ruff`, `sqruff`, `prek`, `marimo[sql]` (traz `sqlglot[c]`) |
 
 ## Onde processar: nuvem, disco ou memória
 
@@ -160,12 +161,32 @@ Defina `$env:PYTHONIOENCODING = "utf-8"` no PowerShell para o CLI do Modal não 
 
 [`.mcp.json`](../.mcp.json) registra o servidor `bigquery` via [MCP Toolbox for Databases](https://github.com/googleapis/mcp-toolbox) autenticado pelo mesmo ADC, com `BIGQUERY_MAXIMUM_BYTES_BILLED` em `107374182400` (100 GiB) e `BIGQUERY_WRITE_MODE` em `protected` (permite `SELECT` e tabelas temporárias de sessão sem risco de escrita acidental em datasets permanentes). Se precisar criar tabelas permanentes via agente, altere temporariamente para `allowed`.
 
+## Linting e qualidade automáticos
+
+O repositório é **Python + SQL (BigQuery)** — sem JS/TS nem `package.json`. Por isso, **ESLint e Prettier não são necessários aqui**: no Python, o **Ruff** já acumula lint (papel do ESLint) e formatação (papel do Prettier) em um único binário Rust; no SQL, o **sqruff** faz o mesmo para BigQuery; e o **prek** (também em Rust, compatível com `.pre-commit-config.yaml`) automatiza os ganchos do Git sem criar ambientes virtuais extras.
+
+As verificações rodam automaticamente em **três camadas**:
+
+1. **No VS Code (tempo real e ao salvar com `Ctrl+S`):** Ruff formata, organiza imports e corrige `.py` (com `force-exclude = true` no `pyproject.toml`, preservando a serialização própria do marimo em `notebooks/`); `Quary.sqruff` formata `.sql`; `even-better-toml` formata `.toml` (alinhado a 4 espaços e 100 colunas); `redhat.vscode-yaml` valida e formata `.yml`/`.yaml`; JSON/JSONC usam o formatador nativo do VS Code; e [`.editorconfig`](../.editorconfig) padroniza `LF` e indentação. `eslint.enable` e `prettier.enable` ficam `false` **apenas neste workspace** para poupar RAM nos PCs de 8 GB sem afetar seus outros projetos JS/TS.
+2. **No `git commit` (`prek`):** [`.pre-commit-config.yaml`](../.pre-commit-config.yaml) executa checagens de higiene/segurança nativas em Rust (`check-merge-conflict`, `check-toml`, `check-yaml`, `check-json`, `check-added-large-files`, `detect-private-key`, `check-case-conflict`, `check-illegal-windows-names`, `fix-byte-order-marker`, `mixed-line-ending`, `trailing-whitespace`, `end-of-file-fixer`) seguidas de `ruff check --fix`, `ruff format`, `sqruff fix` e `sqruff lint` (para barrar também violações SQL não auto-corrigíveis antes do push) usando exatamente as versões travadas em `uv.lock`. Ative uma vez por computador com `uv run prek install`.
+3. **No GitHub (CI):** [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) valida `ruff check`, `ruff format --check`, `sqruff lint`, higiene do `prek` e `pytest` em todo push ou pull request para `main`.
+
+Para rodar manualmente a qualquer momento:
+
+```powershell
+uv run ruff check .
+uv run ruff format --check .
+uv run sqruff lint sql/
+uv run prek run --all-files
+uv run pytest -q
+```
+
 ## Editor
 
-As configurações do VS Code ficam unificadas em `.vscode/` (sem `.code-workspace` redundante):
+As configurações do VS Code ficam unificadas em `.vscode/` (sem `.code-workspace` redundante), complementadas por [`.editorconfig`](../.editorconfig):
 
-- [`.vscode/settings.json`](../.vscode/settings.json): Ruff no save, `pytest` ativo, `marimo.notebookFileRoot` na raiz e exclusão de caches/artifacts locais. Não declaramos `python.defaultInterpreterPath` para que a extensão encontre o `.venv` da raiz de forma portátil.
-- [`.vscode/extensions.json`](../.vscode/extensions.json): 6 extensões recomendadas (`Python`, `debugpy`, `marimo`, `Ruff`, `Even Better TOML` e `DotENV`).
+- [`.vscode/settings.json`](../.vscode/settings.json): Ruff (`filesystemFirst`) no `Ctrl+S`, `sqruff` em SQL, `even-better-toml` em TOML (4 espaços/100 colunas), `redhat.vscode-yaml` em YAML, formatador nativo em JSON/JSONC, `eslint.enable` e `prettier.enable` desabilitados neste workspace, `markdownlint.configFile`/`configPointer` apontando para `[tool.markdownlint-cli2]` no `pyproject.toml` (ignora catálogos/skills), `files.eol` em `LF`, `pytest` ativo e `marimo.notebookFileRoot` na raiz. Não declaramos `python.defaultInterpreterPath` para que a extensão encontre o `.venv` da raiz de forma portátil.
+- [`.vscode/extensions.json`](../.vscode/extensions.json): 9 extensões recomendadas (`Python`, `debugpy`, `marimo`, `Ruff`, `sqruff`, `Even Better TOML`, `YAML`, `EditorConfig` e `DotENV`).
 - [`.vscode/launch.json`](../.vscode/launch.json): 4 perfis `debugpy` (`datalab: config`, `datalab: escolher argumentos`, `pytest: suite inteira` e `pytest: teste selecionado`).
 
 ## Em outro computador
@@ -185,6 +206,7 @@ O que **não** viaja no Git: `.venv/`, `data/`, `notebooks/__marimo__/`, `.obsid
    git clone https://github.com/Vitor-rs/datalab.git
    cd datalab
    uv sync
+   uv run prek install
    gcloud config configurations create datalab
    gcloud config set project datalab-io
    gcloud config set compute/region southamerica-east1

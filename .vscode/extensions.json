@@ -4,7 +4,10 @@
     "ms-python.debugpy",
     "marimo-team.vscode-marimo",
     "charliermarsh.ruff",
+    "Quary.sqruff",
     "tamasfe.even-better-toml",
+    "redhat.vscode-yaml",
+    "editorconfig.editorconfig",
     "mikestead.dotenv"
   ]
 }

@@ -1,0 +1,72 @@
+# Linting, formatacao e higiene automaticos a cada `git commit`.
+#
+# Ative uma vez por maquina (apos `uv sync`):
+#   uv run prek install
+#
+# Rodar em todo o repositorio sob demanda:
+#   uv run prek run --all-files
+#
+# O `prek` (em Rust, ja incluso em [dependency-groups].dev) le este arquivo padrao do
+# pre-commit, executa todos os hooks de `pre-commit-hooks` abaixo nativamente em Rust
+# (sem criar venvs extras) e roda ruff/sqruff do proprio ambiente travado no uv.lock.
+
+default_install_hook_types: [pre-commit]
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-merge-conflict
+      - id: check-toml
+      - id: check-yaml
+      - id: check-json
+        # .vscode/*.json usa comentarios (JSONC), nao JSON estrito.
+        exclude: ^\.vscode/
+      - id: check-added-large-files
+        args: [--maxkb=1000]
+      - id: detect-private-key
+      - id: check-case-conflict
+      - id: check-illegal-windows-names
+      - id: fix-byte-order-marker
+      - id: mixed-line-ending
+        args: [--fix=lf]
+        exclude: \.ps1$
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+        exclude: ^(catalogo/|\.claude/skills/)
+      - id: end-of-file-fixer
+        exclude: ^(catalogo/|\.claude/skills/)
+
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check (Python lint)
+        entry: uv run --no-sync ruff check --fix --exit-non-zero-on-fix
+        language: system
+        types_or: [python, pyi]
+        require_serial: true
+
+      - id: ruff-format
+        name: ruff format (Python format)
+        entry: uv run --no-sync ruff format
+        language: system
+        types_or: [python, pyi]
+        # Reforca [tool.ruff.format].exclude: o marimo serializa seus proprios .py.
+        exclude: ^notebooks/
+        require_serial: true
+
+      - id: sqruff-fix
+        name: sqruff fix (BigQuery SQL)
+        entry: uv run --no-sync sqruff fix
+        language: system
+        types: [sql]
+        require_serial: true
+
+      # `sqruff fix` sai com codigo 0 em violacoes nao auto-corrigiveis (ex: LT05, AL05).
+      # Rodar `sqruff lint` logo depois garante o mesmo portao do CI antes do push.
+      - id: sqruff-lint
+        name: sqruff lint (BigQuery SQL)
+        entry: uv run --no-sync sqruff lint
+        language: system
+        types: [sql]
+        require_serial: true
