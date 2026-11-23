@@ -26,10 +26,12 @@ Requisitos mínimos do ambiente: `Python >= 3.13` (fixado em [`.python-version`]
 | Área | Pacotes |
 |---|---|
 | Google Cloud | `google-cloud-bigquery[bqstorage]`, `google-auth`, `google-api-core` |
-| Dados locais | `duckdb`, `polars`, `pyarrow`, `tzdata` (Windows) |
+| Dados locais | `duckdb`, `polars`, `pyarrow`, `rapidfuzz`, `tzdata` (Windows) |
 | Config | `pydantic`, `pydantic-settings` |
 | Dev e notebooks | `pytest`, `ruff`, `sqruff`, `prek`, `marimo[sql]` (traz `sqlglot[c]`) |
 | Site estático (grupo opcional `docs`) | `mkdocs` (`<2`), `mkdocs-material`, `mkdocs-marimo` |
+| ML tabular (grupo opcional `ml`) | `scikit-learn`, `lightgbm` (via `uv sync --group ml`, sem `pandas`) |
+| Ferramentas isoladas (`uv tool`) | `modal`, `scrapling` (fora do `.venv`, sem inflar o ambiente local) |
 
 ## Onde processar: nuvem, disco ou memória
 

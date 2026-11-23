@@ -13,6 +13,7 @@ dependencies = [
     "duckdb>=1.5",
     "polars>=1.44",
     "pyarrow>=18.0",
+    "rapidfuzz>=3.14",
     # Windows nao traz banco de fusos: sem isto o polars quebra em coluna TIMESTAMP ao
     # converter para Python, e o marimo ao exibir. Antes vinha de arrasto com o pandas.
     "tzdata; sys_platform == 'win32'",
@@ -43,6 +44,13 @@ docs = [
     "mkdocs>=1.6,<2",
     "mkdocs-material>=9.6",
     "mkdocs-marimo>=0.2.1",
+]
+# Machine Learning tabular (zero-pandas: Narwhals + Polars/Arrow nativo).
+# Grupo separado para manter `uv sync` leve; use `uv sync --group ml` ou
+# `uv run --group ml marimo edit`.
+ml = [
+    "scikit-learn>=1.8",
+    "lightgbm>=4.7",
 ]
 
 [build-system]

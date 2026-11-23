@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 from pathlib import Path
 
 import pyarrow as pa
@@ -571,3 +572,44 @@ def test_para_duckdb_nao_vaza_lock_quando_teto_recusa(monkeypatch, tmp_path):
     assert caro.execucoes == 0
     con = duckdb.connect(str(destino))
     con.close()
+
+
+def test_rapidfuzz_reconcilia_nomes_municipios_br():
+    from rapidfuzz import fuzz, process
+
+    referencias = ["São Paulo", "Naviraí", "Rio de Janeiro", "Belo Horizonte"]
+
+    sp = process.extractOne("Sao Paulo", referencias, scorer=fuzz.WRatio)
+    nv = process.extractOne("Navirai", referencias, scorer=fuzz.WRatio)
+
+    assert sp is not None
+    assert sp[0] == "São Paulo"
+    assert sp[1] >= 85
+    assert nv is not None
+    assert nv[0] == "Naviraí"
+    assert nv[1] >= 80
+
+
+def test_ml_tabular_polars_sem_pandas():
+    pytest.importorskip("sklearn")
+    pytest.importorskip("lightgbm")
+    import polars as pl
+    from lightgbm import LGBMRegressor
+    from sklearn.ensemble import HistGradientBoostingRegressor
+
+    df = pl.DataFrame(
+        {
+            "x1": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0],
+            "x2": [2.0, 4.0, 1.0, 3.0, 5.0, 7.0],
+        }
+    )
+    y = pl.Series("y", [3.0, 6.0, 4.0, 7.0, 10.0, 13.0])
+
+    modelo_sk = HistGradientBoostingRegressor(max_iter=10, min_samples_leaf=1).fit(df, y)
+    pred_sk = modelo_sk.predict(df)
+    assert len(pred_sk) == len(df)
+
+    modelo_lgbm = LGBMRegressor(n_estimators=10, min_child_samples=1, verbose=-1).fit(df, y)
+    pred_lgbm = modelo_lgbm.predict(df)
+    assert len(pred_lgbm) == len(df)
+    assert "pandas" not in sys.modules
