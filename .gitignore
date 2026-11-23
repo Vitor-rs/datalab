@@ -61,13 +61,15 @@ data/
 *.pfx
 .modal.toml
 
-# Build / cobertura
+# Build / cobertura / site estatico (MkDocs)
 .coverage
 .coverage.*
 htmlcov/
 coverage.xml
 dist/
 build/
+site/
+.cache/
 
 # Sistema operacional
 Thumbs.db

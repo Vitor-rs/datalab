@@ -1,0 +1,404 @@
+"""Ganchos do MkDocs para seguranca e integracao limpa com `mkdocs-marimo`.
+
+Resolve sete pontos concretos observados em `mkdocs-marimo==0.2.1` + Material for MkDocs
++ `marimo.app` no Windows 11 e neste repositorio:
+
+1. Trava contra apontar `docs_dir` para `docs/`, subpasta de `docs/` ou qualquer
+   ancestral que contenha `docs/` (como a raiz `.`), protegendo arquivos locais
+   sensiveis ignorados pelo Git (`docs/APIs.txt`, `docs/client_secret_*.json`).
+2. Trava em `pymdownx.snippets` para impedir `base_path: ["."]` ou pastas sensiveis
+   (evitando vazamento via `--8<-- "docs/APIs.txt"` ou `--8<-- ".env"`).
+3. Confinamento de `!marimo_file` e `marimo-embed-file` (bloqueando traversal e pastas
+   sensiveis) + leitura UTF-8 (`utf-8-sig`) no Windows sob `cp1252`.
+4. `MarimoEmbedFileBlock` aceita booleano YAML em `show_source` (`true`/`false`) e
+   destaca o codigo Python via Pygments (`language-python`) em vez de `language-text`.
+5. `MarimoEmbedBlock` corrige `app_width` (upstream usa padrao `"wide"`, que quebra no
+   `marimo.app` com `msgspec.ValidationError: Invalid enum value 'wide'`) e escapa `%`
+   para `%25` nos URLs `marimo.app/?code=...` (o endpoint `/e` faz `decodeURIComponent`
+   duas vezes e descarta qualquer notebook contendo `%` literal como `100%` ou `:.1f%`).
+6. Desembrulha `<p><marimo-island>...</marimo-island></p>` gerado pelo Python-Markdown:
+   em HTML5, qualquer `<div>` dentro de `<p>` fecha `<p>` e `<marimo-island>` antes da
+   hora, esvaziando a ilha e derrubando a hidratacao do `@marimo-team/islands`.
+7. Remove os ativos CDN do `@marimo-team/islands` (~1,8 MB) de paginas puramente
+   Markdown sem nenhum `<marimo-island>`.
+"""
+
+from __future__ import annotations
+
+import re
+import textwrap
+import xml.etree.ElementTree as ET
+from functools import lru_cache
+from pathlib import Path
+from typing import Any, cast
+
+from datalab.config import raiz_do_projeto
+
+_DIRETORIOS_PROIBIDOS_EMBED = frozenset(
+    {
+        ".git",
+        ".obsidian",
+        ".secrets",
+        ".venv",
+        "data",
+        "docs",
+    }
+)
+_SUFIXOS_PROIBIDOS_EMBED = frozenset({".key", ".p12", ".pem", ".pfx"})
+_LARGURAS_MARIMO_VALIDAS = frozenset({"normal", "compact", "medium", "full", "columns"})
+_RE_ILHA_EM_PARAGRAFO = re.compile(r"<p>\s*((?:<marimo-island\b[\s\S]*?</marimo-island>\s*)+)</p>")
+
+
+def _resolver_relativo_a_raiz(caminho: str | Path, base: Path) -> Path:
+    bruto = Path(caminho)
+    return (bruto if bruto.is_absolute() else base / bruto).resolve()
+
+
+def _validar_docs_dir_seguro(docs_dir: str | Path, raiz: Path | None = None) -> None:
+    """Impede que o MkDocs leia `docs/` ou qualquer diretorio que englobe `docs/`."""
+    base = (raiz or raiz_do_projeto()).resolve()
+    pasta_docs_privada = (base / "docs").resolve()
+    alvo = _resolver_relativo_a_raiz(docs_dir, base)
+    if (
+        alvo == pasta_docs_privada
+        or pasta_docs_privada in alvo.parents
+        or alvo in pasta_docs_privada.parents
+    ):
+        raise ValueError(
+            "docs_dir nao pode apontar para 'docs/' nem para um diretorio ancestral "
+            "que contenha 'docs/' (como '.'): essa pasta guarda arquivos locais "
+            "sensiveis ignorados pelo Git (chaves/credenciais). Use 'site_docs/'."
+        )
+
+
+def _validar_snippets_seguro(config: Any, raiz: Path | None = None) -> None:
+    """Garante que `pymdownx.snippets` fique restrito a subpastas publicas seguras."""
+    mdx_configs = getattr(config, "mdx_configs", None) or {}
+    snippets_cfg = mdx_configs.get("pymdownx.snippets")
+    if not isinstance(snippets_cfg, dict):
+        return
+
+    if snippets_cfg.get("restrict_base_path") is False:
+        raise ValueError(
+            "pymdownx.snippets precisa manter 'restrict_base_path: true' para evitar "
+            "leitura de arquivos sensiveis fora das pastas liberadas."
+        )
+
+    base_paths = snippets_cfg.get("base_path")
+    if not base_paths:
+        return
+    if isinstance(base_paths, str | Path):
+        base_paths = [base_paths]
+
+    base = (raiz or raiz_do_projeto()).resolve()
+    pasta_docs_privada = (base / "docs").resolve()
+
+    for entrada in base_paths:
+        alvo = _resolver_relativo_a_raiz(entrada, base)
+        try:
+            relativo = alvo.relative_to(base)
+        except ValueError as exc:
+            raise ValueError(
+                f"pymdownx.snippets.base_path fora da raiz do repositorio nao permitido: {entrada}"
+            ) from exc
+
+        if (
+            alvo == pasta_docs_privada
+            or pasta_docs_privada in alvo.parents
+            or alvo in pasta_docs_privada.parents
+        ):
+            raise ValueError(
+                "pymdownx.snippets.base_path nao pode apontar para '.' nem para 'docs/': "
+                f"use apenas subpastas publicas explicitas (recebido: {entrada!r})."
+            )
+
+        if any(parte.lower() in _DIRETORIOS_PROIBIDOS_EMBED for parte in relativo.parts):
+            raise ValueError(
+                f"pymdownx.snippets.base_path aponta para diretorio restrito: {entrada!r}"
+            )
+
+
+def _resolver_caminho_embed_seguro(filepath: str, raiz: Path | None = None) -> Path:
+    """Resolve caminho de embed garantindo confinamento seguro no repositorio."""
+    if not filepath or not filepath.strip():
+        raise ValueError("File path must be provided")
+
+    base = (raiz or raiz_do_projeto()).resolve()
+    candidato = _resolver_relativo_a_raiz(filepath, base)
+
+    try:
+        relativo = candidato.relative_to(base)
+    except ValueError as exc:
+        raise ValueError(f"Caminho fora da raiz do repositorio nao permitido: {filepath}") from exc
+
+    partes_lower = [parte.lower() for parte in relativo.parts]
+    if any(parte in _DIRETORIOS_PROIBIDOS_EMBED for parte in partes_lower[:-1]):
+        raise ValueError(
+            f"Diretorio restrito nao pode ser embutido no site via marimo-embed-file: {filepath}"
+        )
+
+    nome_lower = candidato.name.lower()
+    if (
+        nome_lower == ".env"
+        or nome_lower.startswith(".env.")
+        or "secret" in nome_lower
+        or "credentials" in nome_lower
+        or candidato.suffix.lower() in _SUFIXOS_PROIBIDOS_EMBED
+    ):
+        raise ValueError(
+            f"Arquivo sensivel nao pode ser embutido no site via marimo-embed-file: {filepath}"
+        )
+
+    if not candidato.is_file():
+        raise ValueError(f"File not found: {filepath}")
+
+    return candidato
+
+
+def _coercionar_show_source(valor: Any) -> bool:
+    """Aceita tanto booleano YAML (`true`/`false`) quanto string (`'true'`/`'false'`)."""
+    if isinstance(valor, bool):
+        return valor
+    if isinstance(valor, str):
+        normalizado = valor.strip().lower()
+        if normalizado in {"true", "1", "yes"}:
+            return True
+        if normalizado in {"false", "0", "no"}:
+            return False
+    raise ValueError(f"Valor invalido para show_source: {valor!r}")
+
+
+def _coercionar_app_width(valor: Any) -> str:
+    """Valida `app_width` para `marimo.App(width=...)`, mapeando `'wide'` legado -> `'medium'`."""
+    if not isinstance(valor, str):
+        raise ValueError(f"Valor invalido para app_width: {valor!r}")
+    normalizado = valor.strip().lower()
+    if normalizado == "wide":
+        return "medium"
+    if normalizado in _LARGURAS_MARIMO_VALIDAS:
+        return normalizado
+    raise ValueError(
+        f"Valor invalido para app_width: {valor!r}. "
+        f"Use um de: {', '.join(sorted(_LARGURAS_MARIMO_VALIDAS))}."
+    )
+
+
+def _preparar_codigo_para_marimo_app(code: str) -> str:
+    """Escapa `%` literal para `%25` antes de serializar em `https://marimo.app/?code=...`.
+
+    O endpoint `/e` do `marimo.app` aplica `decodeURIComponent` sobre o parametro `code`
+    ja decodificado da query string; qualquer `%` literal (como `100%`, `f"{x:.1f}%"`,
+    modulo `%` ou `strftime("%Y")`) gera `URIError` e deixa o iframe vazio.
+    """
+    return code.replace("%", "%25")
+
+
+def _anexar_codigo_python_destacado(details: ET.Element, md: Any, code: str) -> None:
+    """Renderiza `code` com syntax highlighting Python quando `pymdownx.highlight` esta ativo."""
+    treeprocessors = getattr(md, "treeprocessors", None)
+    html_stash = getattr(md, "htmlStash", None)
+    if (
+        treeprocessors is not None
+        and html_stash is not None
+        and "indent-highlight" in treeprocessors
+    ):
+        from pymdownx.highlight import Highlight
+
+        tp = treeprocessors["indent-highlight"]
+        tp.ext.pygments_code_block += 1
+        cfg = tp.config
+        highlighter = Highlight(
+            guess_lang=False,
+            pygments_style=cfg["pygments_style"],
+            use_pygments=cfg["use_pygments"],
+            noclasses=cfg["noclasses"],
+            linenums=cfg["linenums"],
+            linenums_style=cfg["linenums_style"],
+            linenums_special=cfg["linenums_special"],
+            linenums_class=cfg["linenums_class"],
+            extend_pygments_lang=cfg["extend_pygments_lang"],
+            language_prefix=cfg["language_prefix"],
+            code_attr_on_pre=cfg["code_attr_on_pre"],
+            auto_title=cfg["auto_title"],
+            auto_title_map=cfg["auto_title_map"],
+            pygments_lang_class=cfg["pygments_lang_class"],
+            stripnl=cfg["stripnl"],
+            default_lang="python",
+        )
+        highlighted = highlighter.highlight(
+            code.rstrip("\n"),
+            "python",
+            cfg["css_class"],
+            code_block_count=tp.ext.pygments_code_block,
+        )
+        wrapper = ET.SubElement(details, "div")
+        wrapper.set("class", "marimo-source-code")
+        wrapper.text = html_stash.store(highlighted)
+        return
+
+    code_container = ET.SubElement(details, "pre")
+    code_container.set("class", "marimo-source-code")
+    code_block = ET.SubElement(code_container, "code")
+    code_block.set("class", "language-python")
+    code_block.text = code
+
+
+def _patch_marimo_embed_file() -> None:
+    """Aplica correcoes idempotentes nos blocos `marimo-embed` e `marimo-embed-file`."""
+    from mkdocs_marimo import blocks as marimo_blocks
+
+    embed_cls = marimo_blocks.MarimoEmbedBlock
+    if not getattr(embed_cls, "_datalab_patched", False):
+
+        def _on_end_embed_seguro(self: Any, block: ET.Element) -> None:
+            code = block.text.strip() if block.text else ""
+            if code.startswith("```python"):
+                code = code[9:]
+                code = code[:-3]
+            code = textwrap.dedent(code)
+
+            app_width = _coercionar_app_width(self.options.get("app_width", "medium"))
+            mode: str = cast(str, self.options["mode"])
+            app_code = marimo_blocks.create_marimo_app_code(code=code, app_width=app_width)
+            url = marimo_blocks.create_marimo_app_url(
+                code=_preparar_codigo_para_marimo_app(app_code),
+                mode=mode,
+            )
+            self._create_iframe(block, url)
+
+        embed_cls.OPTIONS = {
+            **embed_cls.OPTIONS,
+            "app_width": ["medium", _coercionar_app_width],
+        }
+        embed_cls.on_end = _on_end_embed_seguro
+        embed_cls._datalab_patched = True
+
+    cls = marimo_blocks.MarimoEmbedFileBlock
+    if getattr(cls, "_datalab_patched", False):
+        return
+
+    def _on_end_seguro(self: Any, block: ET.Element) -> None:
+        filepath = cast(str, self.options["filepath"])
+        caminho = _resolver_caminho_embed_seguro(filepath)
+        code = caminho.read_text(encoding="utf-8-sig")
+
+        mode: str = cast(str, self.options["mode"])
+        url = marimo_blocks.create_marimo_app_url(
+            code=_preparar_codigo_para_marimo_app(code),
+            mode=mode,
+        )
+        self._create_iframe(block, url)
+
+        if _coercionar_show_source(self.options.get("show_source", True)):
+            details = ET.SubElement(block, "details")
+            summary = ET.SubElement(details, "summary")
+            summary.text = f"Código-fonte: {filepath}"
+
+            dica = ET.SubElement(details, "p")
+            dica.text = "Dica: você pode abrir este arquivo localmente com "
+            comando = ET.SubElement(dica, "code")
+            comando.text = f"uv run marimo edit {filepath}"
+            comando.tail = "."
+
+            _anexar_codigo_python_destacado(details, getattr(self, "md", None), code)
+
+    cls.OPTIONS = {
+        **cls.OPTIONS,
+        "show_source": [True, _coercionar_show_source],
+    }
+    cls.on_end = _on_end_seguro
+    cls._datalab_patched = True
+
+
+def _patch_marimo_file_directive() -> None:
+    """Confina a diretiva `!marimo_file` para impedir traversal para pastas sensiveis."""
+    from mkdocs_marimo import plugin as marimo_plugin
+
+    cls = marimo_plugin.MarimoPlugin
+    if getattr(cls, "_datalab_file_patched", False):
+        return
+
+    original_resolve = cls.resolve_marimo_file_path
+
+    def _resolve_marimo_file_path_seguro(
+        self: Any, file_path: str, page: Any, docs_dir: str
+    ) -> str:
+        resolvido = original_resolve(self, file_path, page, docs_dir)
+        if not resolvido:
+            return ""
+        caminho = _resolver_caminho_embed_seguro(resolvido)
+        return str(caminho)
+
+    cls.resolve_marimo_file_path = _resolve_marimo_file_path_seguro
+    cls._datalab_file_patched = True
+
+
+def _desembrulhar_ilhas_de_paragrafo(html: str) -> str:
+    """Remove `<p>...</p>` envolvendo `<marimo-island>` para evitar quebra do DOM HTML5.
+
+    Python-Markdown envolve `<marimo-internal-island/>` em `<p>...</p>`. Quando o
+    `mkdocs-marimo` substitui esse placeholder por `<marimo-island>` contendo `<div>`
+    (ex.: `mo.vstack`), o parser HTML5 fecha `<p>` e `<marimo-island>` ao encontrar
+    o primeiro `<div>`, deixando a ilha vazia e derrubando a execucao no Pyodide.
+    """
+    if "<marimo-island" not in html:
+        return html
+    return _RE_ILHA_EM_PARAGRAFO.sub(r"\1", html)
+
+
+@lru_cache(maxsize=4)
+def _cabecalho_ilhas_marimo(versao: str | None) -> str:
+    """Devolve o trecho exato de `<head>` gerado por `MarimoIslandGenerator.render_head`."""
+    import marimo
+
+    gerador = marimo.MarimoIslandGenerator()
+    if versao:
+        return gerador.render_head(version_override=versao)
+    return gerador.render_head()
+
+
+def _limpar_cabecalho_ilhas_sem_uso(html: str, cabecalho: str) -> str:
+    """Remove o cabecalho CDN do marimo-islands de paginas que nao contem `<marimo-island`."""
+    if "<marimo-island" in html or not cabecalho:
+        return html
+    return html.replace(f"{cabecalho}\n</head>", "</head>", 1)
+
+
+def _versao_marimo_no_config(config: Any) -> str | None:
+    plugins = getattr(config, "plugins", None)
+    if not plugins or "marimo" not in plugins:
+        return None
+    plugin = plugins["marimo"]
+    plugin_cfg = getattr(plugin, "config", None)
+    return getattr(plugin_cfg, "marimo_version", None)
+
+
+def on_config(config: Any) -> Any:
+    """Valida `docs_dir` e `snippets` e prepara os ajustes do `mkdocs-marimo`."""
+    _validar_docs_dir_seguro(config.docs_dir)
+    _validar_snippets_seguro(config)
+    if "marimo" in config.plugins:
+        _patch_marimo_embed_file()
+        _patch_marimo_file_directive()
+    return config
+
+
+def _registrar_prioridade_post_page(fn: Any) -> Any:
+    try:
+        from mkdocs.plugins import event_priority
+    except ImportError:
+        return fn
+    return event_priority(-100)(fn)
+
+
+@_registrar_prioridade_post_page
+def on_post_page(output: str, /, *, page: Any, config: Any) -> str:
+    """Corrige `<p><marimo-island>` e evita carregar o runtime CDN sem necessidade."""
+    del page
+    if "marimo" not in config.plugins:
+        return output
+    if "<marimo-island" in output:
+        return _desembrulhar_ilhas_de_paragrafo(output)
+    versao = _versao_marimo_no_config(config)
+    cabecalho = _cabecalho_ilhas_marimo(versao)
+    return _limpar_cabecalho_ilhas_sem_uso(output, cabecalho)

@@ -1,0 +1,159 @@
+site_name: datalab
+site_description: Estudos, apontamentos e análises de dados com BigQuery, DuckDB, Polars e marimo.
+site_author: Vitor
+# `site_url` e obrigatorio para o plugin `mkdocs-marimo` ativar ilhas reativas
+# (o plugin verifica `page.abs_url`, que fica None sem `site_url`).
+site_url: https://vitor-rs.github.io/datalab/
+
+repo_name: Vitor-rs/datalab
+repo_url: https://github.com/Vitor-rs/datalab
+
+# Pasta exclusiva e versionada para o site. NUNCA apontar para `docs/`:
+# a pasta `docs/` guarda arquivos locais sensiveis ignorados pelo Git
+# (chaves/credenciais em `docs/*`, exceto `docs/guide.md`).
+docs_dir: site_docs
+site_dir: site
+
+# Defesa em profundidade caso algum arquivo local apareca dentro de `site_docs/`.
+exclude_docs: |
+  .env*
+  *.key
+  *.pem
+  *.p12
+  *.pfx
+  *secret*
+  *credentials*
+  .obsidian/
+  __marimo__/
+  *.duckdb*
+
+hooks:
+  - src/datalab/mkdocs_hooks.py
+
+theme:
+  name: material
+  language: pt-BR
+  icon:
+    logo: material/flask-outline
+    repo: fontawesome/brands/github
+  palette:
+    - media: "(prefers-color-scheme)"
+      toggle:
+        icon: material/brightness-auto
+        name: Alternar para modo claro
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: teal
+      accent: amber
+      toggle:
+        icon: material/brightness-7
+        name: Alternar para modo escuro
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: teal
+      accent: amber
+      toggle:
+        icon: material/brightness-4
+        name: Seguir tema do sistema
+  features:
+    # `navigation.instant` fica desligado de proposito: trocas SPA sem reload
+    # interferem na hidratacao de web components `<marimo-island>`.
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - navigation.footer
+    - navigation.tracking
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - search.share
+    - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
+
+plugins:
+  - search:
+      lang: pt
+  - tags
+  - marimo:
+      enabled: true
+      display_code: false
+      display_output: true
+      is_reactive: true
+      use_pymdown_blocks: true
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - meta
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets:
+      # Apenas pastas publicas explicitas (nunca `.` nem `docs/`).
+      base_path:
+        - sql
+        - catalogo
+      check_paths: true
+      restrict_base_path: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+
+extra_css:
+  - assets/stylesheets/extra.css
+
+extra_javascript:
+  - assets/javascripts/marimo-theme.js
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/Vitor-rs/datalab
+      name: Repositório datalab no GitHub
+
+validation:
+  nav:
+    omitted_files: warn
+    not_found: warn
+    absolute_links: warn
+  links:
+    not_found: warn
+    anchors: warn
+    absolute_links: warn
+    unrecognized_links: warn
+
+nav:
+  - Início: index.md
+  - Estudos:
+      - estudos/index.md
+      - Simulador de custo BigQuery: estudos/simulador-custo-bigquery.md
+      - Playground marimo embarcado: estudos/playground-marimo.md
+  - Apontamentos:
+      - apontamentos/index.md
+      - Consultas SQL versionadas: apontamentos/consultas-sql.md
+      - Como publicar estudos e notebooks: apontamentos/publicar-estudos.md
+  - Referência:
+      - referencia/index.md
+      - Catálogo de favoritos: referencia/favoritos.md
+      - Ambiente e arquitetura: referencia/ambiente.md

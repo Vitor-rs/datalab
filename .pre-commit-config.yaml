@@ -19,6 +19,12 @@ repos:
       - id: check-merge-conflict
       - id: check-toml
       - id: check-yaml
+        # mkdocs.yml usa tags `!!python/name:` do Material for MkDocs; validado abaixo com --unsafe.
+        exclude: ^mkdocs\.yml$
+      - id: check-yaml
+        name: check yaml (mkdocs.yml)
+        files: ^mkdocs\.yml$
+        args: [--unsafe]
       - id: check-json
         # .vscode/*.json usa comentarios (JSONC), nao JSON estrito.
         exclude: ^\.vscode/

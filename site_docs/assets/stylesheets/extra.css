@@ -1,0 +1,38 @@
+/* Ajustes visuais para blocos e ilhas do marimo no Material for MkDocs */
+
+.marimo-embed-container {
+  margin: 1.25rem 0;
+}
+
+.marimo-embed-container iframe.marimo-embed {
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.5rem;
+  background-color: var(--md-default-bg-color);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+}
+
+.marimo-embed-container details {
+  margin-top: 0.75rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.35rem;
+  padding: 0.5rem 0.85rem;
+  background-color: var(--md-code-bg-color);
+}
+
+.marimo-embed-container summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.marimo-embed-container .marimo-source-code {
+  margin-top: 0.5rem;
+}
+
+marimo-island,
+marimo-island.marimo {
+  display: block;
+  margin: 0.75rem 0;
+  background-color: transparent !important;
+  color: inherit;
+}

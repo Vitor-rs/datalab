@@ -2,7 +2,7 @@
 
 Laboratório pessoal de engenharia, análise e ciência de dados sobre o projeto **`datalab-io`** no Google Cloud.
 
-**Estudo:** [Onde processar](#onde-processar-nuvem-disco-ou-memória) · [Consultando o BigQuery](#consultando-o-bigquery) · [Catálogo e favoritos](#catálogo-e-favoritos) · [Notebooks e SQL](#notebooks-marimo-e-consultas-versionadas)
+**Estudo:** [Onde processar](#onde-processar-nuvem-disco-ou-memória) · [Consultando o BigQuery](#consultando-o-bigquery) · [Catálogo e favoritos](#catálogo-e-favoritos) · [Notebooks e SQL](#notebooks-marimo-e-consultas-versionadas) · [Site estático (GitHub Pages)](#site-estático-e-github-pages)
 
 **Infraestrutura:** [Começando](#começando) · [Segredos entre PCs](#segredos-e-chaves-de-api-entre-dois-pcs) · [GPU no Modal](#gpu-no-modal-quando-precisar) · [MCP](#conectores-mcp) · [Linting](#linting-e-qualidade-automáticos) · [Editor](#editor) · [Em outro computador](#em-outro-computador)
 
@@ -29,6 +29,7 @@ Requisitos mínimos do ambiente: `Python >= 3.13` (fixado em [`.python-version`]
 | Dados locais | `duckdb`, `polars`, `pyarrow`, `tzdata` (Windows) |
 | Config | `pydantic`, `pydantic-settings` |
 | Dev e notebooks | `pytest`, `ruff`, `sqruff`, `prek`, `marimo[sql]` (traz `sqlglot[c]`) |
+| Site estático (grupo opcional `docs`) | `mkdocs` (`<2`), `mkdocs-material`, `mkdocs-marimo` |
 
 ## Onde processar: nuvem, disco ou memória
 
@@ -116,6 +117,20 @@ uv run marimo edit notebooks/00_comeco.py
 2. **Travas em `pyproject.toml` (`[tool.marimo.runtime]`):** `on_cell_change = "lazy"` (não reexecuta células dependentes automaticamente), `auto_instantiate = false` (não roda tudo ao abrir no editor) e `default_sql_output = "native"` (retorna relação preguiçosa no DuckDB para poupar os 8 GB de RAM).
 3. **Atenção ao `marimo run`:** o modo app força execução automática de todas as células, ignorando `lazy` — prefira `marimo edit` ou proteja consultas pesadas com `mo.ui.run_button` (como em `notebooks/primeira_infancia.py`).
 
+## Site estático e GitHub Pages
+
+Os estudos, apontamentos e análises publicáveis ficam em [`site_docs/`](../site_docs/), configurados em [`mkdocs.yml`](../mkdocs.yml) com **MkDocs 1.6**, **Material for MkDocs** e **`mkdocs-marimo`**, com deploy automatizado em [`.github/workflows/pages.yml`](../.github/workflows/pages.yml) (`actions/deploy-pages`, sem branch `gh-pages`).
+
+```powershell
+uv sync --group docs                  # instala o grupo opcional de documentacao
+uv run --group docs mkdocs serve      # previa local em http://127.0.0.1:8000/datalab/
+uv run --group docs mkdocs build --strict
+```
+
+- **Segurança de `docs/`:** `docs_dir` aponta para `site_docs/` (e `pymdownx.snippets` fica restrito a `sql/` e `catalogo/`) — nunca para `docs/` nem `.`, que guardam arquivos locais sensíveis ignorados pelo Git (`docs/*`). O hook [`src/datalab/mkdocs_hooks.py`](../src/datalab/mkdocs_hooks.py) bloqueia qualquer tentativa de apontar `docs_dir`, `pymdownx.snippets`, `!marimo_file` ou `marimo-embed-file` para `docs/`, `.` ou credenciais, além de corrigir a leitura UTF-8 no Windows (`cp1252`), aceitar `show_source` booleano com destaque Python, desembrulhar `<p><marimo-island>` para HTML5 válido e remover o bundle CDN do `@marimo-team/islands` de páginas puramente Markdown.
+- **Notebooks com BigQuery vs. WebAssembly:** blocos `{marimo}` e arquivos em `notebooks/publicos/` rodam no navegador (WASM) sem credenciais GCP; notebooks que consultam o BigQuery (`notebooks/00_comeco.py`, `notebooks/primeira_infancia.py`) continuam rodando localmente com ADC e podem ser publicados como snapshot estático (`uv run marimo export html ... -o site_docs/relatorios/...html`), artigo Markdown (`marimo export md`) ou a partir de um recorte agregado pequeno.
+- **Ativação no GitHub:** em **Settings → Pages → Source**, escolha **GitHub Actions**. Como `Vitor-rs/datalab` está privado, lembre-se de que no plano GitHub Free o Pages exige repositório público (repositórios privados exigem Pro/Team/Enterprise).
+
 ## Projeto no GCP
 
 | Recurso | Valor |
@@ -191,7 +206,7 @@ As configurações do VS Code ficam unificadas em `.vscode/` (sem `.code-workspa
 
 ## Em outro computador
 
-O que **não** viaja no Git: `.venv/`, `data/`, `notebooks/__marimo__/`, `.obsidian/`, `.env` e arquivos locais em `docs/` (apenas `docs/guide.md` é versionado).
+O que **não** viaja no Git: `.venv/`, `data/`, `site/`, `notebooks/__marimo__/`, `.obsidian/`, `.env` e arquivos locais em `docs/` (apenas `docs/guide.md` é versionado).
 
 1. Instale os pré-requisitos no Windows (e reinicie o terminal para atualizar o `PATH`):
    ```powershell
