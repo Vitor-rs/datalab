@@ -26,7 +26,7 @@ Em máquinas de 8 GB de RAM, o trabalho pesado acontece na nuvem e a iteração 
 | Dados locais | `duckdb`, `polars`, `pyarrow`, `rapidfuzz`, `tzdata` (Windows) |
 | Notebooks | `marimo[sql]` (arquivos `.py` limpos no `git diff`, modo `lazy` por padrão) |
 | Qualidade | `ruff`, `sqruff`, `prek`, `pytest` |
-| Publicação estática (grupo `docs`) | `mkdocs` 1.6, `mkdocs-material`, `mkdocs-marimo` |
+| Publicação estática (grupo `docs`) | `mkdocs` 1.6, `mkdocs-material` (`9.8.x`), `mkdocs-marimo`, `mkdocstrings[python]`, `git-revision-date-localized`, `glightbox`, `llmstxt` |
 | ML tabular (grupo `ml`) | `scikit-learn`, `lightgbm` (zero-`pandas`, Narwhals + Polars/Arrow nativo) |
 | Ferramentas isoladas (`uv tool`) | `modal`, `scrapling` (fora do `.venv`) |
 

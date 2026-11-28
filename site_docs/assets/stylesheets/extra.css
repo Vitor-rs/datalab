@@ -36,3 +36,44 @@ marimo-island.marimo {
   background-color: transparent !important;
   color: inherit;
 }
+
+/* Refinamentos leves para cards, tabelas ordenaveis, API e KaTeX */
+
+.md-typeset .grid.cards > ul > li,
+.md-typeset .grid.cards > ol > li {
+  border-radius: 0.5rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.md-typeset .grid.cards > ul > li:hover,
+.md-typeset .grid.cards > ol > li:hover {
+  border-color: var(--md-primary-fg-color);
+  box-shadow: var(--md-shadow-z2);
+}
+
+article table:not([class]) th[role="columnheader"] {
+  cursor: pointer;
+  user-select: none;
+}
+
+article table:not([class]) th[aria-sort="ascending"]::after {
+  content: " ▲";
+  font-size: 0.7em;
+  color: var(--md-primary-fg-color);
+}
+
+article table:not([class]) th[aria-sort="descending"]::after {
+  content: " ▼";
+  font-size: 0.7em;
+  color: var(--md-primary-fg-color);
+}
+
+div.doc-contents:not(.first) {
+  padding-left: 1rem;
+  border-left: 2px solid var(--md-default-fg-color--lightest);
+}
+
+.md-typeset .arithmatex {
+  overflow-x: auto;
+  overflow-y: hidden;
+}

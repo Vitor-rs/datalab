@@ -20,5 +20,22 @@ Esta seção reúne análises, experimentos e demonstrações interativas criada
 
 ## Estudos disponíveis
 
-- **[Simulador de custo no BigQuery](simulador-custo-bigquery.md)** — blocos reativos **marimo islands** embutidos diretamente na prosa Markdown.
-- **[Playground marimo embarcado](playground-marimo.md)** — notebook `.py` autocontido (`notebooks/publicos/simulador_custo_bq.py`) e snippet interativo embutidos com `pymdownx.blocks`.
+<div class="grid cards" markdown>
+
+-   :material-cash-check:{ .lg .middle } **Simulador de custo no BigQuery**
+
+    ---
+
+    Blocos reativos **marimo islands** embutidos diretamente na prosa Markdown com modelo matemático KaTeX para poda de colunas e partições.
+
+    [:octicons-arrow-right-24: Abrir simulador](simulador-custo-bigquery.md)
+
+-   :material-play-box-outline:{ .lg .middle } **Playground marimo embarcado**
+
+    ---
+
+    Notebook `.py` autocontido (`notebooks/publicos/simulador_custo_bq.py`) e snippet interativo embutidos com `pymdownx.blocks`.
+
+    [:octicons-arrow-right-24: Abrir playground](playground-marimo.md)
+
+</div>

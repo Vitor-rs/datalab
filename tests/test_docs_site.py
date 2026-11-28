@@ -9,12 +9,62 @@ import re
 import subprocess
 import sys
 import urllib.parse
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+import yaml
 
 from datalab import mkdocs_hooks
 from datalab.config import raiz_do_projeto
+
+
+class _MkDocsYamlLoader(yaml.SafeLoader):
+    """Loader YAML seguro que aceita tags `!!python/name:` sem importar codigo."""
+
+
+def _construir_tag_python_name(loader: yaml.SafeLoader, suffix: str, node: yaml.Node) -> str:
+    del loader, node
+    return f"python/name:{suffix}"
+
+
+_MkDocsYamlLoader.add_multi_constructor(
+    "tag:yaml.org,2002:python/name:", _construir_tag_python_name
+)
+
+
+def _obter_config_extensao(
+    markdown_extensions: list[object], nome: str
+) -> dict[str, object] | None:
+    for ext in markdown_extensions:
+        if isinstance(ext, dict) and nome in ext:
+            cfg = ext[nome]
+            return cfg if isinstance(cfg, dict) else {}
+    return None
+
+
+def test_mkdocs_yml_real_respeita_travas_seguranca_sem_hooks():
+    raiz = raiz_do_projeto()
+    cfg = yaml.load((raiz / "mkdocs.yml").read_text(encoding="utf-8"), Loader=_MkDocsYamlLoader)
+
+    docs_dir = cfg.get("docs_dir")
+    assert docs_dir == "site_docs"
+    mkdocs_hooks._validar_docs_dir_seguro(docs_dir, raiz=raiz)
+
+    extensoes = cfg.get("markdown_extensions", [])
+    fake_cfg = SimpleNamespace(mdx_configs={}, markdown_extensions=extensoes)
+    mkdocs_hooks._validar_snippets_seguro(fake_cfg, raiz=raiz)
+
+    arithmatex_cfg = _obter_config_extensao(extensoes, "pymdownx.arithmatex")
+    assert arithmatex_cfg is not None
+    assert arithmatex_cfg.get("inline_syntax") == ["round"]
+
+    tilde_cfg = _obter_config_extensao(extensoes, "pymdownx.tilde")
+    if tilde_cfg is not None:
+        assert tilde_cfg.get("subscript") is False
+
+    theme_features = cfg.get("theme", {}).get("features", [])
+    assert "navigation.instant" not in theme_features
 
 
 def test_validar_docs_dir_rejeita_pasta_docs_privada_e_ancestrais(tmp_path):
@@ -129,6 +179,20 @@ def test_desembrulhar_ilhas_de_paragrafo_remove_p_invalido():
     assert "</marimo-island></p>" not in corrigido
     assert "<p>Intro</p><marimo-island" in corrigido
     assert "</marimo-island><p>Fim</p>" in corrigido
+
+
+def test_normalizar_placeholders_marimo_apos_html_parser():
+    html_reescrito = (
+        '<p><marimo-internal-island idx="0"></marimo-internal-island></p>'
+        '<p><marimo-internal-island idx="1"/></p>'
+    )
+    normalizado = mkdocs_hooks._normalizar_placeholders_marimo(html_reescrito)
+    assert "<marimo-internal-island idx='0'/>" in normalizado
+    assert "<marimo-internal-island idx='1'/>" in normalizado
+    assert "</marimo-internal-island>" not in normalizado
+
+    html_comum = "<p>Texto comum sem ilhas</p>"
+    assert mkdocs_hooks._normalizar_placeholders_marimo(html_comum) == html_comum
 
 
 def test_marimo_file_directive_bloqueia_traversal_para_docs_e_env():
@@ -374,35 +438,126 @@ def test_patch_marimo_embed_file_utf8_e_booleano_yaml():
     assert "<details>" not in html_sem_fonte
 
 
+def test_patch_marimo_on_page_markdown_pula_build_sem_blocos_marimo(monkeypatch):
+    pytest.importorskip("mkdocs_marimo")
+    from mkdocs_marimo import plugin as marimo_plugin
+
+    chamadas_build = 0
+
+    class _FakeOutput:
+        def render(self, **kwargs):
+            del kwargs
+            return "<marimo-island>ok</marimo-island>"
+
+    class _FakeGenerator:
+        def add_code(self, code):
+            del code
+            return _FakeOutput()
+
+        async def build(self):
+            nonlocal chamadas_build
+            chamadas_build += 1
+
+    monkeypatch.setattr(marimo_plugin.marimo, "MarimoIslandGenerator", _FakeGenerator)
+
+    plugin = marimo_plugin.MarimoPlugin()
+    plugin.load_config({})
+    plugin.replacements = {}
+
+    raiz = raiz_do_projeto()
+    pagina_md = SimpleNamespace(
+        abs_url="/apontamentos/",
+        file=SimpleNamespace(abs_src_path=str(raiz / "site_docs" / "apontamentos" / "index.md")),
+    )
+    fake_plugins = SimpleNamespace(
+        events={"page_markdown": [plugin.on_page_markdown]},
+        _event_origins={plugin.on_page_markdown: "marimo"},
+        __contains__=lambda self, key: key == "marimo",
+        __getitem__=lambda self, key: plugin,
+    )
+
+    class _FakePlugins(dict):
+        def __init__(self, handler: object) -> None:
+            super().__init__(marimo=plugin)
+            self.events = {"page_markdown": [handler]}
+            self._event_origins = {handler: "marimo"}
+
+    del fake_plugins
+    plugins_reais = _FakePlugins(plugin.on_page_markdown)
+    fake_config = SimpleNamespace(docs_dir=str(raiz / "site_docs"), plugins=plugins_reais)
+
+    mkdocs_hooks._patch_marimo_file_directive()
+    mkdocs_hooks._patch_marimo_on_page_markdown_fast(fake_config)
+
+    handler_registrado = plugins_reais.events["page_markdown"][0]
+    assert handler_registrado == plugin.on_page_markdown
+
+    resultado_sem_ilha = handler_registrado(
+        "# Titulo\n\nTexto puramente Markdown.",
+        page=pagina_md,
+        config=fake_config,
+        files=[],
+    )
+    assert "Texto puramente Markdown." in resultado_sem_ilha
+    assert chamadas_build == 0
+    assert plugin.replacements["/apontamentos/"] == []
+
+    with pytest.raises(ValueError, match=r"(nao permitido|nao pode ser embutido)"):
+        handler_registrado(
+            "!marimo_file ../docs/APIs.txt",
+            page=pagina_md,
+            config=fake_config,
+            files=[],
+        )
+
+    resultado_com_ilha = handler_registrado(
+        "```python {marimo}\n1 + 1\n```",
+        page=pagina_md,
+        config=fake_config,
+        files=[],
+    )
+    assert chamadas_build == 1
+    assert "<marimo-internal-island idx='0'/>" in resultado_com_ilha
+
+
 def test_mkdocs_build_strict_completo_em_cp1252_e_sem_vazamento(tmp_path):
     pytest.importorskip("mkdocs")
     pytest.importorskip("mkdocs_marimo")
 
     raiz = raiz_do_projeto()
-    site_saida = tmp_path / "site"
-    env = {**os.environ, "PYTHONUTF8": "0", "NO_MKDOCS_2_WARNING": "1"}
+    site_dir_env = os.environ.get("DATALAB_TEST_SITE_DIR")
+    if site_dir_env:
+        candidato = Path(site_dir_env)
+        site_saida = candidato if candidato.is_absolute() else raiz / candidato
+        assert (site_saida / "index.html").is_file(), (
+            f"DATALAB_TEST_SITE_DIR invalido ou vazio: {site_saida}"
+        )
+    else:
+        site_saida = tmp_path / "site"
+        env = {**os.environ, "PYTHONUTF8": "0", "NO_MKDOCS_2_WARNING": "1"}
 
-    res = subprocess.run(
-        [
-            sys.executable,
-            "-m",
-            "mkdocs",
-            "build",
-            "--strict",
-            "-f",
-            str(raiz / "mkdocs.yml"),
-            "-d",
-            str(site_saida),
-        ],
-        cwd=raiz,
-        env=env,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert res.returncode == 0, (
-        f"mkdocs build falhou:\nSTDOUT:\n{res.stdout}\nSTDERR:\n{res.stderr}"
-    )
+        res = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "mkdocs",
+                "build",
+                "--strict",
+                "-f",
+                str(raiz / "mkdocs.yml"),
+                "-d",
+                str(site_saida),
+            ],
+            cwd=raiz,
+            env=env,
+            capture_output=True,
+            text=True,
+            errors="replace",
+            check=False,
+        )
+        assert res.returncode == 0, (
+            f"mkdocs build falhou:\nSTDOUT:\n{res.stdout}\nSTDERR:\n{res.stderr}"
+        )
 
     # Nenhum arquivo local/sensivel de docs/ ou da raiz pode aparecer no artefato publicado.
     arquivos_site = [p.relative_to(site_saida).as_posix().lower() for p in site_saida.rglob("*")]
@@ -423,8 +578,10 @@ def test_mkdocs_build_strict_completo_em_cp1252_e_sem_vazamento(tmp_path):
     assert 'class="mermaid"' in index_html
     assert "@marimo-team/islands" not in index_html
     assert "marimo-theme.js" in index_html
+    assert "tablesort.js" in index_html
+    assert "glightbox" in index_html
 
-    # Pagina de ilhas marimo: contem runtime CDN, outputs pre-renderizados e ilhas fora de <p>.
+    # Pagina de ilhas marimo: runtime CDN, outputs pre-renderizados, KaTeX e ilhas fora de <p>.
     sim_html = (site_saida / "estudos" / "simulador-custo-bigquery" / "index.html").read_text(
         encoding="utf-8"
     )
@@ -433,6 +590,8 @@ def test_mkdocs_build_strict_completo_em_cp1252_e_sem_vazamento(tmp_path):
     assert not re.search(r"<p>\s*<marimo-island\b", sim_html)
     assert "marimo-slider" in sim_html
     assert "Estimativa calculada" in sim_html
+    assert 'class="arithmatex"' in sim_html
+    assert "katex.js" in sim_html
 
     # Playground embarcado: 2 iframes marimo.app, PT-BR sem mojibake e codigo Python valido.
     pg_html = (site_saida / "estudos" / "playground-marimo" / "index.html").read_text(
@@ -481,3 +640,48 @@ def test_mkdocs_build_strict_completo_em_cp1252_e_sem_vazamento(tmp_path):
     assert "br_abrinq_oca" in fav_html
     assert "br_inep_enem" in fav_html
     assert "--8<--" not in fav_html
+    assert "git-revision-date-localized-plugin" in fav_html
+
+    # Indice de tags renderizado sem comentario bruto.
+    tags_html = (site_saida / "tags" / "index.html").read_text(encoding="utf-8")
+    assert "<!-- material/tags -->" not in tags_html
+    for tag_esperada in ("bigquery", "marimo", "api"):
+        assert tag_esperada in tags_html
+
+    # Referencia de API Python via mkdocstrings.
+    analise_html = (site_saida / "referencia" / "api" / "analise" / "index.html").read_text(
+        encoding="utf-8"
+    )
+    assert "para_duckdb" in analise_html
+    assert "dry run" in analise_html.lower()
+
+    config_html = (site_saida / "referencia" / "api" / "config" / "index.html").read_text(
+        encoding="utf-8"
+    )
+    assert "Settings" in config_html
+    assert "raiz_do_projeto" in config_html
+    assert "caminho_do_projeto" in config_html
+
+    # Radar de ferramentas: zero falsos positivos de `$` (arithmatex) ou `~` (sub).
+    radar_html = (site_saida / "referencia" / "radar-ferramentas" / "index.html").read_text(
+        encoding="utf-8"
+    )
+    assert 'class="arithmatex"' not in radar_html
+    assert "<sub" not in radar_html.lower()
+
+    # Arquivos llms.txt / llms-full.txt gerados e livres de vazamentos de docs/ ou segredos.
+    llms_txt = (site_saida / "llms.txt").read_text(encoding="utf-8")
+    llms_full = (site_saida / "llms-full.txt").read_text(encoding="utf-8")
+    assert "datalab" in llms_txt
+    assert "API Python" in llms_txt
+    assert "Simulador" in llms_full
+    assert "para_duckdb" in llms_full
+    marcadores_vazamento = (
+        "-----BEGIN",
+        "GOCSPX-",
+        "AIzaSy",
+        "modal-com-docs",
+        "datalab-service-acc@",
+        "gcloud secrets versions",
+    )
+    assert not any(marcador in llms_full for marcador in marcadores_vazamento)

@@ -1,6 +1,6 @@
 """Ganchos do MkDocs para seguranca e integracao limpa com `mkdocs-marimo`.
 
-Resolve sete pontos concretos observados em `mkdocs-marimo==0.2.1` + Material for MkDocs
+Resolve nove pontos concretos observados em `mkdocs-marimo==0.2.1` + Material for MkDocs
 + `marimo.app` no Windows 11 e neste repositorio:
 
 1. Trava contra apontar `docs_dir` para `docs/`, subpasta de `docs/` ou qualquer
@@ -24,6 +24,11 @@ Resolve sete pontos concretos observados em `mkdocs-marimo==0.2.1` + Material fo
    hora, esvaziando a ilha e derrubando a hidratacao do `@marimo-team/islands`.
 7. Remove os ativos CDN do `@marimo-team/islands` (~1,8 MB) de paginas puramente
    Markdown sem nenhum `<marimo-island>`.
+8. Aplica short-circuit em `MarimoPlugin.on_page_markdown` quando a pagina nao possui
+   blocos `{marimo}`, evitando executar `MarimoIslandGenerator().build()` vazio (~3 s
+   por pagina na `0.2.1`, espelhando o PR upstream #52).
+9. Restaura placeholders `<marimo-internal-island idx='N'/>` reescritos por parsers
+   HTML5 como `mkdocs-glightbox` (`selectolax`) antes de `MarimoPlugin.on_post_page`.
 """
 
 from __future__ import annotations
@@ -64,6 +69,9 @@ _SUFIXOS_PROIBIDOS_EMBED = frozenset(
 )
 _LARGURAS_MARIMO_VALIDAS = frozenset({"normal", "compact", "medium", "full", "columns"})
 _RE_ILHA_EM_PARAGRAFO = re.compile(r"<p>\s*((?:<marimo-island\b[\s\S]*?</marimo-island>\s*)+)</p>")
+_RE_PLACEHOLDER_ILHA_MARIMO = re.compile(
+    r"""<marimo-internal-island\b[^>]*\bidx=["'](\d+)["'][^>]*(?:/>|>\s*</marimo-internal-island>)"""
+)
 _RE_CERCA_CODIGO_EMBED = re.compile(
     r"^(?P<cerca>`{3,})(?:python|py)?[ \t]*\r?\n"
     r"(?:(?P<codigo>[\s\S]*?)\r?\n)?"
@@ -411,6 +419,97 @@ def _patch_marimo_file_directive() -> None:
     cls._datalab_file_patched = True
 
 
+def _rebind_evento_marimo(config: Any | None, evento: str, nome_metodo: str) -> None:
+    """Atualiza o metodo do `marimo` ja registrado em `config.plugins.events`."""
+    plugins = getattr(config, "plugins", None)
+    if plugins is None or "marimo" not in plugins:
+        return
+    events = getattr(plugins, "events", None)
+    if not isinstance(events, dict) or evento not in events:
+        return
+    plugin = plugins["marimo"]
+    novo_metodo = getattr(plugin, nome_metodo)
+    event_origins = getattr(plugins, "_event_origins", None)
+    atualizados = []
+    for metodo in events[evento]:
+        if getattr(metodo, "__self__", None) is plugin:
+            atualizados.append(novo_metodo)
+            if isinstance(event_origins, dict):
+                event_origins[novo_metodo] = "marimo"
+        else:
+            atualizados.append(metodo)
+    events[evento] = atualizados
+
+
+def _normalizar_placeholders_marimo(html: str) -> str:
+    """Restaura `<marimo-internal-island idx='N'/>` apos parsers HTML5 (ex.: glightbox)."""
+    if "marimo-internal-island" not in html:
+        return html
+    return _RE_PLACEHOLDER_ILHA_MARIMO.sub(r"<marimo-internal-island idx='\1'/>", html)
+
+
+def _patch_marimo_on_page_markdown_fast(config: Any | None = None) -> None:
+    """Evita rodar `MarimoIslandGenerator().build()` vazio em paginas sem `{marimo}`."""
+    from mkdocs_marimo import plugin as marimo_plugin
+
+    cls = marimo_plugin.MarimoPlugin
+    if not getattr(cls, "_datalab_fast_markdown_patched", False):
+        original_on_page_markdown = cls.on_page_markdown
+
+        def _on_page_markdown_rapido(
+            self: Any, markdown: str, /, *, page: Any, config: Any, files: Any
+        ) -> str:
+            if not self.config.enabled:
+                return markdown
+
+            if (
+                page.abs_url is not None
+                and Path(page.abs_url).exists()
+                and marimo_plugin._is_marimo_file(page.abs_url)
+            ):
+                return cast(
+                    str,
+                    original_on_page_markdown(
+                        self, markdown, page=page, config=config, files=files
+                    ),
+                )
+
+            code_blocks, _ = marimo_plugin.collect_marimo_code(markdown)
+            if not code_blocks:
+                markdown_processado = self.process_marimo_file_directives(markdown, page, config)
+                if page.abs_url is not None:
+                    self.replacements[page.abs_url] = []
+                return cast(str, markdown_processado)
+
+            return cast(
+                str,
+                original_on_page_markdown(self, markdown, page=page, config=config, files=files),
+            )
+
+        cls.on_page_markdown = _on_page_markdown_rapido
+        cls._datalab_fast_markdown_patched = True
+
+    _rebind_evento_marimo(config, "page_markdown", "on_page_markdown")
+
+
+def _patch_marimo_on_post_page_placeholders(config: Any | None = None) -> None:
+    """Normaliza `<marimo-internal-island>` antes da substituicao de `MarimoPlugin`."""
+    from mkdocs_marimo import plugin as marimo_plugin
+
+    cls = marimo_plugin.MarimoPlugin
+    if not getattr(cls, "_datalab_post_page_patched", False):
+        original_on_post_page = cls.on_post_page
+
+        def _on_post_page_seguro(self: Any, output: str, /, *, page: Any, config: Any) -> str:
+            normalizado = _normalizar_placeholders_marimo(output)
+            return cast(str, original_on_post_page(self, normalizado, page=page, config=config))
+
+        cls.on_post_page = _on_post_page_seguro
+        cls._datalab_post_page_patched = True
+
+    _rebind_evento_marimo(config, "post_page", "on_post_page")
+
+
 def _desembrulhar_ilhas_de_paragrafo(html: str) -> str:
     """Remove `<p>...</p>` envolvendo `<marimo-island>` para evitar quebra do DOM HTML5.
 
@@ -462,6 +561,8 @@ def on_config(config: Any) -> Any:
     if "marimo" in config.plugins:
         _patch_marimo_embed_file()
         _patch_marimo_file_directive()
+        _patch_marimo_on_page_markdown_fast(config)
+        _patch_marimo_on_post_page_placeholders(config)
     return config
 
 

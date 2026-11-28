@@ -18,6 +18,14 @@ Os números-base foram medidos no `datalab` sobre `basedosdados.br_ms_sim.microd
 | 4 colunas, todos os anos | 1,044 GiB | 9,7x |
 | 4 colunas + `WHERE ano = 2023` | 0,042 GiB | **241,6x** |
 
+!!! info "Modelo matemático usado na estimativa"
+    Com \(c\) colunas selecionadas de \(C\) totais, \(a\) anos consultados de \(A\) partições e \(n\) consultas no mês, o volume mensal \(V_{\text{mês}}\) e o custo excedente acima da franquia gratuita de \(1\text{ TiB} = 1024\text{ GiB}\) seguem:
+
+    $$
+    V_{\text{consulta}} = V_{\text{total}} \cdot \frac{c}{C} \cdot \frac{a}{A}, \qquad
+    \text{Custo (USD)} = 6{,}25 \cdot \max\!\left(0,\; \frac{n \cdot V_{\text{consulta}} - 1024}{1024}\right)
+    $$
+
 !!! tip "Interaja com os controles abaixo"
     Na primeira interação, o navegador baixa o runtime WebAssembly do marimo (Pyodide) para recalcular os valores ao vivo, sem servidor Python e sem consultar o BigQuery.
 

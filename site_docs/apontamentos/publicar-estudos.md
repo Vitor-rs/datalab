@@ -8,7 +8,7 @@ tags:
 
 # Como publicar estudos e notebooks
 
-Este site usa **MkDocs 1.6** + **Material for MkDocs** + plugin **`mkdocs-marimo`**, com deploy automático no **GitHub Pages** via GitHub Actions (`.github/workflows/pages.yml`).
+Este site usa **MkDocs 1.6** + **Material for MkDocs (`9.8.x`)** + **`mkdocs-marimo`**, enriquecido com **`mkdocstrings[python]`**, **`git-revision-date-localized`**, **`glightbox`** e **`mkdocs-llmstxt`**, com deploy automático no **GitHub Pages** via GitHub Actions (`.github/workflows/pages.yml`).
 
 ## 1. Visualizar localmente antes de publicar
 
@@ -91,7 +91,19 @@ Escolha o formato conforme o notebook depende ou não do BigQuery:
        ```
        Revise e publique como texto/código pesquisável pelo motor de busca do Material.
 
-## 4. Ativar o GitHub Pages no repositório
+## 4. Recursos visuais, fórmulas e organização no Markdown
+
+Além de abas (`===`), *admonitions*, diagramas `mermaid` e inclusão de arquivos via `--8<--`, o site já conta com recursos prontos em modo **"Zensical-ready"**:
+
+- **Equações matemáticas (KaTeX via `pymdownx.arithmatex`):** use **`\(...\)`** inline e **`$$...$$`** (ou `\[...\]`) em bloco.
+  **Não use `$` simples** — o delimitador simples está desativado de propósito (`inline_syntax: [round]`) para não corromper preços em reais/dólares como `US$ 6,25` ou `$50`.
+- **Tabelas ordenáveis:** toda tabela Markdown pode ser ordenada por clique no cabeçalho (`tablesort.js`).
+- **Imagens com zoom (`glightbox`) e legendas (`pymdownx.blocks.caption`):** qualquer imagem adicionada em páginas Markdown ganha clique para ampliar em tela cheia respeitando o tema claro/escuro.
+- **Tags por seção e índice global:** arquivos `.meta.yml` por pasta aplicam tags padrão (`estudos`, `apontamentos`, `referencia`, `python`, `api`) mescladas com o frontmatter da página e listadas em [Índice de tags](../tags.md) (`<!-- material/tags -->`).
+- **API Python automática (`mkdocstrings[python]`):** blocos `::: datalab.<modulo>` extraem assinaturas e docstrings por AST estática (`griffelib`), sem executar BigQuery nem DuckDB no build.
+- **Datas Git e saída para IA:** `git-revision-date-localized` exibe datas de criação/atualização em `pt_BR` (exige `fetch-depth: 0` no CI), e `mkdocs-llmstxt` gera `/llms.txt` e `/llms-full.txt`.
+
+## 5. Ativar o GitHub Pages no repositório
 
 O workflow [`.github/workflows/pages.yml`](https://github.com/Vitor-rs/datalab/blob/main/.github/workflows/pages.yml) usa deploy nativo por artefato (`actions/deploy-pages`), **sem criar branch `gh-pages`**.
 
@@ -106,8 +118,14 @@ Para ativar na primeira vez:
 
     Antes de eventualmente tornar o repositório público, revise os arquivos rastreados (`git ls-files`) e confirme que nenhuma credencial ou dado sensível entrou no histórico do Git.
 
-## 5. Nota sobre o ciclo de vida do MkDocs / Material
+## 6. Nota sobre o ciclo de vida do MkDocs / Material / Zensical
 
-O `pyproject.toml` trava `mkdocs>=1.6,<2` porque o **MkDocs 2.0** removeu o sistema de plugins 1.x e quebrou a compatibilidade com o **Material for MkDocs** e o **`mkdocs-marimo`**.
+O `pyproject.toml` trava `mkdocs>=1.6,<2` porque o **MkDocs 2.0** (`2.0.dev6` em pré-release) **está removendo** o sistema de plugins 1.x e quebra a compatibilidade com o **Material for MkDocs** e o **`mkdocs-marimo`**.
 
-A linha **Material for MkDocs 9.x** recebe correções críticas e atualizações de segurança até **5 de maio de 2027**. O sucessor oficial mantido pelo mesmo time é o **[Zensical](https://zensical.org/)**, projetado para ler o mesmo `mkdocs.yml` quando houver suporte equivalente aos plugins.
+A linha **Material for MkDocs 9.x** (`9.8.2`, com antigos recursos *Insiders* liberados em licença MIT desde a `9.7.0`) recebe correções críticas e atualizações de segurança até **5 de maio de 2027**. O sucessor oficial mantido pelo mesmo time é o **[Zensical](https://zensical.org/)** (`0.1.3` beta em nov/2026), projetado para ler o mesmo `mkdocs.yml`.
+
+A migração para o Zensical foi planejada para a janela **fev–abr/2027** quando estes 3 gatilhos estiverem atendidos:
+
+1. **Saída do beta (`0.1.x` → estável)** com UI de busca localizada em PT-BR (ou aceitação da UI em inglês) e validação de `nav.omitted_files`.
+2. **Suporte limpo ao `marimo`:** via Module API pública em Python (`marimo-team/mkdocs-marimo#53`) ou etapa efêmera em CI com `marimo export html-wasm` direto em `site/`.
+3. **Travas de segurança portadas:** `docs_dir` e `pymdownx.snippets` garantidos diretamente via `pytest` lendo `mkdocs.yml` (sem depender de `hooks:`). Caso algum gatilho atrase até abril/2027, **`mkdocs-ng` + `mkdocs-ng-material`** servem como ponte de segurança 1.x sem romper `mkdocs_hooks.py` nem `mkdocs-marimo`.

@@ -83,16 +83,16 @@ A lista original de curadoria somou **147 entradas brutas**, reduzidas rigorosam
 
 | Indicador | Valor verificado |
 |---|---|
-| Arquivos rastreados pelo Git (`git ls-files`) | **55 arquivos** em **23 subdiretórios** |
-| Pacotes resolvidos no `uv.lock` | **86 pacotes** (`datalab` + `dependencies` + `dev` + `docs`) |
+| Arquivos no repositório (`git ls-files` + novos da Fase 1) | **70 arquivos** em **24 subdiretórios** |
+| Pacotes resolvidos no `uv.lock` | **113 pacotes** (`datalab` + `dependencies` + `dev` + `docs` + `ml`) |
 | Versão de Python travada | **Python `>=3.13`** (`.python-version`: `3.13`) |
 | Gerenciador e build backend | **`uv >=0.11.0`** + **`uv_build >=0.11.0,<1.0.0`** |
-| Suíte automatizada de testes | **86 testes** em 5 arquivos (`tests/test_*.py`), 100% offline |
+| Suíte automatizada de testes | **91 funções de teste** (**162 casos coletados**) em 5 arquivos (`tests/test_*.py`), 100% offline |
 | Acervo catalogado (`catalogo/basedosdados.csv`) | **322 datasets** (318 consultáveis, 4 sem acesso), **1.980 tabelas/views** |
 | Recorte curado (`catalogo/favoritos.csv`) | **27 datasets favoritados** + **3 pendentes de verificação** |
-| Pegada local atual do `.venv` (gitignored) | **~687 MB** (sem `pandas`, `scipy`, `torch` ou `scikit-learn`) |
+| Pegada local atual do `.venv` (gitignored) | **~903 MiB** com `dev` + `docs` + `ml` (sem `pandas`, `torch`, `properdocs` ou `cairosvg`) |
 
-### 2.2 Árvore completa dos 55 arquivos rastreados (até o nível mais profundo)
+### 2.2 Árvore completa dos 70 arquivos do repositório (até o nível mais profundo)
 
 ```text
 datalab/
@@ -134,24 +134,39 @@ datalab/
 │
 ├── site_docs/                                        # Origem exclusiva e pública do site MkDocs (isolada da pasta `docs/`)
 │   ├── index.md                                      # Página inicial com diagrama Mermaid do fluxo, cards de navegação e comandos rápidos
+│   ├── tags.md                                       # Índice navegável por tags (`<!-- material/tags -->`)
 │   ├── apontamentos/                                 # Seção de anotações técnicas e guias
+│   │   ├── .meta.yml                                 # Tag padrão da seção (`apontamentos`)
 │   │   ├── index.md                                  # Índice da seção Apontamentos
 │   │   ├── consultas-sql.md                          # Inclusão automática (`--8<--`) das queries de `sql/` com notas de custo
-│   │   └── publicar-estudos.md                       # Manual de publicação (ilhas `{marimo}`, `marimo-embed`, snapshots HTML/MD, Pages e Zensical)
+│   │   └── publicar-estudos.md                       # Manual de publicação (ilhas `{marimo}`, `marimo-embed`, KaTeX, API, Pages e Zensical)
 │   ├── assets/                                       # Ativos estáticos leves do site (sem toolchain Node/bundler)
 │   │   ├── javascripts/
-│   │   │   └── marimo-theme.js                       # Script Vanilla JS (30 linhas) que sincroniza tema claro/escuro Material <-> marimo islands
+│   │   │   ├── katex.js                              # Inicializa KaTeX via `document$.subscribe` sem `$` simples (protege preços)
+│   │   │   ├── marimo-theme.js                       # Script Vanilla JS (30 linhas) que sincroniza tema claro/escuro Material <-> marimo islands
+│   │   │   └── tablesort.js                          # Habilita ordenação por clique nas tabelas Markdown (excluindo ilhas marimo)
 │   │   └── stylesheets/
-│   │       └── extra.css                             # Ajustes visuais de containers/iframes/details/ilhas marimo no Material for MkDocs
+│   │       └── extra.css                             # Ajustes visuais de containers/iframes/ilhas marimo, cards, API e tabelas no Material
 │   ├── estudos/                                      # Seção de análises e demos interativas em WebAssembly
+│   │   ├── .meta.yml                                 # Tag padrão da seção (`estudos`)
 │   │   ├── index.md                                  # Índice comparando notebooks WASM públicos vs notebooks locais com BigQuery/ADC
 │   │   ├── playground-marimo.md                      # Demonstração de `/// marimo-embed-file` e `/// marimo-embed` via marimo.app
-│   │   └── simulador-custo-bigquery.md               # Estudo com blocos reativos inline ```python {marimo} (Pyodide)
+│   │   └── simulador-custo-bigquery.md               # Estudo com blocos reativos inline ```python {marimo} (Pyodide) + fórmula KaTeX
 │   └── referencia/                                   # Seção de consulta técnica rápida
+│       ├── .meta.yml                                 # Tag padrão da seção (`referencia`)
 │       ├── index.md                                  # Índice da seção Referência
 │       ├── ambiente.md                               # Resumo da arquitetura 8 GB RAM, stack, CLI e travas de segurança
 │       ├── favoritos.md                              # Página wrapper que inclui `catalogo/favoritos.md` via `--8<--`
-│       └── radar-ferramentas.md                      # Esta página (adicionada ao site)
+│       ├── radar-ferramentas.md                      # Esta página (auditoria completa de ferramentas)
+│       └── api/                                      # Documentação automática dos módulos `src/datalab/` via `mkdocstrings[python]`
+│           ├── .meta.yml                             # Tags padrão da API (`referencia`, `python`, `api`)
+│           ├── index.md                              # Visão geral do pacote com diagrama Mermaid de dependências entre módulos
+│           ├── analise.md                            # Referência de `datalab.analise`
+│           ├── catalogo.md                           # Referência de `datalab.catalogo`
+│           ├── cli.md                                # Referência de `datalab.cli`
+│           ├── config.md                             # Referência de `datalab.config`
+│           ├── gcp.md                                # Referência de `datalab.gcp`
+│           └── mkdocs-hooks.md                       # Referência de `datalab.mkdocs_hooks`
 │
 ├── sql/                                              # Consultas BigQuery SQL versionadas (validadas por sqruff em commit e CI)
 │   ├── custo_colunas.sql                             # Experimento de poda de colunas no Censo Escolar (4 de 455 colunas + LIMIT 20)
@@ -165,15 +180,15 @@ datalab/
 │       ├── cli.py                                    # Entrypoint CLI `datalab`: subcomandos `config`, `check`, `sql`, `catalogo`
 │       ├── config.py                                 # `Settings` (pydantic-settings), resolução de raiz independente de cwd
 │       ├── gcp.py                                    # `credencial()` (leitura direta ADC: ~1 ms vs 7,6 s) e `cliente_bigquery()` (teto 100 GiB)
-│       └── mkdocs_hooks.py                           # 7 travas/patches para MkDocs + mkdocs-marimo (segurança fail-closed, UTF-8 Win, stripping CDN)
+│       └── mkdocs_hooks.py                           # 9 travas/patches para MkDocs + mkdocs-marimo (segurança fail-closed, UTF-8 Win, stripping CDN, short-circuit, placeholders)
 │
 ├── tests/                                            # Suíte pytest offline (dublês de BigQuery/ADC + DuckDB real + build MkDocs real)
 │   ├── conftest.py                                   # Fixture autouse `_sem_nuvem`: isola ADC, Storage API e limpa cache de `settings()`
-│   ├── test_analise.py                               # 33 testes: dry-run, tetos, streaming Arrow, rollback transacional, DuckDB RAM/threads
+│   ├── test_analise.py                               # 35 testes: dry-run, tetos, streaming Arrow, rollback transacional, DuckDB RAM/threads, ML zero-pandas
 │   ├── test_catalogo.py                              # 15 testes: 403 vs 401/503, fallback `get_table`, views 0/0, LF/UTF-8, favoritos
 │   ├── test_cli.py                                   # 12 testes: subcomandos config/check/sql/catalogo, erros limpos, formatação GiB
 │   ├── test_config.py                                # 8 testes: precedência, validação de bytes, cache e resolução de `.env`
-│   └── test_docs_site.py                             # 18 testes: travas fail-closed de `docs_dir`/snippets/embed, escapes `%25`, build em cp1252
+│   └── test_docs_site.py                             # 21 testes: travas fail-closed de `docs_dir`/snippets/embed, validação direta do `mkdocs.yml`, build em cp1252
 │
 ├── .editorconfig                                     # UTF-8, LF (CRLF só `.ps1`), 4 espaços (Python/SQL/TOML, 100 cols) e 2 espaços (JSON/YAML/MD)
 ├── .env.example                                      # Modelo de override opcional (`GOOGLE_CLOUD_PROJECT`, `BIGQUERY_MAXIMO_BYTES`); sem segredos
@@ -182,19 +197,17 @@ datalab/
 ├── .mcp.json                                         # Config MCP Toolbox for Databases (`bigquery` em modo `protected` e teto 100 GiB via ADC)
 ├── .pre-commit-config.yaml                           # Hooks executados pelo `prek` (higiene/segurança Rust + `ruff` + `sqruff`)
 ├── .python-version                                   # Pina Python `3.13` para o `uv`
-├── mkdocs.yml                                        # Configuração do site estático (Material pt-BR, `docs_dir: site_docs`, `mkdocs-marimo`, Mermaid)
-├── pyproject.toml                                    # Manifesto central: dependências, grupos `dev`/`docs`, `uv`, `ruff`, `sqruff`, `pytest`, `marimo`
+├── mkdocs.yml                                        # Configuração do site estático (Material 9.8 pt-BR, `docs_dir: site_docs`, `mkdocs-marimo`, `mkdocstrings`, `llmstxt`)
+├── pyproject.toml                                    # Manifesto central: dependências, grupos `dev`/`docs`/`ml`, `uv`, `ruff`, `sqruff`, `pytest`, `marimo`
 ├── README.md                                         # Cartão de visitas enxuto com stack, comandos iniciais e link para `docs/guide.md`
-└── uv.lock                                           # Lockfile determinístico (86 pacotes) versionado para reprodutibilidade entre máquinas e CI
+└── uv.lock                                           # Lockfile determinístico (113 pacotes) versionado para reprodutibilidade entre máquinas e CI
 ```
-
-*(Observação: a contagem base auditada em `git ls-files` antes da inclusão desta página é de 55 arquivos rastreados.)*
 
 #### Resumo genérico dos diretórios locais ignorados pelo Git
 
 | Caminho local (gitignored) | Papel arquitetural |
 |---|---|
-| `.venv/` | Ambiente virtual Python 3.13 (~687 MB) gerenciado exclusivamente pelo `uv`. |
+| `.venv/` | Ambiente virtual Python 3.13 (~903 MiB com `dev`, `docs` e `ml`) gerenciado exclusivamente pelo `uv`. |
 | `data/` | Armazenamento local regenerável (`data/datalab.duckdb`, recortes e scripts exploratórios). Nunca versionado. |
 | `docs/*` *(exceto `docs/guide.md`)* | Área de apoio local e arquivos privados ignorados pelo Git, blindada por travas fail-closed em `src/datalab/mkdocs_hooks.py`. |
 | `.env` e `.secrets/` | Overrides opcionais de ambiente e pasta legada protegida contra versionamento ou inclusão no site. |
@@ -204,10 +217,11 @@ datalab/
 
 | Camada | Pacotes / Ferramentas atuais | Notas arquiteturais |
 |---|---|---|
-| **Núcleo Python** (`[project.dependencies]`) | `google-api-core>=2.24`, `google-auth>=2.38`, `google-cloud-bigquery[bqstorage]>=3.44`, `duckdb>=1.5`, `polars>=1.44`, `pyarrow>=18.0`, `tzdata` (Win), `pydantic>=2.10`, `pydantic-settings>=2.15` | Zero `pandas`; streaming Arrow transacional BigQuery → DuckDB (`memory_limit='2GB'`, `threads=4`) e BigQuery → Polars. |
+| **Núcleo Python** (`[project.dependencies]`) | `google-api-core>=2.24`, `google-auth>=2.38`, `google-cloud-bigquery[bqstorage]>=3.44`, `duckdb>=1.5`, `polars>=1.44`, `pyarrow>=18.0`, `rapidfuzz>=3.14`, `tzdata` (Win), `pydantic>=2.10`, `pydantic-settings>=2.15` | Zero `pandas`; streaming Arrow transacional BigQuery → DuckDB (`memory_limit='2GB'`, `threads=4`) e BigQuery → Polars. |
 | **Desenvolvimento** (`[dependency-groups].dev`) | `pytest>=9.1`, `ruff>=0.16`, `sqruff>=0.44`, `prek>=0.5`, `marimo[sql]>=0.24.0` | Qualidade em Rust (14 famílias no Ruff + dialeto BigQuery no sqruff + hooks `prek`); `marimo` substituiu Jupyter. |
-| **Publicação** (`[dependency-groups].docs`) | `mkdocs>=1.6,<2`, `mkdocs-material>=9.6`, `mkdocs-marimo>=0.2.1` + **Mermaid.js** nativo | Isolado via `--group docs`; 7 travas fail-closed em `src/datalab/mkdocs_hooks.py`; Material 9.x suportado até mai/2027 (transição futura para Zensical). |
-| **Externas ao `.venv`** | **Modal** (`uv tool install modal`, scripts em `nuvem/`), **MCP Toolbox for Databases** (`.mcp.json`, `bigquery` em modo `protected`), **Google Cloud SDK (`gcloud`)** | Zero toolchain Node/JS no repositório (`eslint`/`prettier` desativados no VS Code para poupar RAM). |
+| **ML tabular** (`[dependency-groups].ml`) | `scikit-learn>=1.8`, `lightgbm>=4.7` | Zero `pandas` (Narwhals + Polars/Arrow nativo), instalado sob demanda com `--group ml`. |
+| **Publicação** (`[dependency-groups].docs`) | `mkdocs>=1.6,<2`, `mkdocs-material>=9.6`, `mkdocs-marimo>=0.2.1`, `mkdocstrings[python]>=1.0`, `mkdocs-git-revision-date-localized-plugin>=1.7`, `mkdocs-glightbox>=0.5`, `mkdocs-llmstxt>=0.5` + **Mermaid / KaTeX / Tablesort** | Isolado via `--group docs`; 9 travas/otimizações em `src/datalab/mkdocs_hooks.py`; Material 9.x suportado até mai/2027 (transição planejada para Zensical). |
+| **Externas ao `.venv`** | **Modal** (`uv tool install modal`, scripts em `nuvem/`), **Scrapling** (`uv tool install scrapling`), **MCP Toolbox for Databases** (`.mcp.json`, `bigquery` em modo `protected`), **Google Cloud SDK (`gcloud`)** | Zero toolchain Node/JS no repositório (`eslint`/`prettier` desativados no VS Code para poupar RAM). |
 | **Recursos nativos GCP** | **BigQuery ML / AI Functions** (`AI.CLASSIFY`, `AI.FORECAST`, `AI.GENERATE_EMBEDDING`, `VECTOR_SEARCH`) e **BigQuery Property Graphs (GQL)** | Alternativa serverless na nuvem antes de adotar bancos de grafos ou stacks pesados de embeddings no laptop. |
 
 Qualquer ferramenta avaliada neste radar foi submetida às **8 restrições duras** do `datalab`:
@@ -1544,12 +1558,7 @@ Para colher o máximo valor das **144 ferramentas avaliadas** preservando o `.ve
 
 ### 5.1 Núcleo diário (`[project.dependencies]` no `pyproject.toml`)
 
-- **Manter intocado o núcleo atual:** `google-cloud-bigquery[bqstorage]`, `google-auth`, `duckdb>=1.5`, `polars>=1.44`, `pyarrow`, `tzdata`, `pydantic`, `pydantic-settings`, além de `dev` (`pytest`, `ruff`, `sqruff`, `prek`, `marimo[sql]`) e `docs` (`mkdocs<2`, `mkdocs-material`, `mkdocs-marimo`, `Mermaid.js`).
-- **Única adição recomendada ao núcleo (~2,5 MB, zero bloat):**
-  ```powershell
-  uv add rapidfuzz
-  ```
-  Resolve imediatamente reconciliação de municípios, escolas e órgãos públicos brasileiros entre bases do `basedosdados` e planilhas externas.
+- **Manter o núcleo atual (já incluindo `rapidfuzz>=3.14` para reconciliação de municípios, escolas e órgãos públicos brasileiros):** `google-cloud-bigquery[bqstorage]`, `google-auth`, `duckdb>=1.5`, `polars>=1.44`, `pyarrow`, `rapidfuzz>=3.14`, `tzdata` (Win), `pydantic`, `pydantic-settings`, além de `dev` (`pytest`, `ruff`, `sqruff`, `prek`, `marimo[sql]`) e `docs` (`mkdocs<2`, `mkdocs-material`, `mkdocs-marimo`, `mkdocstrings[python]`, `mkdocs-git-revision-date-localized-plugin`, `mkdocs-glightbox`, `mkdocs-llmstxt`).
 - **Recursos já disponíveis com ZERO instalação nova (via DuckDB 1.5):**
   - Ler Parquet direto do Hugging Face: `SELECT * FROM 'hf://datasets/<org>/<dataset>/**/*.parquet' LIMIT 100;`
   - Grafos analíticos em disco (substituindo o arquivado `KùzuDB`): extensão **`DuckPGQ`** (`SQL/PGQ`);

@@ -9,9 +9,7 @@ on:
       - notebooks/publicos/**
       - catalogo/favoritos.md
       - sql/**
-      - src/datalab/__init__.py
-      - src/datalab/config.py
-      - src/datalab/mkdocs_hooks.py
+      - src/datalab/**
       - tests/test_docs_site.py
       - pyproject.toml
       - uv.lock
@@ -24,9 +22,7 @@ on:
       - notebooks/publicos/**
       - catalogo/favoritos.md
       - sql/**
-      - src/datalab/__init__.py
-      - src/datalab/config.py
-      - src/datalab/mkdocs_hooks.py
+      - src/datalab/**
       - tests/test_docs_site.py
       - pyproject.toml
       - uv.lock
@@ -48,6 +44,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
 
       - name: Instalar uv
         uses: astral-sh/setup-uv@v10.4.0
@@ -61,9 +59,12 @@ jobs:
       - name: Construir site em modo estrito
         env:
           NO_MKDOCS_2_WARNING: "1"
+          PYTHONUTF8: "0"
         run: uv run --no-sync mkdocs build --strict
 
       - name: Verificar build e travas de seguranca do site
+        env:
+          DATALAB_TEST_SITE_DIR: site
         run: uv run --no-sync pytest tests/test_docs_site.py -q
 
       - name: Enviar artefato do site

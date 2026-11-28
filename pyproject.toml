@@ -44,6 +44,10 @@ docs = [
     "mkdocs>=1.6,<2",
     "mkdocs-material>=9.6",
     "mkdocs-marimo>=0.2.1",
+    "mkdocstrings[python]>=1.0",
+    "mkdocs-git-revision-date-localized-plugin>=1.7",
+    "mkdocs-glightbox>=0.5",
+    "mkdocs-llmstxt>=0.5",
 ]
 # Machine Learning tabular (zero-pandas: Narwhals + Polars/Arrow nativo).
 # Grupo separado para manter `uv sync` leve; use `uv sync --group ml` ou

@@ -7,6 +7,8 @@ site_url: https://vitor-rs.github.io/datalab/
 
 repo_name: Vitor-rs/datalab
 repo_url: https://github.com/Vitor-rs/datalab
+edit_uri: blob/main/site_docs/
+copyright: Copyright &copy; Vitor — datalab
 
 # Pasta exclusiva e versionada para o site. NUNCA apontar para `docs/`:
 # a pasta `docs/` guarda arquivos locais sensiveis ignorados pelo Git
@@ -33,10 +35,31 @@ hooks:
 
 theme:
   name: material
+  variant: classic
   language: pt-BR
   icon:
     logo: material/flask-outline
     repo: fontawesome/brands/github
+    tag:
+      default: material/tag-outline
+      ambiente: material/laptop
+      api: material/code-braces
+      apontamentos: material/notebook-edit-outline
+      arquitetura: material/layers-triple-outline
+      basedosdados: material/database-outline
+      bigquery: material/google-cloud
+      catalogo: material/table-large
+      custos: material/cash-check
+      estudos: material/chart-box-outline
+      ferramentas: material/radar
+      github-pages: fontawesome/brands/github
+      marimo: material/notebook-outline
+      mkdocs: material/file-document-outline
+      ml: material/brain
+      playground: material/play-box-outline
+      python: fontawesome/brands/python
+      referencia: material/book-open-page-variant-outline
+      sql: material/database-search
   palette:
     - media: "(prefers-color-scheme)"
       toggle:
@@ -63,6 +86,7 @@ theme:
     - navigation.tabs.sticky
     - navigation.sections
     - navigation.indexes
+    - navigation.path
     - navigation.top
     - navigation.footer
     - navigation.tracking
@@ -71,21 +95,90 @@ theme:
     - search.highlight
     - search.share
     - content.code.copy
+    - content.code.select
     - content.code.annotate
+    - content.footnote.tooltips
+    - content.tooltips
     - content.tabs.link
+    - content.action.view
 
 plugins:
   - search:
       lang: pt
+  - meta
   - tags
+  - git-revision-date-localized:
+      locale: pt_BR
+      type: date
+      enable_creation_date: false
+      fallback_to_build_date: true
+      strict: false
+      exclude:
+        - tags.md
+  # Manter `glightbox` ANTES de `marimo`: o parser HTML5 roda antes da injecao de `<marimo-island>`.
+  - glightbox:
+      touchNavigation: true
+      loop: false
+      effect: zoom
+      slide_effect: slide
+      width: 100%
+      height: auto
+      zoomable: true
+      draggable: true
+      auto_themed: true
+      auto_caption: false
+      caption_position: bottom
+  - mkdocstrings:
+      default_handler: python
+      handlers:
+        python:
+          paths:
+            - src
+          options:
+            docstring_style: google
+            show_source: true
+            show_root_heading: true
+            show_root_full_path: false
+            show_symbol_type_heading: true
+            show_symbol_type_toc: true
+            heading_level: 2
+            members_order: source
+            separate_signature: true
+            show_signature_annotations: true
+            signature_crossrefs: false
+            merge_init_into_class: true
   - marimo:
       enabled: true
       display_code: false
       display_output: true
       is_reactive: true
       use_pymdown_blocks: true
+  - llmstxt:
+      full_output: llms-full.txt
+      markdown_description: >
+        Laboratório pessoal de engenharia e ciência de dados sobre BigQuery, DuckDB, Polars,
+        marimo e scikit-learn/LightGBM (zero pandas, arquitetura para Windows 11 8 GB RAM).
+      sections:
+        Início:
+          - index.md: Visão geral da arquitetura e comandos principais
+        Estudos:
+          - estudos/index.md: Separação entre WASM público e notebooks locais com BigQuery/ADC
+          - estudos/simulador-custo-bigquery.md: Simulador reativo de poda de colunas e partições no BigQuery
+          - estudos/playground-marimo.md: Playground marimo embarcado via WebAssembly
+        Apontamentos:
+          - apontamentos/index.md: Índice dos apontamentos técnicos
+          - apontamentos/consultas-sql.md: Consultas BigQuery SQL versionadas em sql/
+          - apontamentos/publicar-estudos.md: Guia completo de publicação e ciclo MkDocs/Zensical
+        Referência:
+          - referencia/index.md: Índice da documentação de referência
+          - referencia/ambiente.md: Arquitetura para 8 GB de RAM, CLI e proteções
+          - referencia/favoritos.md: Catálogo curado de datasets na Base dos Dados
+          - referencia/radar-ferramentas.md: Radar comparativo de ferramentas e viabilidade no datalab
+        API Python:
+          - referencia/api/*.md
 
 markdown_extensions:
+  - abbr
   - admonition
   - attr_list
   - def_list
@@ -95,6 +188,12 @@ markdown_extensions:
   - tables
   - toc:
       permalink: true
+  - pymdownx.arithmatex:
+      # Apenas `\(...\)` inline e `$$...$$`/`\[...\]` em bloco (nunca `$` simples).
+      generic: true
+      inline_syntax:
+        - round
+  - pymdownx.blocks.caption
   - pymdownx.details
   - pymdownx.emoji:
       emoji_index: !!python/name:material.extensions.emoji.twemoji
@@ -104,6 +203,8 @@ markdown_extensions:
       line_spans: __span
       pygments_lang_class: true
   - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.mark
   - pymdownx.snippets:
       # Apenas pastas publicas explicitas (nunca `.` nem `docs/`).
       base_path:
@@ -120,18 +221,46 @@ markdown_extensions:
       alternate_style: true
   - pymdownx.tasklist:
       custom_checkbox: true
+  - pymdownx.tilde:
+      subscript: false
 
 extra_css:
+  - https://unpkg.com/katex@0/dist/katex.min.css
   - assets/stylesheets/extra.css
 
 extra_javascript:
   - assets/javascripts/marimo-theme.js
+  - https://unpkg.com/katex@0/dist/katex.min.js
+  - https://unpkg.com/katex@0/dist/contrib/auto-render.min.js
+  - assets/javascripts/katex.js
+  - https://unpkg.com/tablesort@5.3.0/dist/tablesort.min.js
+  - https://unpkg.com/tablesort@5.3.0/dist/sorts/tablesort.number.min.js
+  - assets/javascripts/tablesort.js
 
 extra:
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/Vitor-rs/datalab
       name: Repositório datalab no GitHub
+  tags:
+    ambiente: ambiente
+    api: api
+    apontamentos: apontamentos
+    arquitetura: arquitetura
+    basedosdados: basedosdados
+    bigquery: bigquery
+    catalogo: catalogo
+    custos: custos
+    estudos: estudos
+    ferramentas: ferramentas
+    github-pages: github-pages
+    marimo: marimo
+    mkdocs: mkdocs
+    ml: ml
+    playground: playground
+    python: python
+    referencia: referencia
+    sql: sql
 
 validation:
   nav:
@@ -159,3 +288,12 @@ nav:
       - Catálogo de favoritos: referencia/favoritos.md
       - Ambiente e arquitetura: referencia/ambiente.md
       - Radar de ferramentas e viabilidade: referencia/radar-ferramentas.md
+      - API Python:
+          - referencia/api/index.md
+          - datalab.analise: referencia/api/analise.md
+          - datalab.catalogo: referencia/api/catalogo.md
+          - datalab.cli: referencia/api/cli.md
+          - datalab.config: referencia/api/config.md
+          - datalab.gcp: referencia/api/gcp.md
+          - datalab.mkdocs_hooks: referencia/api/mkdocs-hooks.md
+  - Tags: tags.md
